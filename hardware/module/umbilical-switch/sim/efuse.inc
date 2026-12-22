@@ -1,4 +1,4 @@
-* U-FUSE, BEHAVIOURAL - a TPS26600 as its datasheet's numbers [ds tps2660.pdf]; TI's
+* U-FUSE, BEHAVIOURAL - a TPS26600 as its datasheet's numbers [ds TI-TPS2660.pdf]; TI's
 * PSpice model is not banked and is encrypted. Pins: IN OUT RTN UVLO dVdT FLT IMON, and
 * two probes that are not pins: tj (junction temperature, 1 V = 1 C) and lat (1 = latched).
 *   Enable: IN above the power-on reset (porr rising, porf falling), UVLO above vuvr

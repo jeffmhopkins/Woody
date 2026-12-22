@@ -3,10 +3,16 @@
 **Status: Superseded as a pipeline — read it for its reasoning, not its
 steps.** ADR 0019 made the KiCad sheets the source (2026-09-27), and boards are
 laid out by `tools/pcb.py` (`docs/reference/tooling.md` §4); the `module.py`
-script and the `pcb/module/` project this page describes were never built, and
-the module's boards are `hardware/boards/module-main` and `module-jack`. Its
-ranked simulations (§2), which several `sim/sims.yaml` cite, and its routing
-hazards still hold as arguments.
+script and the `pcb/module/` project this page describes were never built.
+**And the module it was written about is not the module now** (ADR 0032,
+2026-12-21): every module circuit, part, net and tracked figure this page
+names below — its ground star, its load switch, its DAC, its sims — is the
+previous design's, deleted with it and resolvable only in git. The live
+module is `hardware/module/module.md`, its boards `module-cv` and
+`module-power`, its simulations the Coverage table in
+`docs/reference/tooling.md` §5. What still holds is the reasoning: why the
+netlist precursors bite, why simulations are ranked, and the routing
+hazards as arguments.
 
 **Originally:** Proposed 2026-09-21, rewritten after a 13-agent review
 (`docs/review/2026-09-21-pcb-pipeline-review/`). Not run as written. **The
@@ -269,7 +275,7 @@ Then `build_board.py` adds what `kinet2pcb` does not:
 
 ### 4. You route it
 
-Open the board's `.kicad_pcb` in KiCad 9 (this page proposed `pcb/module/module.kicad_pcb`, which was never made; the module's boards are `hardware/boards/module-main` and `module-jack`). Everything is in there, grouped
+Open the board's `.kicad_pcb` in KiCad 9 (this page proposed `pcb/module/module.kicad_pcb`, which was never made). Everything is in there, grouped
 by schematic page, with the widths and rules already set.
 
 **Hand-route these first**, because nothing else in the pipeline protects them:

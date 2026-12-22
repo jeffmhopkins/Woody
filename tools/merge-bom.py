@@ -49,11 +49,7 @@ HDR = ["ref", "category", "part", "manufacturer", "description", "package",
 # Circuits that own no BOM rows, and why. A circuit is in here because
 # someone decided it owns nothing - never because a file happened to be
 # missing. See the refusal in load().
-NO_PARTS = {
-    "hardware/module/link-supervision/bom.csv":
-        "the watchdog and presence detect are NOT FITTED - the page exists "
-        "to record what was deleted and what restoring it would cost",
-}
+NO_PARTS = {}
 
 ORDER = [
     "hardware/carrier/power-entry-instrument/bom.csv",
@@ -70,17 +66,17 @@ ORDER = [
     "hardware/interfaces/breath-sense-link/bom.csv",
     "hardware/interfaces/spi-link/bom.csv",
     "hardware/interfaces/key-chain-loom/bom.csv",
-    "hardware/module/power-entry/bom.csv",
-    "hardware/module/umbilical-load-switch/bom.csv",
-    "hardware/module/panel-led/bom.csv",
-    "hardware/module/dac8568/bom.csv",
-    "hardware/module/digital-and-supervision/bom.csv",
-    "hardware/module/link-supervision/bom.csv",
-    "hardware/module/breath-receive-stage/bom.csv",
-    "hardware/module/breath-output-stage/bom.csv",
-    "hardware/module/breath-response-shaper/bom.csv",
-    "hardware/module/pitch-stage/bom.csv",
-    "hardware/module/mod-channels/bom.csv",
+    # the module's power board (module-power), then its CV board (module-cv) - ADR 0032
+    "hardware/module/rail-entry/bom.csv",
+    "hardware/module/instrument-supply/bom.csv",
+    "hardware/module/umbilical-switch/bom.csv",
+    "hardware/module/spi-receive/bom.csv",
+    "hardware/module/cv-supply/bom.csv",
+    "hardware/module/dac/bom.csv",
+    "hardware/module/pitch-out/bom.csv",
+    "hardware/module/mod-out/bom.csv",
+    "hardware/module/breath-receive/bom.csv",
+    "hardware/module/breath-shape/bom.csv",
     "hardware/module/panel/bom.csv",
     "hardware/module/bom.csv",
     "hardware/unplaced.csv",

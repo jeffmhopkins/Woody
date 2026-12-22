@@ -16,7 +16,7 @@ params:
   r_rib_rail: {value: 0.050, source: "one rail's two ribbon conductors and contacts [calc: 28 AWG 0.232 ohm/m x 0.3 m / 2 + 2 x 15 mohm / 2]"}
   l_rib:      {value: 0.3e-6, source: "the same conductors' inductance [assumption: ~1 uH/m]"}
   r_ptc_rail: {value: 0.4, source: "PTC-P12 / PTC-N12 (MF-MSMF020/60): 0.40 ohm min fitted, 6.0 ohm max an hour after a trip [datasheets/discrete-and-power/BOURNS-MF-MSMF.pdf p.1] (varied to 6.0)"}
-  r_ptc_iso:  {value: 0.11, source: "PTC-ISO (SMD1812P110TF/33): 0.05 ohm min, 0.25 ohm max after a trip [ds pttc-smd1812.pdf p.2] (varied)"}
+  r_ptc_iso:  {value: 0.11, source: "PTC-ISO (SMD1812P110TF/33): 0.05 ohm min, 0.25 ohm max after a trip [ds PTTC-SMD1812.pdf p.2] (varied)"}
   d_is:       {value: 7.7e-7, source: "D-RAIL (SS14), BEHAVIOURAL: n = 1.1, Rs = 0.1 ohm assumed, Is set so it drops the datasheet's maximum, 0.50 V at 1 A [datasheets/discrete-and-power/SS14.pdf p.1; calc: 0.50 = 1.1 x 0.02585 ln(1/Is) + 0.1]. A real part drops less: the rails here are the low end"}
   d_n:        {value: 1.1}
   r_leak:     {value: 6.0e4, source: "an SS14's reverse leakage as a resistance: 0.2 mA max at 25 C and rated voltage [SS14.pdf p.1], taken at 12 V [calc: 12 / 0.2 mA]; hot it is tens of times more, which changes only how hard the clamps are driven"}
@@ -24,7 +24,7 @@ params:
   i_pos:      {value: 0.024, source: "P12's load: the CV board's 22 mA with nothing shorted (module/cv-supply, Budget) and U-REG-3V3's ~2 mA; 92 mA with all six jacks shorted at full positive output (each sim sets it)"}
   i_neg:      {value: 0.015, source: "N12's load: 15 mA, or 83 mA worst (module/cv-supply, Budget)"}
   i_iso:      {value: 0.224, source: "U-ISO's input current: typical play (rail-entry.md, Rack budget); each sim sets it"}
-  r_cm:       {value: 0.31, source: "L-CM-ISO's DCR per winding, max [ds bourns-srf0905.pdf p.1]"}
+  r_cm:       {value: 0.31, source: "L-CM-ISO's DCR per winding, max [ds BOURNS-SRF0905.pdf p.1]"}
   r_ldm:      {value: 0.15, source: "L-ISO-DM's DCR [from memory - UNVERIFIED]"}
   l_leak:     {value: 10.0e-6, source: "L-CM-ISO's leakage [assumption: not published]"}
   esr_rail:   {value: 0.26, source: "C-BULK-RAIL's ESR, 0.26 ohm max at 100 kHz [datasheets/discrete-and-power/NICHICON-UCM-SERIES-UCM1E101MCL1GS.pdf p.2]; a third of it is swept [assumption] (varied)"}

@@ -55,7 +55,7 @@ components:
   U-REG-3V3:
     value: TPS70933DBVR
     pins: [IN, GND, EN, NC, OUT]
-    note: "SOT-23-5: 1 IN, 2 GND, 3 EN, 4 NC, 5 OUT [ds ti_tps709.pdf p.3]. EN is left open: the datasheet allows it and enables the part; EN must never be tied to IN here (EN abs max 7 V, IN is 12 V)"
+    note: "SOT-23-5: 1 IN, 2 GND, 3 EN, 4 NC, 5 OUT [ds TI-TPS709.pdf p.3]. EN is left open: the datasheet allows it and enables the part; EN must never be tied to IN here (EN abs max 7 V, IN is 12 V)"
   C-REG3-IN:
     value: 1uF
     pins: [1, 2]

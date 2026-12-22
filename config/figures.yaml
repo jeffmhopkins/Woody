@@ -22,35 +22,6 @@
 
 figures:
 
-  - id: inamp-full-scale
-    quantity: In-amp output at full sensor range
-    value: "-9.94 V"
-    status: settled
-    owner: hardware/interfaces/breath-sense-link/breath-sense-link.md
-    derivation: "G = 1 + 50k/42.2k = 2.18483; x 1M/(1M+11k) = 2.16106 effective; x 4.6 V sensor span = 9.941 V"
-    forbidden: ["-9.6 V", "−9.6 V", "-10.05 V", "−10.05 V", "-9.6V", "−9.6V", "to -9.6", "-2.185*(V_BREATH", "−2.185·(V_BREATH"]
-    false_positive_note: >
-      DO NOT add a bare "10.05 V" or "2.185". mod-channels.md carries four
-      legitimate +-10.05 V lines about the MOD CHANNEL range, which is a
-      different quantity and is discussed there as the superseded design;
-      and 2.185 is the correct RAW in-amp gain, stated correctly in four
-      places. Only the combination - the raw gain used to compute this
-      figure - is the defect.
-    escape_note: |
-      THE MISS WAS ONE SPACE, 2026-09-21, AND THE ROW WAS WRONG TWO WAYS.
-      The U-DIFFRX BOM row read "Output is 0V at rest to -9.6V at full
-      (Vout = -2.185*(...))". All four patterns above spell the value WITH a
-      space; the row spells it without. And the formula beside it used the
-      RAW gain 2.185 rather than the effective 2.16106, which yields -10.05 V
-      - also a forbidden value, also spelled without a space, also invisible.
-      So the row disagreed with the register and with itself, and the
-      checker reported PASS.
-      Found independently by the breath-chain slice and the datasheet slice,
-      from opposite ends. It is also in TWO files at once, because
-      hardware/bom.csv is generated from the fragment - one defect, two
-      copies, one edit site.
-    note: "-10.05 V is the same gain with the 1M bias divider omitted. -9.6 V is derived from nothing and matches no configuration."
-
   - id: sensor-full-scale
     quantity: MPXV4006DP output at full scale
     value: "4.86 V"
@@ -122,16 +93,12 @@ figures:
       The 0.766 V/kPa sensitivity was always right (5 x 0.1533 = 0.7665).
       Only the offset coefficient was wrong: 0.053, not 0.04. 0.04 is the
       MPXV5004 family's.
-      WHAT SURVIVES: inamp-full-scale (-9.94 V) is derived from the SPAN,
-      and the span is unchanged - 4.864 - 0.265 = 4.599, the datasheet's
-      4.6 V VFSS typ. The one sensor number the corpus had right is the one
-      everything downstream was built on.
-      WHAT MOVES: V_REF for TRIM-BREATH-ZERO nulls the pedestal, so it
-      follows the pedestal. This note said to recompute it and that it was
-      "not a tracked figure yet and probably should be" - correct on both
-      counts, and neither happened for months. IT IS NOW TRACKED, as
-      breath-zero-ref, after a split agent found three values for it in five
-      places. This note's own ~0.573 V was the only right one of the three.
+      WHAT SURVIVES: the SPAN is unchanged - 4.864 - 0.265 = 4.599, the
+      datasheet's 4.6 V VFSS typ. The one sensor number the corpus had right
+      is the one everything downstream was built on.
+      WHAT MOVES: whatever nulls the pedestal follows the pedestal. Since
+      ADR 0032 that is firmware, through DAC_ZERO (breath-zero-margin,
+      hardware/module/breath-receive/breath-receive.md).
 
   - id: breath-sensor-slope
     quantity: MPXV4006DP output slope at VS = 5 V
@@ -140,7 +107,7 @@ figures:
     owner: docs/decisions/0003-breath-sensing-path.md
     derivation: "Vout = VS*[(0.1533*P) + 0.053] verbatim from the datasheet; the slope is VS x 0.1533 = 5 x 0.1533 = 0.7665 V/kPa. The datasheet's own sensitivity line says 766 mV/kPa, which is the same number rounded."
     forbidden: ["0.6 V/kPa", "766.5 mV/kPa at 3.3", "0.5059 V/kPa"]
-    companion: "sensor-full-scale uses the same transfer function; breath-zero-ref uses the 0.265 V pedestal from it."
+    companion: "sensor-full-scale uses the same transfer function; breath-zero-margin is what firmware adds above the 0.265 V pedestal it nulls."
     note: |
       TRACKED 2026-09-21, after a cold slice auditing what the design needs
       that no document OWNS listed this as load-bearing and unregistered.
@@ -155,39 +122,6 @@ figures:
       NOT a candidate for deletion if the sensor changes: the whole ADC
       divider, the in-amp gain and the playable-span count are all downstream
       of this number.
-
-  - id: breath-zero-ref
-    quantity: V_REF the breath trimmer must produce to null a typical pedestal
-    value: "0.573 V"
-    status: settled
-    owner: hardware/module/breath-receive-stage/breath-receive-stage.md
-    derivation: "0.265 V typical pedestal x 2.16106 EFFECTIVE in-amp gain = 0.5727 V. The effective gain is the one inamp-full-scale uses: G = 1 + 50k/42.2k = 2.18483, times the 1M/(1M+11k) bias divider = 2.16106."
-    forbidden: ["+0.437 V", "~0.437 V", "0.437 V nulls", "to ~0.579 V", "+0.579 V", "0.579 V", "0.332 V to 0.826 V", "0.332-0.826V", "band's 0.826 V", "less 0.2 to 1.7 V"]
-    forbidden_note: "The last four are the pedestal BAND and the instrument-absent level computed with the raw gain 2.18483 or the retired 0.437 V (A1-9, A1-10, 2026-10-01): at the effective gain the band is 0.328-0.817 V."
-    companion: "sensor-full-scale sets the 0.265 V pedestal; inamp-full-scale uses the same 2.16106 effective gain."
-    escape_note: |
-      THREE VALUES FOR ONE QUANTITY, IN FIVE PLACES, FOUND 2026-09-21 BY A
-      PHASE B SPLIT AGENT - AND THIS REGISTER WAS ONE OF THE FIVE.
-        0.437 V  the drawing in breath-receive-stage.md, and ADR 0006
-        0.579 V  the prose on the same page, and bom.csv
-        0.573 V  this file's own note on sensor-full-scale
-      The note said "it is not a tracked figure yet and probably should be",
-      which was correct and is why this entry now exists. An untracked
-      quantity derived from a tracked one has no protection at all: when
-      sensor-full-scale's pedestal moved from 0.200 to 0.265 V, this followed
-      it in two files, half-followed in a third and did not move in two more.
-      WHICH IS RIGHT, AND WHY THE OTHER TWO ARE THE SHAPE THEY ARE:
-        0.573 = 0.265 x 2.16106  effective gain, WITH the 1M bias divider
-        0.579 = 0.265 x 2.18483  same pedestal, divider OMITTED
-        0.437 = 0.200 x 2.18483  OLD pedestal, divider also omitted
-      The 0.579 spelling is the exact error this register already documents
-      for inamp-full-scale, whose own note says "-10.05 V is the same gain
-      with the 1M bias divider omitted". The same omission, on the same page,
-      for a second quantity - which is what an untracked derived figure buys
-      you.
-      The agent that found it saw three of the five. THE FOURTH AND FIFTH -
-      ADR 0006 and bom.csv - CAME OUT OF THE GREP-FIRST RULE IN CLAUDE.md 2,
-      because the agent was reading only its own page.
 
   - id: scan-period
     quantity: The control loop's period, which is also how often the key chain is read
@@ -365,7 +299,7 @@ figures:
     value: "82 ohm, R-SPI-SER, qty 3"
     status: settled
     owner: hardware/interfaces/spi-link/spi-link.md
-    derivation: "2 m of Cat5 is a 100-ohm transmission line. With the pad's own 17-35 ohm, 82 ohm puts the source at 99-117 ohm against the line's 88-112 ohm: the far end's first rising step is 3.04-3.32 V and the falling one 0.00-0.26 V [calc, against 100 ohm: 3.3 x 2 x 100/(R_s + 100) and 3.3 x (R_s - 100)/(R_s + 100)]. At 220R the rising first step is 1.83 V against a 2.0 V V_IH. Short-circuit current 3.3 V / (82 + 17) = 33 mA at the pad's strongest drive (the datasheet's 40 mA there is a typical drive figure, not a limit: ESP32-S3 datasheet Table 5-4 against Table 5-1). Chosen with U-TVS-SPI on the pad side (owner, 2026-09-30; cs-fall-reentry, interfaces/spi-link/sim)."
+    derivation: "2 m of Cat5 is a 100-ohm transmission line. With the pad's own 17-35 ohm, 82 ohm puts the source at 99-117 ohm against the line's 88-112 ohm: the far end's first rising step is 3.04-3.32 V and the falling one 0.00-0.26 V [calc, against 100 ohm: 3.3 x 2 x 100/(R_s + 100) and 3.3 x (R_s - 100)/(R_s + 100)]. At 220R the rising first step is 1.83 V against a 2.0 V V_IH. Short-circuit current 3.3 V / (82 + 17) = 33 mA at the pad's strongest drive (the datasheet's 40 mA there is a typical drive figure, not a limit: ESP32-S3 datasheet Table 5-4 against Table 5-1). Chosen with U-TVS-SPI on the pad side (owner, 2026-09-30). The receiver since ADR 0032 is U-RX (module/spi-receive), whose thresholds and margins are spi-receive-margin's; the 220R comparison above is against a plain 2.0 V input, which no receiver here has been since."
     # "220 Ω with\n~200 pF" was carried here as ONE pattern with the corpus's
     # hard wrap baked into it, so it could never match the line-joined stream
     # the checker searches - indistinguishable in every report from a pattern
@@ -386,73 +320,20 @@ figures:
     value: "1,2 BREATH/AGND | 3,6 +12V/PWR_GND | 4,5 SCLK/MOSI | 7,8 CS/DIG_GND"
     status: settled
     owner: docs/decisions/0004-cv-interface-module.md
-    derivation: "CS must have a ground partner: it frames the word, MISO is deleted so a mis-frame is unreadable and sticky. SCLK+MOSI share a pair: what they couple into each other arrives with the SCLK edge the DAC samples on, and is closed at the receiver (U-RX-MOD, spi-pair-crosstalk)."
+    derivation: "CS must have a ground partner: it frames the word, MISO is deleted so a mis-frame is unreadable and sticky. SCLK+MOSI share a pair: what they couple into each other arrives with the SCLK edge the DAC samples on, and is closed at the receiver (U-RX, spi-receive-margin)."
     forbidden: ["| MOSI / CS |", "4 MOSI   5 CS", "7 SCLK     8 DIG_GND", "MOSI/CS on 4", "SCLK      / DIG_GND", "MOSI      / CS", "etherCON's pin N", "pin N = etherCON pin N", "pin N to pin N (ADR 0021)", "Pin N is still etherCON pin N", "same-numbered pin of", "`J-UMB-MOD` pin N", "J-UMB-INST pin N", "umbilical pin 8"]
     contacts: "THE NUMBERS ARE THE CONDUCTORS', AS J-UMB NUMBERS ITS PINS. Each etherCON carries conductor N on its contact 9 - N (owner, 2026-11-22; docs/decisions/0021-pcb-mount-ethercon.md, Amendment of that date): the instrument's adapter runs straight from contact to J-UMB's socket, the cable is straight, and the module's board wires contact 9 - N to conductor N's net. The four twisted pairs of contacts mirror onto themselves, so each conductor's partner is the one this value gives."
     false_positive_note_3: "The contact patterns were added 2026-11-22, grepped first: seven spellings of 'the etherCON's pin N is J-UMB's pin N' on five pages, and one module drawing naming a contact by the conductor's number. 'J-UMB pin 8', 'pins 1 and 2' and 'pair 7/8' on the instrument's pages and in the sims are conductor numbers and are right."
     false_positive_note_2: "The two code-block spellings were added 2026-09-21 after ADR 0004's own 'Revised conductor budget' block was found still carrying the OLD pairing - SCLK/DIG_GND and MOSI/CS - 730 lines above its own corrected table. The pattern list matched the table-cell spelling with pipes and missed the code-block spelling with runs of spaces. Fourth time a forbidden pattern has missed a different formatting of the same value."
     false_positive_note: "'SCLK / MOSI / CS' is a legitimate list of three signals. Match the pin-table cell."
 
-  - id: dac-rail
-    quantity: DAC AVDD rail, U-REG-DAC (LT3042) set by R-SET-DAC - no adjustment
-    value: "5.23 V"
-    status: settled
-    owner: hardware/module/power-entry/power-entry.md
-    derivation: "Owner, 2026-10-01: a precision-set LDO that needs no adjustment, replacing the LM317L and its trimmer. DAC_AVDD = I_SET x R-SET-DAC + V_OS = 100 uA x 52.3 kohm = 5.230 V nominal [calc]. Across the LT3042's guaranteed limits over line, load and temperature - I_SET 98-102 uA, V_OS (OUT - SET) +-2 mV [ds ADI-LT3042.pdf p.3] - with R-SET-DAC +-0.1 % and +-25 ppm/C over 40 C (+-0.2 %) [ds VIKING-ARG-THIN-FILM-RESISTOR.pdf p.3], 100 nA of SET leakage either way, the input 10.8-12.6 V and the load 2-9 mA: 5.11-5.35 V at every corner [calc: 98 uA x 52.3k x 0.998 - 0.1 uA x 52.2k - 2 mV = 5.108 V; 102 uA x 52.3k x 1.002 + 0.1 uA x 52.4k + 2 mV = 5.353 V; sim hardware/module/power-entry/sim dac-rail-spread], inside the floor's window with more than 50 mV to spare at both ends. R-SET-DAC aged to its +-0.5 % endurance limit as well [VIKING p.4]: still inside (dac-rail-aged)."
-    forbidden: ["0.66 V worst-case spread", "worst case spans 0.66V", "5.25V]", "local 5.25 V regulator", "own 5.25 V regulator", "LM317's own 5.25 V", "5.25V DAC regulator", "set to 5.25V", "LDO set to 5.25", "5.21 V", "5.21V", "475R 0.1%", "0.66V worst-case spread", "5.20 V", "5.20V", "5.20 / 10k", "trims `DAC AVDD` to", "trims `DAC_AVDD` to", "trim `DAC_AVDD` to `dac-rail`", "E7 trims", "as E7 trims it", "trimmed to `dac-rail`", "trimmed to dac-rail", "TRIM-DAC-RAIL 50R", "Selected on the bench, per the figure's floor", "TNPW0603", "TNPW 0603", "TNPW e3", "C4241066", "ASTM B 809"]
-    false_positive_note: "The MPXV4006DP's supply spec is legitimately 4.75-5.25 V. Match the regulator, not the numeral. '5.21' and '5.20' as bare numbers also appear in unrelated derivations; the patterns carry the unit or the operator."
-    floor: "5.00 V, HARD, and 5.50 V; 6.0 V absolute. WHY THE FLOOR: the DAC8568 C grade runs its internal 2.5 V reference at gain 2 for a 0-5 V output, and TI specifies that range only for AVDD >= 5 V ('AVDD >= 5V; grades C and D: maximum output voltage 5V when using internal reference', and the reference-input row 'Grades C/D, AVDD = 5.0V to 5.5V') [datasheets/analog/DAC8568CIPW.pdf p.3, p.4]: below 5 V the output buffer cannot reach full scale and the top calibration point lands in its compression (ADR 0004). The top is the part's operating maximum, 5.5 V; the absolute maximum is 6 V [p.2]. The LT3042's spread sits inside both with no trim; the one failure that drives the rail up is an open R-SET-DAC (power-entry/sim dac-rail-open-rset), accepted by the owner 2026-10-01 without a clamp (power-entry.md, 'Its failures')."
-    note: "The 5.25 V patterns: bom.csv's U-REG-DAC description said 'set to 5.25V' until 2026-09-21. The 5.21 V and 475R patterns are the LM317L's fixed divider; 5.20 V and the trim patterns are the trimmer that replaced it on 2026-10-01 and was itself replaced the same day by the LT3042 (owner: no adjustment). The fixed divider's 4.99-5.47 V spread is not a pattern, because ADR 0004 narrates it. The TNPW / C4241066 / ASTM B 809 patterns are the Vishay anti-sulfur R-SET-DAC (TNPW060352K3BEEA, 0603) that replaced the Viking ARG05 for a few hours on 2026-10-01 and was reverted by the owner the same day ('no need for these specialized parts bifurcation'); its banked datasheet and manifest row under datasheets/ are records and stay."
-
-  - id: module-own-draw
-    quantity: The module's own analog rail draw, jacks open (U-ISO and the instrument excluded)
-    value: "~32 mA on +12 V, ~20 mA on -12 V"
-    status: settled
-    owner: hardware/module/power-entry/power-entry.md
-    derivation: "power-entry.md 'Fuses on the rails' [calc]: fourteen OPA2197 channels at 1.3 mA max (SBOS737C p.8) = 18.2 mA on both rails; INA828 0.85 mA over temperature (p.6) on both; on +12 V only the DAC rail's branch, U-REG-DAC (LT3042), ~8.2 mA ('The DAC rail's load': its ~4.5 mA load, its GND current at 3.6 mA max and its 0.1 mA SET current) and U-REG-LOGIC ~5.1 mA. +12 V: 18.2 + 0.85 + 8.2 + 5.1 = 32.4 mA; -12 V: 18.2 + 0.85 = 19.1 mA. With all six jacks shorted at full scale, ~92 mA on +12 V."
-    forbidden: ["its own ~45 mA and ~40 mA", "U-ISO plus the module's own ~40 mA", "about 22mA against -12V's 10mA", "+12V analog, ~45mA", "load adds ~45 mA and ~40 mA", "~37 mA on +12 V", "~97 mA** with all six", "97 mA worst (+12 V)", "LM317 branch, ~12.4 mA", "LM317L branch ~12.4 mA", "~37mA against"]
-    note: "Added 2026-10-01 (pre-layout review A3-6): the derived pair had an asserted twin, 45/40 mA, from ADR 0004's pre-ADR 0027 power table, and the rack totals and the power-entry sim were computed from that. Moved ~37 -> ~32 mA on +12 V on 2026-10-01 (F8): the LM317L branch, 12.4 mA with its 7.5 mA set divider, became the LT3042's ~8.2 mA."
-
-  - id: mod-reference
-    quantity: Mod channel reference, DAC channel 7
-    value: "3.3333 V"
-    status: settled
-    owner: hardware/module/mod-channels/mod-channels.md
-    derivation: "Two-resistor non-inverting form, k=3 from R1 10k / R2 30k, lands on exactly +/-10.000 V"
-    forbidden: ["4 x (Vdac - 2.5 V)", "1:4 ratio", "written once at boot", "At 2.5 V into 2.5 k", "that is **1 mA**"]
-    note: "Writing 2.5 V into ch7 against the 10k/30k network gives a -7.5...+12.5 V window and clips positive."
-    false_positive_note: "DO NOT add a bare '2.5 V' pattern. This page legitimately quotes 2.5 V as the REFUTED old reference in at least three places, and pitch-stage.md's own V_ref genuinely IS 2.500 V - a different quantity that happens to share the digits. Every pattern here carries enough surrounding words to tell the three apart."
-    escape_note: |
-      FOUND 2026-09-21 BY A PHASE B SPLIT AGENT, IN THE OWNER DOCUMENT.
-      "One buffer, four loads" computed the follower's load current at the
-      SUPERSEDED 2.5 V and got 1 mA, while the drawing three sections above it
-      on the same page said ~1.3 mA. The real figure is 1.33 mA [calc:
-      3.3333/2500]. A survival from the four-resistor circuit that the
-      two-resistor redraw replaced.
-      Why no check could see it: the stale token is a bare "2.5 V", which
-      cannot go in a forbidden list because this page quotes 2.5 V as the
-      refuted value on purpose in three other places, and pitch's V_ref really
-      is 2.500 V. The value was only reachable by reading the sentence.
-      That is the second time in this restructure that the document OWNING a
-      figure was the one contradicting it.
-
   - id: mod-jack-range
-    quantity: Mod channel output range at the jack, into one 100 kohm input
-    value: "+/-9.90 V nominal (+/-10.000 V at the op-amp output); worst-case span 19.77-19.83 V, -1.14/-0.84 %"
+    quantity: "A mod output's range at the jack, into one 100 kohm input"
+    value: "+/-9.90 V nominal (+/-10.000 V at the op-amp output); op-amp span 19.96-20.04 V at resistor corners; zero within +/-8.4 mV"
     status: settled
-    owner: hardware/module/mod-channels/mod-channels.md
-    derivation: "R-OUT-PROT (1k) is outside the loop, so the jack is the op-amp output x 100k/101k = 0.990 [calc]. R-MODGAIN-IN and R-MODGAIN-FB specified 0.1 % since 2026-10-01 (owner, pre-layout review A2-12): k = 2.9940-3.0060, op-amp output span 19.970-20.030 V (mod-channels.md tolerance table) x 0.990 = 19.772-19.832 V [calc]; [sim] hardware/module/mod-channels/sim range, 2026-10-01: jack -9.9009/+9.9007 V nominal, -9.8811/+9.8908 V at the low corner and -9.9207/+9.9106 V at the high one (span 19.772 and 19.831 V). On a 1 V/oct assignment: -11.9 cents/oct nominal, -13.7/-10.1 worst [calc: 1200 x span error]; the resistors alone +-1.8."
-    forbidden: ["About ±18 cents per octave", "About +/-18 cents per octave", "19.51-20.10 V", "19.51–20.10 V", "-2.46/+0.51 %", "−2.46 %/+0.51 %", "19.703–20.303", "19.703-20.303", "±50.5 mV", "∓50.5 mV", "+-50.5mV", "−29.6 to", "10k/30k 1 % discretes", "0–10V on breath and modulation"]
-    note: "Added 2026-10-01 (pre-layout review A2-1, owner: correct the docs only). The stated range had been the op-amp output's, and the cents figure the resistors' alone. Re-derived the same day at 0.1 % (A2-12, owner)."
-
-  - id: pitch-compensation
-    quantity: C-FB-PITCH value and net
-    value: "2.2 nF, op-amp OUTPUT to the (-) input"
-    status: settled
-    owner: hardware/module/pitch-stage/pitch-stage.md
-    forbidden: ["1 nF across the feedback resistor", "1nF across the feedback", "C-FB-PITCH 1nF"]
-    note: "Across the feedback resistor gives 18 degrees of phase margin with 2 m of cable."
-
+    owner: hardware/module/mod-out/mod-out.md
+    derivation: "[calc] mod-out.md: 30k / 120k at 0.1 %, four resistors a channel, and R-OUT-CV against the load; [sim] hardware/module/mod-out/sim, range and zero."
+    forbidden: ["About ±18 cents per octave", "About +/-18 cents per octave", "19.51-20.10 V", "19.51–20.10 V", "-2.46/+0.51 %", "−2.46 %/+0.51 %", "19.703–20.303", "19.703-20.303", "±50.5 mV", "∓50.5 mV", "+-50.5mV", "10k/30k 1 % discretes", "0–10V on breath and modulation", "19.77-19.83 V", "19.77–19.83 V", "19.970-20.030 V", "19.970–20.030 V", "k = 2.9940-3.0060", "k = 2.9940–3.0060"]
   - id: panel-width
     quantity: Module panel width
     value: "50.50 mm (10HP)"
@@ -542,51 +423,13 @@ figures:
     forbidden: []
 
   - id: pitch-cents-budget
-    quantity: Total pitch error budget - drift over 10 degC after trim, at the worst note
-    value: "0.76 cents worst-case linear sum (0.45 cents RSS)"
+    quantity: "Total pitch error budget - drift over 10 degC after two-point calibration, at +7 V"
+    value: "0.63 cents worst-case linear sum (0.44 cents RSS)"
     status: settled
-    owner: hardware/module/pitch-stage/pitch-stage.md
-    derivation: "One table, pitch-stage.md 'What limits accuracy': DAC internal reference 5 ppm/C max (C grade, SBAS430E p.4) x 10 C x 7 V lever = 0.42; DAC gain tempco 1 ppm FSR/C typ (p.3) = 0.12; DAC offset drift 0.5 uV/C typ x 2 (p.3) = 0.012; LT5400 ratio tracking 0.027; TRIM-GAIN at mid-travel against R-GAIN-CTR 0.034; V_ref trim network (R-VREF-FB/R-VREF-GND 0.02/1.02 and R-VREF-INJ/R-VREF-SER, 25 ppm/C thin film) 0.06; OPA2197 V_os drift 2.5 uV/C max, follower x1 and stage x2 (SBOS737C p.7) 0.09. Sum 0.763, RSS 0.452 cents. 1 V/oct: 1 mV = 1.2 cents."
-    scope: "Temperature drift over 10 degC once the trims are set, worst note in -2..+7 V. NOT in it: static errors the trims and firmware's affine remove (DAC INL, initial offsets and ratios), the ground-path terms from the instrument's supply current, which ADR 0027 removed at the source (the isolated supply; under 0.01 cents residual, on power-entry.md and in its sims), and loads."
-    forbidden: ["pitch error budget at 0.42 cents", "budget at 0.42 cents"]
-    false_positive_note: "0.42 cents is legitimately the DAC-reference ROW of the budget table; only calling it the total is stale. The old candidates 0.85 cents RSS / 1.35 cents linear sum / ~1.2 cents RSS never appeared outside this entry."
-
-  - id: loadswitch-timer
-    quantity: C-TIMER-LOADSW
-    value: "10 uF"
-    status: settled
-    owner: hardware/module/umbilical-load-switch/umbilical-load-switch.md
-    derivation: "C = I_TIMER x t / 1.233 V. The 77 uA net ramp is CONFIRMED VERBATIM in the banked datasheet (164112fc p.8, datasheets/discrete-and-power/LT1641.pdf): TIMER is pulled to GND by a 3 uA source when the current-limit circuit is idle, and an 80 uA pull-up is connected while it is active, giving 77 uA/C_TIMER. ADI's own shorthand C(nF) = 62 x t(ms) gives 9.30 uF for 150 ms; the exact form gives 9.37 uF. SET TO 10 uF, the nearest stock value: 9.4 uF is not orderable, and the pull-up's bounds (-24/-80/-132 uA, p.2) make the fault time 587/160/95.6 ms at 10 uF, so the worst case is 95.6 ms against a 47.5 ms hot-plug start - 2.01x, where 9.4 uF gives 1.89x."
-    provenance_note: "BLOCKED for four review waves and one dedicated researcher because analog.com was unreachable. Resolved 2026-09-21 from the Internet Archive's 2019-02-02 capture of analog.com; web.archive.org is reachable from this sandbox and was not in earlier waves. analog.com itself is still unreachable. Corroborated by the DC1354A demo quick-start guide, banked beside it."
-    companion: "loadswitch-gate-cap and loadswitch-fb-divider come off the same document and were blocked on it."
-    # DROPPED "12x to 300x". That string occurs nowhere except INSIDE the
-    # sentence recording the correction - "10nF was wrong by 12x to 300x" -
-    # so the pattern could only ever fire on its own fix. It survived because
-    # the word "was" used to grant an exemption to anything on the same line.
-    forbidden: ["C-TIMER-LOADSW at 10nF", "10 nF timer", "the reviewers disagree and the datasheet decides", "= 9.4 uF        provisional", "9.4 uF at the net", "2.4x the 62 ms", "2.4x the ~62ms"]
-    false_positive_note: "10nF is also C-KEY's superseded value and appears in other rows. Match the refdes. 9.4 uF and 9.37 uF appear legitimately in text that explains why 10 uF was chosen instead - those lines carry refutation wording and the checker allows them."
-    note: "The '12x to 300x' ratio is itself wrong - the page's own equation gives 37x to 925x, and bom.csv repeats the bad ratio so cross-checking finds false agreement. The '150 ms = 2.4x the 62 ms start' justification is ALSO retired: the 62 ms was integrated across the whole ramp, which is only true while FB is unconnected. With the divider fitted the sizing case is the 47.5 ms hot-plug."
-
-  - id: loadswitch-gate-cap
-    quantity: C-GATE-LOADSW and the ramp it programs
-    value: "82 nF, ramp 49-197 ms (98 ms typ)"
-    status: settled
-    owner: hardware/module/umbilical-load-switch/umbilical-load-switch.md
-    derivation: "C = I_GATE / (dV/dt). I_GATEUP is -5 / -10 / -20 uA (164112fc p.2), corroborated independently by the DC1354A demo quick-start guide p.1 - the min/max this figure lacked. 82 nF (E24; 83 nF is not orderable) gives dV/dt = 61 / 122 / 244 V/s and a ramp to 12 V of 197 / 98 / 49 ms."
-    forbidden: ["= 83 nF         provisional", "so ~83nF", "a ramp spec with an unbounded tolerance", "No min/max established", "Raised against ADR 0005 2026-09-21; not decided here", "RAISED AGAINST ADR 0005 AND NOT DECIDED", "is not achievable with this part (above,", "SO ADR 0005's '50-100ms RAMP' IS NOT ACHIEVABLE"]
-    decided: "Owner, 2026-09-30: 'Good to widen the spec.' ADR 0005's ramp specification is now this figure's guaranteed envelope (ADR 0005, amendment of that date). It used to specify 50-100 ms, which a 4:1 I_GATE window cannot hold inside a 2:1 time window; 82 nF always centred the typical inside it, and both corners of the envelope were shown safe on the owner page and in its sims before the decision."
-    note: "The envelope IS the specification since 2026-09-30 - do not restate a narrower one anywhere."
-
-  - id: loadswitch-fb-divider
-    quantity: LT1641 FB divider, R-FB-HI / R-FB-LO
-    value: "35.7 kohm / 5.11 kohm, both 1%"
-    status: settled
-    owner: hardware/module/umbilical-load-switch/umbilical-load-switch.md
-    derivation: "V_FB = 0.5 V (full 47 mV sense threshold) and V_FBH = 1.313 V (PWRGD release) are set by the SAME divider, so V_OUT(full limit) = 0.381 x V_OUT(PWRGD) always - the ratio is fixed by the part, not by the divider. Sized at the PWRGD end: PWRGD must release below the worst-case delivered output of ~11.36 V, so the nominal target is 10.5 V, giving R-FB-HI/R-FB-LO = 1.313/10.5 inverted = 7.00. 35.7k/5.11k is 6.986. PWRGD releases at 10.49 V (10.05-10.93 V worst case over 1% resistors and the 1.280-1.345 V V_FBH window); V_FB reaches 0.5 V at 3.99 V of output."
-    provenance_note: "The foldback law is CONFIRMED VERBATIM against the banked 164112fc.pdf p.5 and Figure 7 p.9: 47 mV when V_FB is 0.5 V or higher, decreasing linearly to 12 mV at V_FB = 0 V. It was [web, search-index] until 2026-09-21."
-    forbidden: ["R-FB-HI,module,TBD", "R-FB-LO,module,TBD", "VALUES NOT SET"]
-    note: "FB was connected to NOTHING, which held the limit at 12 mV / 50 mohm = 240 mA forever and latched the -1 off on every start. ADI describes exactly this as the Figure 9 caption story (p.9). An unconnected FB is indistinguishable, to this part, from a permanently shorted output."
-
+    owner: hardware/module/pitch-out/pitch-out.md
+    derivation: "[calc] pitch-out.md, Pitch error budget: the reference's drift, the DAC's gain and offset drift, the RES21A's ratio drift and voltage coefficient, U-PITCH's offset drift (OPA2192, both sections) and the load. Not in it: the DAC's INL, a static term a per-octave table removes."
+    forbidden: ["pitch error budget at 0.42 cents", "budget at 0.42 cents", "0.76 cents", "0.71 cents"]
+    false_positive_note: "0.42 cents is legitimately the reference's ROW of the budget table; only calling it the total is stale. 0.76 cents was the trimmed stage's total (pitch-stage, retired by ADR 0032); 0.71 was this stage's with an OPA4197 section, before U-PITCH became an OPA2192."
   - id: cref-out-node
     quantity: Which side of the reference buffer C-REF-OUT sits on
     value: "REF5050 VOUT, i.e. the buffer's INPUT. The buffer drives 100 nF and nothing else."
@@ -602,24 +445,13 @@ figures:
       datasheets/analog/REF5050.pdf before this entry was settled.
       NO GREP FOUND IT. It was a topology disagreement between three drawings that
       each read correctly on their own, which is why three review waves and a
-      mechanical checker all passed over it. Same class as dig-gnd-topology and the
+      mechanical checker all passed over it. Same class as the module's ground topology and the
       LT5400 exposed pad: semantic, invisible to tooling, cheap once somebody looks.
       IT BLOCKED riso-ref-topology, which is now also settled.
       SECOND-ORDER, and landed with it: C-DECOUPLE-CARRIER goes qty 7 -> 8. The
       same 100 nF was being spent twice (drawn at the REF5050 output AND claimed at
       the sensor's VS pin) while the row enumerated only seven. Correct allocation
       is 100 nF at REF5050 VIN, 100 nF at REF5050 VOUT, and 100 nF at U-BREATH VS.
-
-  - id: dig-gnd-topology
-    quantity: Where DIG_GND (and AGND_MOD, and PWR_GND) meet at the module
-    value: "One star, at the power header's ground pins (BUS_GND): AGND_MOD (its own region) and DIG_GND (its own plane) each tie there through their own net tie, and nothing else ties to it. PWR_GND is the isolated return of the instrument's supply: its own layer-4 copper from the etherCON's pin 6, joined to DIG_GND at the etherCON, so it reaches the star only through DIG_GND. Four-layer main board."
-    layers: "PCB-MODULE, four layers, 1.6 mm: layer 2 carries the DIG_GND plane (under the etherCON, the level shifter, the logic regulator and the SPI traces) and, separately, the AGND_MOD region (under the analog block); layer 4 carries PWR_GND from the etherCON's pin 6 to U-ISO and the load switch, and does not reach the header (ADR 0027). Ties: NT-DIG-MOD and NT-AGND-MOD at the header's ground pins; NT-UMB-MOD at the etherCON."
-    status: settled
-    owner: hardware/module/power-entry/power-entry.md
-    decided: "Owner, 2026-09-30: 'Four layer in the module board is fine.' The topology on it adopts the four-layer proposal recorded here (DIG_GND plane on layer 2, analog region, PWR_GND on layer 4) with ONE correction: no AGND_MOD-to-DIG_GND bridge under the DAC8568. SBAS430E p.49 asks for the DAC's ground on an analog plane 'separate from the ground connection for the digital components until they were connected at the power-entry point of the system', and J-UMB pins 6 and 8 are tied at the instrument (ADR 0018), so about half the instrument's return comes back on pin 8 - a bridge under the DAC would route it across the analog region; tied at the star it crosses only the DIG_GND plane. ADR 0004's 'DIG_GND likewise - its own path to the star' is what this is."
-    forbidden: ["**`DIG_GND` is *not* given its own path to the star**", "Where it ties is the disputed part", "Where it returns is the disputed part", "Where it ties is the disputed figure", "The module ground plan is unsettled", "bridged to the plane at ONE point under the DAC8568", "PWR_GND reaches it on its own copper", "from the etherCON's pin 6 to the header's ground pins", "it *is* the star's copper", "PWR_GND from the etherCON's pin 6 to the header.", "Not fixed here. It is a grounding and shield-bonding decision", "The ribbon's own ground drop is breath-correlated", "accept it, or take the instrument's supply around the rack", "The module board is still open", "about the module end and stays open", "`proposed_if_four_layers`", "it is a two-terminal net whose own IR", "star pad costs 0.053 cents at 359 mA"]
-    false_positive_note: "The pre-decision wording lives on in docs/review and in the notes.md history files, which are not the corpus."
-    note: "THE INSTRUMENT END was decided first: on 2026-09-26 the owner tied J-UMB pin 8 (DIG_GND) to the main board's ground, PWR_GND, at J-UMB (docs/decisions/0018-main-board-wiring-decisions.md; hardware/interfaces/spi-link/spi-link.md; hardware/carrier/netlist.yaml). The module end is this entry. PCB-MODULE-JACK stays two layers: its only ground is AGND_MOD, arriving on J-B2B-MOD's five ground pins. The metal standoffs (owner, 2026-09-30) are on AGND_MOD at the jack board and on no net at the main board, so they add no second tie."
 
   - id: riso-ref-topology
     quantity: R-ISO-REF and the reference buffer's compensation network
@@ -659,63 +491,20 @@ figures:
     forbidden: ["85.9 deg", "85.9°", "896 kHz", "returns 87.4"]
     note: "Replaced a behavioural-model result (A4, 2026-09-21; docs/review/2026-09-21-preflight/A4-carrier.md) that sat outside the +-10 deg screen of this one. Both clear the page's 76 deg claim."
   - id: breath-link-cmrr
-    quantity: Breath link CMRR, sensor buffer to INA828 output, worst tolerance corner at the mains fundamental (the same in every bandwidth mode)
-    value: "71.7 dB worst case at 60 Hz"
+    quantity: "Breath link CMRR, sensor buffer to the in-amp's output (BR_N0), worst tolerance corner"
+    value: "70.2 dB at 50/60 Hz in every bandwidth position; WIDE 59.4 dB minimum over DC-7 kHz, 57.3 dB at 10 kHz"
     status: settled
-    owner: hardware/module/breath-receive-stage/sim/README.md
-    derivation: "[sim] python3 tools/sim.py run hardware/module/breath-receive-stage/sim, 2026-10-04, ngspice 42 with TI's INA828 and OPA2197 PSpice models (datasheets/analog/). Sims cmrr-500, cmrr-1k5, cmrr-wide (#32: the bandwidth toggle's three modes, U-BW-SW as its datasheet): both netlists (interfaces/breath-sense-link R1/R1b, module/breath-receive-stage the rest), every tolerance end of R1, R1b, R2, R3, R4, R5, both C_cm at +-0.5 % (C-CM-BREATH a matched pair, owner 2026-10-03, 'Tighten cap matching') and the switch's pin capacitance on each leg at +-10 % - 1025 runs a mode. Worst corner 71.7 dB at 50 and 60 Hz and at DC in every mode (the page's 73 dB bias-pair floor within 3 dB). The least over each mode's own band: 71.0 dB to 500 Hz, 68.3 dB to 1.5 kHz, and in WIDE above 58.5 dB over DC to 7 kHz, the band the owner set for it (2026-10-04, 'Keep 10 kHz, accept'; it first crosses 58.5 dB at 7.40 kHz), with 56.0 dB at 10 kHz recorded, not passed. Without R1b: 60.1 dB nominal (the page's 60.2), 58.2 dB worst - below the requirement. C_cm at +-5 %: 62.1 dB worst at 1.5 kHz. A SCREEN: the macromodels carry no layout asymmetry."
-    forbidden: ["1.7 dB of margin", "1.7 dB of claimed margin", "70.5 dB worst case", "71.3 dB worst case", "62.8 dB at the least"]
-    forbidden_note: "71.3 dB at 60 Hz and 62.8 dB to 500 Hz were the single fixed filter's (1.5 nF C_cm, 15 nF C_diff), until 2026-10-04 (#32)."
-  - id: pitch-mult-overshoot
-    quantity: Pitch jack overshoot on an octave step, into a passive mult to another output's jack capacitor
-    value: "41.6 % at 82 nF, 11.4 % at 10 nF"
-    status: settled
-    owner: hardware/module/pitch-stage/sim/README.md
-    derivation: "[sim] python3 tools/sim.py run hardware/module/pitch-stage/sim, 2026-10-04, ngspice 42 with TI's OPA2197 PSpice model. Sim step-mult, nominal: the stage as netlisted (pitch-stage.lib: the V_ref trim network and follower, R-GAIN-CTR, both trims at mid-travel, D-ESD-PITCH) with the other jack's C-FILT-MOD-1 (82 nF) or C-OUT-BREATH (10 nF since #32) on PITCH; corners of C-FB-PITCH, C-FILT-PITCH, R-OUT-PROT and D-ESD-PITCH's capacitance move it about 1 point. The loop's phase margin is 69.3 deg at 10 MHz at every load (sim loop): the AC sweep cannot see it. With the other output's R-OUT-PROT to its driver also on the jack: 15.1 % and under 0.01 %."
-    forbidden: ["44–67 %", "65.4 %", "41.8 % at 82 nF", "64.1 % at 330 nF", "64.0 % at 330 nF"]
-  - id: cs-fall-reentry
-    quantity: CS_MOD's falling edge at the module - how far it swings back up once past the threshold. At U-RX-MOD's Schmitt input (behind R-RX-CS and C-RX-CS) against the whole V_T spread; at the cable node against a plain TTL input's V_IL (0.8 V)
-    value: "0.10 V past V_IL at the cable node at the worst corner, none at the nominal; none at the Schmitt receiver's input at any corner"
-    status: settled
-    owner: hardware/interfaces/spi-link/sim/README.md
-    derivation: "[sim] python3 tools/sim.py run hardware/interfaces/spi-link/sim, 2026-09-30, ngspice 42. Sim cs-edges: the netlisted path (pad as r_drv/tr_drv with U-TVS-SPI's 30 pF on its side, R-SPI-SER-CS, 2 m of Belden 1752A as a CPL line of its 100-ohm differential impedance, R-PULL-CS at the cable node, R-RX-CS and C-RX-CS into U-RX-MOD's input), 65 corners of pad resistance and edge, TVS, input and filter capacitance and cable impedance. At the Schmitt input the edge never swings back through the 74AHCT14's smallest hysteresis in its threshold band, and once past the band never returns to it. The cable node's 0.10 V is at the pad's default drive (35 ohm: 117 ohm of source against an 88-ohm line). What-if cs-edges-tvs-line (U-TVS-SPI at J-UMB, 100 ohm, no RC): 0.45 V nominal, 0.66 V worst corner."
-    forbidden: ["0.42 V nominal, 0.63 V worst corner", "0.42 V past it at the nominal"]
-  - id: spi-pair-crosstalk
-    quantity: MOSI at U-RX-MOD's Schmitt input (behind R-RX-MOSI and C-RX-MOSI) while SCLK switches in the same pair, MOSI held low (peak) - against the input's lowest V_T+, 0.9 V
-    value: "0.21-0.29 V nominal, 0.25-0.33 V worst corner, over a common-mode impedance of 70-140 ohm"
-    status: settled
-    owner: hardware/interfaces/spi-link/sim/README.md
-    derivation: "[sim] python3 tools/sim.py run hardware/interfaces/spi-link/sim, 2026-09-30, ngspice 42. Sim pair-mosi-low: pair 4/5 as two coupled lossy lines (ngspice CPL), odd mode 50 ohm from Belden 1752A's 100-ohm differential impedance, even mode twice a common-mode impedance NO DATASHEET GIVES - swept 70/100/140 ohm from a two-wire estimate - 65 corners each, into R-RX-MOSI and C-RX-MOSI and U-RX-MOD's input. At the cable node the same glitch is 0.69-1.00 V nominal, 0.87-1.21 V worst corner: over a plain TTL input's 0.8 V V_IL, which is why the receiver is a Schmitt stage behind an RC. Held high, MOSI stays over the highest V_T- (1.7 V) by at least 1.24 V; every SCLK and MOSI edge makes one edge at the Schmitt input. What-if pair-without-rc: the Schmitt input on the cable node crosses its lowest V_T+ at every z_cm. E11 measures the cable."
-    forbidden: ["0.89-1.52 V nominal", "1.15-1.71 V worst corner", "0.89–1.5 V"]
-  - id: shaper-exp-gain
-    quantity: Breath response shaper at POT-RESP's fully-exponential end - gain ratio (BREATH_SHAPED over the in-amp's output) at a hard blow (in-amp -4.64 V), TRIM-RESP set at commissioning to the target; what it holds across 0-40 C, and the in-amp output it clips from
-    value: "trimmed at commissioning to 1.55x at a hard blow; at every corner at least 1.52x at 0 C and at most 1.58x at 40 C; clips from an in-amp output of -7.29 V nominal, -7.21 V at the worst corner"
-    status: settled
-    owner: hardware/module/breath-response-shaper/sim/README.md
-    derivation: "[sim] python3 tools/sim.py run hardware/module/breath-response-shaper/sim, 2026-10-01, ngspice 42, TI's OPA2197 model and a behavioural D-RESP fitted to the 1N4448W's 0.62-0.72 V at 5 mA, temperature by ngspice's temp (SPICE-default diode tempco, an assumption). R-RESP 2.7k with TRIM-RESP 10k (+/-10 %, end resistance 1 %) in series, wiper to its CCW end (owner, 2026-10-01: 'with trimmer again?', pre-layout review A1-3). Sim exp-end-trimmed: the deck bisects TRIM-RESP to 1.55x at a 15 C and a 30 C workshop at 256 corners (the diode's spread, the 1 % resistors, POT-RESP's track +/-20 % [assumption: the RV09 sheet gives none], TRIM-RESP's +/-10 %), reaching 1.5498-1.5501x everywhere; then 1.5209x minimum at 0 C (trimmed at 30 C), 1.5573-1.5750x at 40 C, clip from -7.21 V at the worst corner at 40 C. Sim exp-end-trim-cw: the trimmer's CW end gives at least 1.569x at 15 C (the target reachable) and clips from -6.15 V at worst (1.33x a hard blow). Re-run 2026-10-03 with the diode's N (1.89) and band gap (1.08 eV) fitted to the 1N4448W's Fig. 1 (#5 minor), no longer N 1.8 from memory and the SPICE-default tempco. Sim exp-end-trim-ccw: its CCW end (and an open wiper) gives 1.24-1.45x at 30 C (every unit can come down to the target). The target is the owner's 1.5x floor (2026-09-30) plus what 0 C takes from a unit trimmed warm."
-    forbidden: ["1.30x at a hard blow", "-8.86 V", "−8.86 V", "targeting ~1.5× at a hard blow", "clip starts near an in-amp output of −7.4 V", "[R-RESP 15k]", "`R-RESP` 15 k", "`R-RESP` at 15 kΩ", "R-RESP,module,15k", "about 7 kΩ would give 1.5×", "1.64x at a hard blow", "1.51x at the worst corner", "-6.95 V", "−6.95 V", "-6.51 V", "−6.51 V", "[R-RESP 3.9k]", "`R-RESP` 3.9 k", "`R-RESP` is 3.9 kΩ", "R-RESP,module,3.9k", "with `R-RESP` at 3.9 kΩ", "1.496x at 15 C", "1.496× at 15 °C", "×0.44 at its log end", "(×0.82 at *pp*", "-7.19 V at the worst corner", "−7.19 V at the worst corner", "-7.28 V nominal", "−7.28 V nominal", "1.53× trimmed at 15 °C", "×1.11 at *pp*", "1.11× at *pp*", "within 0.3 % across real playing", "within 0.3 % of linear", "-6.16 V", "−6.16 V"]
-    conditional_on: "breath-working-point (disputed, decided_by E2). 'A hard blow' here is an in-amp output of -4.64 V, which is that figure's 2.8 kPa candidate [calc: 4.64 / 2.16106 / 0.7665 = 2.80 kPa], and it is also the point TRIM-RESP is set at. The ratio is a property of the in-amp voltage and stands as stated AT that voltage; what E2 can move is which voltage a hard blow is. A higher working point raises the ratio there (it rises with level until the clip) and brings the clip closer. The trimmer's range and the commissioning voltage are re-checked when E2 reports (A8-4, 2026-10-01)."
-    diode_note: "The bought D-RESP is the 1N4448W since 2026-10-01 (owner, A1-3), the part whose guaranteed 0.62-0.72 V at 5 mA the fit uses. The temperature corner that a fixed R-RESP could not hold (the worst corner fell under 1.5x below about 20 C) is closed by TRIM-RESP: a unit trimmed at 15-30 C holds 1.52x at 0 C [sim, exp-end-trimmed]."
-
-  - id: breath-chain-curve-clip
-    quantity: Where BREATH_OUT clips when POT-RESP is turned after commissioning - the shaper and the breath output stage together, GAIN at noon (2.156x), OFFSET at its zero, TRIM-RESP as commissioned, nominal parts; and with TRIM-RESP left at either end
-    value: "fully clockwise (exp): from an in-amp output of -3.66 V, 0.79x a hard blow (the curve trimmer at its CW end -3.38 V, 0.73x; at its CCW end -4.17 V, 0.90x); at the centre click: from -5.54 V, 1.19x; fully counter-clockwise (log): never, and a hard blow reaches 4.90 V"
-    status: settled
-    owner: hardware/module/breath-output-stage/sim/README.md
-    derivation: "[sim] python3 tools/sim.py run hardware/module/breath-output-stage/sim, 2026-10-01, ngspice 42, TI's OPA2197 model for all four halves, the shaper's behavioural D-RESP and its commissioning step (params_from its sims.yaml: TRIM-RESP bisected to shaper-exp-gain's target at 22 C). Sims chain, chain-centre and chain-trim: both netlists, the in-amp's output ramped from 0 V to inamp-full-scale. 'A hard blow' is -4.64 V at the in-amp, breath-working-point's 2.8 kPa candidate. [calc] 3.66/4.64 = 0.79, 3.38/4.64 = 0.73, 4.17/4.64 = 0.90."
-    conditional_on: "breath-working-point (disputed, E2): the clip is an in-amp voltage; how much of real playing lies past it is E2's"
-    open: "Whether commissioning should be done at a curve setting other than the centre click, or the stage rescaled, is the owner's (A1-1, docs/review/2026-10-01-pre-layout-review/VERIFIED-F1.md). Until then breath-output-stage.md says to re-set GAIN after moving the curve knob."
-    forbidden: ["-3.51 V, 0.76x", "−3.51 V, 0.76×", "0.76× — inside real playing", "a hard blow reaches 4.36 V", "| 0.436× | 4.36 V", "about 7.7 V at full scale"]
+    owner: hardware/module/breath-receive/breath-receive.md
+    derivation: "[sim] python3 tools/sim.py run hardware/module/breath-receive/sim, sim cmrr: 1024 corners, the in-amp (AD8226, behavioural) at its datasheet minimum, the instrument's 1 kohm legs and the cable in the model. The requirement it is held to, 58.5 dB to the band's top, is breath-sense-link.md's."
+    forbidden: ["1.7 dB of margin", "1.7 dB of claimed margin", "70.5 dB worst case", "71.3 dB worst case", "62.8 dB at the least", "71.7 dB worst case", "71.7 dB at 50"]
+    forbidden_note: "71.7 dB was the INA828 receiver's (module/breath-receive-stage, retired by ADR 0032)."
   - id: breath-jack-noise
-    quantity: Noise at the breath jack, sensor to jack, at the commissioned setting (POT-RESP at its centre click, GAIN at noon, OFFSET at its zero, TRIM-RESP commissioned), and at the instrument's ADC_IN
-    value: "0.33 mV rms over 1-493 Hz in the 500 Hz mode (-90 dB of 10 V, about 2.2 mV peak-to-peak), 0.58 mV over 1 Hz-1.56 kHz in the 1.5 kHz mode and 1.45 mV over 1 Hz-10 kHz in WIDE; 0.47, 0.81 and 1.63 mV rms over 20 Hz-20 kHz; at rest and at a hard blow alike; all but 12-36 uV rms of it the sensor's, on an assumed sensor noise; ADC_IN 0.13 LSB rms"
+    quantity: "Noise at the BREATH jack, the electronics only, 10 Hz-10 kHz, SW-BW at WIDE"
+    value: "5.1 uV rms at rest; 76 uV rms blowing at GAIN half; 121 uV rms at GAIN full"
     status: settled
-    owner: hardware/module/breath-output-stage/sim/README.md
-    derivation: "[sim] python3 tools/sim.py run hardware/module/breath-output-stage/sim, 2026-10-04, ngspice 42. Sim noise[bw=...]: the chain as netlisted across six circuits (TI's OPA2197 and INA828 models with their R_NOISELESS resistors silenced, which ngspice 42 does not do; noise-amps holds them to their datasheets), cut at the INA828's output into two pieces and recombined, in each mode of the bandwidth toggle (#32: the switched C_diff in, U-BW-SW's R_ON left out). Commissioned setting, rest. Control band 1 Hz to the link's pole: 0.326 mV rms total (500 Hz, to 493 Hz), 0.579 mV (1.5 kHz, to 1556 Hz), 1.45 mV (WIDE, to 10.1 kHz); the electronics 10.2, 12.7 and 23.9 uV at rest, 11.8, 16.6 and 35.9 uV at a hard blow (DAC_AVDD's SET-pin noise the largest at 500 Hz; VS through the sensor's ratio in WIDE). 20 Hz-20 kHz 0.466, 0.806 and 1.63 mV: higher than before in every mode because C-OUT-BREATH's pole moved from ~480 Hz to 15.9 kHz. ADC_IN: 107 uV rms over 1 Hz-1 MHz behind C-AA-ADC's 1.47 kHz, 0.132 LSB of the MCP3202 at 3.3 V, the same in every mode. [calc] 20 log(0.326 mV / 10 V) = -89.7 dB; x 6.6 = 2.2 mV pk-pk."
-    conditional_on: "THE SENSOR'S NOISE, AN ASSUMPTION: no MPXV4006DP datasheet gives one; NXP's AN1646 (measured on the MPX5006) gives '4 or 5 counts on a 10-bit A/D' over 500 Hz-1 MHz, taken as 5 counts pk-pk, Gaussian, white from DC: 3.70 uV/rtHz, an upper bound in the breath band. The electronics' 11 uV does not depend on it. Also breath-working-point (disputed, E2) for what 'a hard blow' is."
-    open: "No page states a noise requirement; a limit is the owner's (what the breath CV drives decides it: e.g. -80 dB of 10 V in the audio band, which the 500 Hz mode clears by 6.6 dB, the 1.5 kHz mode by 1.9 dB, and WIDE misses by 4.2 dB). E11's scope of the jack measures the sensor's term."
-    forbidden: ["about 10 mV peak-to-peak", "electronics add about 6 µV rms", "≈250 nV/√Hz over ~500 Hz", "0.29 mV rms over 1-459 Hz", "0.082 LSB"]
-    forbidden_note: "The A1-16 estimate (pre-layout review, 2026-10-01): the sensor's raw pk-pk behind the link's pole times 4.66, and the electronics at 250 nV/rtHz over 500 Hz, without the DAC_AVDD term."
+    owner: hardware/module/breath-shape/breath-shape.md
+    derivation: "[sim] hardware/module/breath-shape/sim, noise. The sensor's own noise is not in it: no datasheet gives one, and E11's scope of the jack measures it."
+    forbidden: ["about 10 mV peak-to-peak", "electronics add about 6 µV rms", "≈250 nV/√Hz over ~500 Hz", "0.29 mV rms over 1-459 Hz", "0.082 LSB", "0.33 mV rms over 1-493 Hz"]
   - id: adc-sample-kickback
     quantity: The MCP3202's sample capacitor against C-AA-ADC, the sampled value's shortfall at the sensor's full scale (a gain term)
     value: "4.4 LSB nominal, 5.7 LSB worst corner"
@@ -726,33 +515,26 @@ figures:
     forbidden_note: "2.6 / 3.3 LSB was the result against 47 nF (C-AA-ADC until 2026-10-04, #32)."
   - id: instrument-input-z-margin
     quantity: The buck's negative input resistance (-103 ohm) over the peak impedance it sees at C-BUCK-IN
-    value: "55x worst corner, 159x nominal (peak 0.65 ohm at 4.0 kHz)"
+    value: "55x worst corner, 158x nominal (peak 0.65 ohm at 4.0 kHz)"
     status: settled
     owner: hardware/carrier/power-entry-instrument/sim/README.md
-    derivation: "[sim] python3 tools/sim.py run hardware/carrier/power-entry-instrument/sim, 2026-10-03, ngspice 42 (C-STRIP-BULK two MA25V220M6X8 in parallel, #19; thirteen LEDs). Sim input-z: C-BUCK-IN, L-BUCK-IN, C-STRIP-BULK at the input node, the umbilical's two conductors (R and L from Belden 1752A, R to 28 AWG) and the load switch and C-ISO-OUT behind them; C-BUCK-IN's ESR swept from a third of its 100 kHz maximum to its 120 Hz maximum, C-STRIP-BULK's from half its 100 kHz maximum to its 120 Hz figure. Peak 0.65 ohm at 4.0 kHz nominal."
-    forbidden: ["180x nominal (peak 0.57 ohm at 3.8 kHz)", "peak 0.57 Ω at 3.8 kHz", "180× at the nominal"]
+    derivation: "[sim] python3 tools/sim.py run hardware/carrier/power-entry-instrument/sim, 2026-12-21, ngspice (C-STRIP-BULK two MA25V220M6X8 in parallel, #19; thirteen LEDs). Sim input-z: C-BUCK-IN, L-BUCK-IN, C-STRIP-BULK at the input node, the umbilical's two conductors (R and L from Belden 1752A, R to 28 AWG) and, at the module, U-FUSE's on-resistance (swept to its maximum) and C-ISO-OUT behind it (ADR 0032; it was a discrete load switch until then, and the nominal was one count higher); C-BUCK-IN's ESR swept from a third of its 100 kHz maximum to its 120 Hz maximum, C-STRIP-BULK's from half its 100 kHz maximum to its 120 Hz figure. Peak 0.65 ohm at 4.0 kHz nominal."
+    forbidden: ["159x nominal", "159× at the nominal", "180x nominal (peak 0.57 ohm at 3.8 kHz)", "peak 0.57 Ω at 3.8 kHz", "180× at the nominal"]
   - id: hotplug-iso-ocp
-    quantity: U-ISO's peak current when the instrument is plugged into a running module, against its lowest over-current threshold (1.84 A, hiccup)
-    value: "0.49-0.54 A at every corner, 3.4x under the threshold and never at it"
+    quantity: "The peak current when the instrument is plugged into a running module, against U-FUSE's lowest limit (umbilical-fuse-limit)"
+    value: "0.49-0.53 A at every corner against 0.848 A: the fuse never limits, and the converter's over-current point is never approached"
     status: settled
-    owner: hardware/carrier/power-entry-instrument/sim/README.md
-    derivation: "[sim] python3 tools/sim.py run hardware/carrier/power-entry-instrument/sim, 2026-09-30, ngspice 42. Sim hot-plug, 65 corners (the LT1641's gate current and trip, the cable's gauge, Q-INRUSH's threshold, C-INRUSH-GD's tolerance and bias loss, D-TVS-PWR's capacitance): U-ISO as a 12 V source clamped at 110 % of 1.67 A (RPA20-AW PD-5), C-ISO-OUT, umbilical-load-switch/sim's behavioural LT1641 with Q-LOADSW's banked PSMN2R0-30YLE figures, the +12 V contact closing on an enhanced FET, the cable, and the instrument's input behind Q-INRUSH (AO3401A), whose Miller ramp is the only way into anything that holds charge. [calc] 1.837 / 0.537 = 3.4. Re-run 2026-10-03 with thirteen LEDs (the instrument's 12 V loads at 248 mA) and C-STRIP-BULK two 220 uF polymer cans (#19). Not covered: a replug while the instrument still holds charge - sim replug-early, 30 ms after an unplug, reaches the threshold (a recorded hazard); replug-late, 200 ms after, does not."
-    forbidden: ["120–168 µs", "120-168 us", "0.50-0.56 A", "0.50–0.56 A", "3.3× under its 1.84 A", "3.3x under the threshold"]
-    false_positive_note: "The first two spellings are the value before Q-INRUSH, when every hot-plug reached the threshold. A page narrating that history names the figure instead of the number."
-  - id: led-pwm-pitch
-    quantity: The pitch jack, held at 0 V and read against the receivers' ground (the PSU end of the bus), while the instrument's LED row switches blank-to-lit at its 2 kHz PWM, every LED in phase
-    value: "0.0034 cents p-p nominal, 0.011 at the worst corner"
-    status: settled
-    owner: hardware/interfaces/system/sim/README.md
-    derivation: "[sim] python3 tools/sim.py run hardware/interfaces/system/sim, 2026-10-03, ngspice 42 (thirteen LEDs; C-STRIP-BULK two 220 uF polymer cans, #19). Sim led-pwm, 17 corners: the rack PSU's resistance (10-200 mohm), C2's ESR, C-STRIP-BULK's ESR, the umbilical's gauge (24-28 AWG); worst at a 200 mohm PSU, both ESRs high and 24 AWG. The whole system from the exported netlists, behavioural OPA2197s whose V+ rejection is pessimistic (opamp-check). About half is the jack board's AGND_MOD moving against the receivers' ground as the rail ripple's return current through the module's bulk capacitors splits between the ribbon and the patch-cable sleeves; power-entry/sim, which reads the jack against the module's own ground, has no such path."
-    forbidden: ["0.0038 cents p-p nominal", "0.013 at the worst corner", "0.0041 cents p-p nominal", "0.014 at the worst corner"]
+    owner: hardware/module/umbilical-switch/umbilical-switch.md
+    derivation: "[sim] python3 tools/sim.py run hardware/module/umbilical-switch/sim, hot-plug: U-FUSE behavioural, the cable, and the instrument's input as carrier/power-entry-instrument netlists it, behind Q-INRUSH."
+    forbidden: ["120–168 µs", "120-168 us", "0.50-0.56 A", "0.50–0.56 A", "3.3× under its 1.84 A", "3.3x under the threshold", "0.49-0.54 A", "0.49–0.54 A", "3.4x under", "3.4× under"]
+    false_positive_note: "The first two spellings are the value before Q-INRUSH, when every hot-plug reached the threshold. 0.49-0.54 A and 3.4x were against the RECOM converter's 1.84 A threshold behind the LT1641 (retired by ADR 0032)."
   - id: loop-budget
     quantity: Real-time loop, one pass
-    value: "186-227 us of 250 us"
+    value: "165-206 us of 250 us"
     status: settled
     owner: docs/reference/latency-budget.md
-    derivation: "[calc] Polling transactions, 9 us ESP-IDF overhead each. SPI2: six DAC frames (6 x 32 bits at 2 MHz = 96 us) and one ADC read (24 clocks at 0.9 MHz = 26.7 us), seven transactions; SPI3: the key chain (32 bits at 1 MHz = 32 us), one. Chain concurrent on SPI3: 7 x 9 + 96 + 26.7 = 185.7 us; serialised: 8 x 9 + 96 + 26.7 + 32 = 226.7 us. Interrupt-driven (24 us each) it is 290.7 us concurrent and 346.7 us serialised - does not close. Polling transactions on an acquired bus are not an optimisation, they are what makes 4 kHz reachable. Re-derived 2026-10-01 (pre-layout review A5-13): the range before did not reproduce from any transaction count."
-    forbidden: ["key chain 16 µs", "chain read | < 10", "SAR ADC conversion ~50", "ADC 24 µs + key chain 16", "136 µs", "136 us", "54 % duty", "196–241 µs", "196-241 us", "196–241", "196-241", "DAC update + settle | ~60 µs", "~24 µs, 18 clocks", "**~24 µs** | 18 clocks"]
+    derivation: "[calc] Polling transactions, 9 us ESP-IDF overhead each. SPI2: six DAC frames, the five outputs that move (pitch and four mods) and one slot for the once-a-second refresh of the held registers, each 24 bits and one bit time of CS hold at 2 MHz (spi-frame-contract) = 6 x 12.5 = 75 us, and one ADC read (24 clocks at 0.9 MHz = 26.7 us), seven transactions; SPI3: the key chain (32 bits at 1 MHz = 32 us), one. Chain concurrent on SPI3: 7 x 9 + 75 + 26.7 = 164.7 us; serialised: 8 x 9 + 75 + 26.7 + 32 = 205.7 us. Interrupt-driven (24 us each) it is 269.7 us concurrent and 325.7 us serialised - does not close. Polling transactions on an acquired bus are not an optimisation, they are what makes 4 kHz reachable. Re-derived 2026-12-21 for the DAC80508's 24-bit frames (ADR 0032); it was 32-bit frames to the DAC8568."
+    forbidden: ["key chain 16 µs", "chain read | < 10", "SAR ADC conversion ~50", "ADC 24 µs + key chain 16", "136 µs", "136 us", "54 % duty", "196–241 µs", "196-241 us", "196–241", "196-241", "DAC update + settle | ~60 µs", "~24 µs, 18 clocks", "**~24 µs** | 18 clocks", "186-227", "186–227", "6 × 32 bits at", "6 x 32 bits at", "Six 32-bit words at 2 MHz"]
     false_positive_note: "50-200 us appears legitimately in text that REFUTES it. Match unrefuted bookings only."
     escape_note: |
       THE OWNER DID NOT STATE THIS FIGURE, AND THE CHECK PASSED IT ANYWAY.
@@ -783,8 +565,8 @@ figures:
     owner: docs/decisions/0005-power-architecture.md
     derivation: "226 mA x 5 V / (0.9 x 11.4 V) + 248 mA = 358.1 mA, carried as 359 mA: the figure is an upper bound, so it is rounded up, not to nearest. 248 mA is ADR 0005's 12 V direct column for typical play, which carries the LEDs' lit share: each WS2815B-V1 is at most 15 mA [calc: 0.18 W / 12 V, ds datasheets/led/WS2815B-V1.pdf p.2], and lighting.led_count is thirteen (fourteen for a day, 2026-10-02 to 03, ADR 0028's amendments). This is the only derived figure; eight others are asserted."
     forbidden: ["~275 instrument", "Drop at 290 mA", "+12 V | ~320 mA", "0.21 A on each", "~0.21 A each in typical play", "~86 % efficient at that", "~86 % at 20–30 % load", "| Typical play | 226 mA | 263 mA |", "| **12 V** | 374 mA |", "`umbilical-current` instrument, 374 mA", "~419 mA typical", "≈ **4.5 W** out, 0.37 A of 1.67 A", "→ 5.47 W in", "i_12:    {value: 0.263", "p_iso_in:   {value: 5.47", "~0.23 A on each of +12 V and −12 V", "~0.23 A on each of +12 V and -12 V", "`U-ISO`'s ~0.23 A", "~0.23 A typical", "~0.23 A in typical", "at 0.23 A", "typical input is ~0.23A"]
-    rack_note: "Since ADR 0027 this current comes out of U-ISO, not off the bus +12 V: the rack supplies the same power rail to rail, ~0.22 A on each of +12 V and -12 V in typical play at ~82 % efficiency (RECOM RPA20-2412SAW at ~21 % load; power-entry.md, 'The instrument's supply'). The figure is still the instrument's current down the umbilical."
-    false_positive_note: "The instrument's current down the umbilical is not the rack's: since ADR 0027 the rack sees the isolated supply's input on both rails (rack_note) plus the module's own analog draw (power-entry.md). Do not conflate. Figures quoted inside text that refutes them are allowed."
+    rack_note: "This current comes out of U-ISO (ADR 0027, kept by ADR 0032), not off the bus +12 V: the rack supplies the same power across both rails. What the rack sees in each state is rack-draw (hardware/module/rail-entry/rail-entry.md). The figure is still the instrument's current down the umbilical."
+    false_positive_note: "The instrument's current down the umbilical is not the rack's: the rack sees the isolated supply's input on both rails plus the module's own draw (rack-draw). Do not conflate. Figures quoted inside text that refutes them are allowed."
 
   - id: led-row-current
     quantity: The main board's LEDs at full white, every WS2815B-V1 (config/body.yaml lighting.led_count) on 12 V
@@ -799,42 +581,14 @@ figures:
     false_positive_note: "Bare 0.210 A and 210 mA are not patterns: a different quantity can share either number. The patterns name the restatements of the fourteen-LED day's top end instead (here and, for ADR 0027's study tables, under led-pwm-rail-ripple)."
 
   - id: led-pwm-rail-ripple
-    quantity: The instrument's LED row PWM (2-4 kHz) reflected through U-ISO onto the case's +-12 V, and what reaches the pitch jack
-    value: "5.6 mV p-p worst on the case's +-12 V at the module's header (2.3 mV nominal); 0.00088 cents on the pitch jack"
+    quantity: "The instrument's LED row PWM (2 kHz, 0.195 A swing) reflected through U-ISO onto the rack's +-12 V at J-PWR-EURO, and on the module's own P12"
+    value: "2.6 mV p-p nominal and 6.0 mV worst on each rail at the header; 2.0 mV worst on P12"
     status: blocked
-    blocked_on: "E6: a scope on the case's +12 V and -12 V with the row at mid brightness. The rack's copper, decoupling and supply resistance in the sim are estimates, and led-row-current is itself blocked on E6"
-    owner: hardware/module/power-entry/power-entry.md
-    derivation: "[sim] python3 tools/sim.py run hardware/module/power-entry/sim, 2026-10-03, ngspice 42, sims led-pwm / led-pwm-duty / led-pwm-pattern (ledpwm.cir): every WS2815B-V1 (n:D-LED from the led-strip-drive netlist, thirteen) each pulsing i_swing/13 less 2 mA quiescent, in phase, duty 0.5, at 2 kHz (the worst of 2-4 kHz: C-STRIP-BULK keeps less of the row's current at the band's bottom), through C-STRIP-BULK (two 220 uF polymer cans since #19), the umbilical, the load switch, U-ISO as output power / 0.82 (instantaneous: an upper bound), L-CM-ISO, L-ISO-IN, C2, D2/D4, PTC-ISO and the beads, ribbon, bus and PSU. Worst corner esr_c2+ r_psu+ (C2 1.33 ohm, PSU 200 mohm): header 5.59 mV (-12 V) / 5.34 mV (+12 V), bus tap 4.55 mV (-12 V); nominal 2.33 mV. Pitch 0.00088 cents at the same corner (TI's OPA2197 model on the rails' ripple; DAC_AVDD at 80 dB LT3042 PSRR, passed whole to VREFOUT and the DAC output). iso-input-z: at most 75 % of U-ISO's input current reaches the rack from 1 to 10 kHz - no resonant gain."
-    forbidden: ["about 13 mV p-p at most on the rails", "Not analysed beyond that bound", "input LC (f₀ ~3.3 kHz", "**6.7 mV p-p at the header**", "**pitch 0.00096", "84 mA p-p of 169", "pitch under ADR 0027's 0.001 cents", "| 0.195 A (the new LEDs) |", "**7.2 mV p-p at the header**", "**pitch 0.0010 cents**", "91 mA p-p of 182", "header to 15–19 mV", "header reaches 15–19 mV", "header reaches 15-19 mV", "0.210 A swing `[sim]`", "**2.5 W** (0.210 A × 12 V)", "move by 10.4 mV (0.210 A swing)", "| 0.210 A (the LEDs"]
-    false_positive_note: "Do not add a bare '13 mV': power-entry.md's fuse table legitimately gives 13 mV across a fitted PTC-POS12 at module-own-draw, a different quantity. The review's '~13 mV' stays in docs/review, which the checker excludes; the sims.yaml param rail_bound_mv cites it as the review's number, which led-pwm asserts against."
-
-  - id: diode-split-rationale
-    quantity: What the D1/D2 split actually buys
-    value: "fault isolation and HF isolation (r_d ~0.55 ohm in D2 at the isolated supply's ~0.22 A input, ~3.2 ohm in D1 at the analog rails' ~32 mA)"
-    status: settled
-    owner: hardware/module/power-entry/power-entry.md
-    derivation: "Vf modulation is 120 mV: 0.24 V at 245 mA -> 0.36 V at 612 mA, digitised off Fig. 2 of Diodes Inc DS23001 Rev.8 (datasheets/discrete-and-power/1N5817.pdf). Reaches the jack as 120 mV -> the DAC rail regulator's line regulation -> AVDD -> OPA2197 PSRR 110.5 dB worst case -> 0.00044 cents, computed with the LM317L's 0.52 mV/V (62 uV on AVDD); U-REG-DAC is the LT3042 since 2026-10-01, at most 2 nA/V x 52.3 kohm + 3 uV/V = 0.108 mV/V [ds ADI-LT3042.pdf p.3; calc] (13 uV), so 0.00044 cents is now an upper bound. Pitch references the DAC's INTERNAL reference, not this rail. r_d [calc]: V = a ln(I) + b + Rs I fitted by least squares to the four points digitised off the same Fig. 2 (0.245 A 0.24 V, 0.612 A 0.36 V, 1.0 A 0.454 V, 3.0 A 0.746 V; residuals under 5 mV) gives a = 0.100 V and Rs = 0.093 ohm, so r_d = a/I + Rs = 0.100/0.22 + 0.093 = 0.55 ohm in D2 and 0.100/0.032 + 0.093 = 3.2 ohm in D1. Since ADR 0027 no diode carries the module's whole +12 V draw: D2 carries U-ISO's input (~0.22 A typical, power-entry.md) and D1 the analog rails (~32 mA, module-own-draw). The bulk term matters - a/I alone, with a = n V_T for n = 1, understates r_d several-fold. Either way HF isolation improves with r_d, so the conclusion stands."
-    provenance_note: "This was 75-80 mV from a review agent's estimate until 2026-09-21. The 120 mV is read off the actual curve, and the digitisation is calibrated: the same extraction gives 0.454 V at 1.0 A and 0.746 V at 3.0 A against the datasheet's guaranteed maxima of 0.450 V and 0.750 V, so it is good to about +/-0.01 V - and the plotted curve sits essentially ON the max spec, so read these as typical-to-max. The conclusion is unchanged: 0.00044 cents is still five orders of magnitude below every other term in the table. SEPARATELY, 2026-09-21: the PSRR in this chain was 114 dB and that figure is NOT IN THE OPA2197 DATASHEET - SBOS737C p.8 specifies +-1 uV/V typ and +-3 uV/V max, i.e. 120 dB typ and 110.5 dB worst case. Using the guaranteed maximum scales the result by 1.50x, from 0.00029 to 0.00044 cents, and changes nothing. SBOS737C is banked at datasheets/analog/OPA2197.pdf."
-    forbidden: ["20 cents of breath-correlated", "20 cents of pitch bend", "about 20 cents", "by ~80mV", "by **~80 mV**", "A7 independently gets 75 mV", "0.00018 cents", "0.00027 cents", "0.00029 cents", "voltage by ~80 mV", "The 80 mV of", "computes 75 mV", "path is 75 mV", "75 mV → LM317", "39 µV on `AVDD`", "39 uV on AVDD", "69 mΩ at 392 mA", "r_d 69 mohm", "~2.8 ohm in D1", "~2.8 Ω in `D1`", "~0.53 Ω in `D2`", "r_d ~0.53 ohm", "r_d_iso:    {value: 0.53"]
-    false_positive_note: "DO NOT add a bare '80 mV' pattern. hardware/module/power-entry/power-entry.md states 80 mV twice as the LT1641 ON-pin comparator hysteresis (1.233 V falling / 1.313 V rising) - a completely unrelated quantity that happens to share the number. Every pattern here carries enough surrounding words to tell the two apart. power-entry.md's own 'This page said ~80 mV' is its refutation record and is correct as written."
-    escape_note: |
-      FOUR LIVE VALUES FOR ONE QUANTITY, FOUND 2026-09-21 BY A COLD AGENT.
-      0.00044 here and in the owner page; 0.00018 in ADR 0004; 0.00027 in ADR
-      0006; 0.00029 in bom.csv. Two escapes, and neither was carelessness:
-      (1) NO CENTS VALUE WAS EVER IN THIS LIST. The list guarded the 80 mV and
-          the refuted "20 cents" and nothing downstream of them, so every
-          derived cents figure was unguarded from the day it was written.
-      (2) THE REFUTATION EXEMPTION HID THE REST. Three of the four sat inside
-          blocks whose wording refutes the OLD "20 cents" value, so the checker
-          scored them refuted-in-place - correctly, by its own rule - while the
-          NEW value they installed was itself stale. A refutation can carry a
-          wrong replacement, and the exemption cannot tell.
-      ADR 0004 was the sharpest case: it cited power-entry.md by name while
-      disagreeing with it on all four terms of the chain.
-      The fix was not to add more patterns to the prose. Three of the four
-      documents now CITE this figure and state no number at all, which is
-      rule 1 in CLAUDE.md and the only form that cannot go stale again.
-
+    owner: hardware/module/instrument-supply/instrument-supply.md
+    derivation: "[sim] python3 tools/sim.py run hardware/module/instrument-supply/sim, led-pwm; the page's table carries 2-4 kHz, the clamp-legal swing and the 200 Hz pattern."
+    forbidden: ["about 13 mV p-p at most on the rails", "Not analysed beyond that bound", "input LC (f₀ ~3.3 kHz", "**6.7 mV p-p at the header**", "**pitch 0.00096", "84 mA p-p of 169", "pitch under ADR 0027's 0.001 cents", "**7.2 mV p-p at the header**", "**pitch 0.0010 cents**", "91 mA p-p of 182", "header to 15–19 mV", "header reaches 15–19 mV", "header reaches 15-19 mV", "0.210 A swing `[sim]`", "**2.5 W** (0.210 A × 12 V)", "move by 10.4 mV (0.210 A swing)", "| 0.210 A (the LEDs", "5.6 mV p-p worst on the case", "0.00088 cents on the pitch jack"]
+    blocked_on: "E6: a scope on the rack's +12 V and -12 V with the row at mid brightness. The rack's copper, decoupling and supply resistance in the sim are estimates, and led-row-current is itself blocked on E6."
+    open: "What reaches the pitch jack at a receiving module is not stated: the whole-system deck that gave it (interfaces/system/sim, figure led-pwm-pitch) modelled the old module and was retired by ADR 0032, which lists its rebuild as open."
   - id: ks33-contact-bounce
     quantity: Gateron KS-33 published contact bounce
     value: "5 ms max at 16 in/sec actuation"
@@ -917,16 +671,6 @@ figures:
     forbidden: []
     note: "THIS NUMBER IS LOAD-BEARING. ADR 0014 uses it to argue the matrix alone nearly exhausts the 1 A R-78E5.0, and that argument drives a hard brightness cap that the ADR deliberately makes non-configurable. The argument may well survive - 12 mA/ch would make it far worse, not better - but the figure behind it does not currently have a document. What the schematic DOES settle: the 64 LEDs run from 5 V, not 3V3 - every VDD on net VCC_5V with no regulator or switch between - which was a strong inference and is now read off a schematic. On USB, VCC_5V is VBUS through the B5819WS, a diode drop below 5 V; from the 5V pad it is the pad itself (see power_path). Either way there is NO decoupling anywhere inside the array."
 
-  - id: ferrite-bias-impedance
-    quantity: FB-IN impedance at 100 MHz under real DC bias
-    value: "~580-614 ohm on FB1/FB3; ~440-480 ohm on FB2 and FB4 at the isolated supply's typical input current (~310 ohm at the clamp-legal worst)"
-    status: settled
-    owner: hardware/module/power-entry/power-entry.md
-    derivation: "Laird MI1206K601R-10, drawing rev E, banked at datasheets/discrete-and-power/MI1206K601R-10-ferrite-bead.pdf. Read off the drawing's impedance-under-DC-bias curve family (0 / 250 / 500 / 1000 / 1500 mA traces) at 100 MHz: 0 A ~614 ohm, 250 mA ~431, 500 mA ~157, 1000 mA ~72, 1500 mA ~51. Since ADR 0027 FB2 and FB4 carry U-ISO's input current, ~0.22 A in typical play (power-entry.md), not umbilical-current: between the 0 and 250 mA traces, ~440-480 ohm [interpolated]; ~0.37 A at the clamp-legal worst reads ~310 [interpolated between 250 and 500 mA]."
-    forbidden: ["Rated >=1A - the common 0805 600R part is ~300mA and a saturated bead is a wire", "FB4 (+5V, mA)", "~280-310 ohm on FB2", "| `FB2` | `umbilical-current` |", "`FB2` carries the umbilical at 359 mA", "FB2 CARRIES THE UMBILICAL"]
-    false_positive_note: "FB4 EXISTS AGAIN since ADR 0027 - the -12 V leg of U-ISO's input, partner of FB2 - so the old patterns that caught the retired +5 V bead by its refdes alone ('FB1/FB3/FB4', '`FB1`, `FB3`, `FB4`', '`FB1`-`FB4`' with an en dash) were withdrawn 2026-09-30: they would fire on correct sentences. 'FB4 (+5V, mA)' still names the retired one."
-    note: "THE '>=1 A' RULE DOES NOT DO WHAT THE BOM ROW SAID IT DID. A bead's current rating is THERMAL, not magnetic, so it says nothing about saturation. A 3000 mA part in the same package with the same 600 ohm nominal (HI1206N601R-10, banked alongside) reads ~145 ohm at 500 mA - SLIGHTLY WORSE than the 1500 mA part. FB2 gets roughly half the 600 ohm its row specifies and no 1206 600R bead of any rating fixes it: DC bias shifts the impedance peak UP IN FREQUENCY, so the bead does not die, its useful band slides off 100 MHz. Either the FB2 requirement is restated at its real operating current or FB2 becomes a physically larger part. SELECTION CONSTRAINT WORTH PRESERVING: this part was chosen because its datasheet PUBLISHES the bias curve. Murata BLM's PDF does not (that data is in SimSurfing only) and neither does Wurth WE-CBF - an earlier researcher declined to bank a Wurth part for exactly this reason and that judgement is upheld."
-
   - id: ref5050-grade
     quantity: REF5050 grade, initial accuracy and tempco
     value: "REF5050IDR, the High grade: ±0.05 % initial, 3 ppm/°C"
@@ -937,3 +681,179 @@ figures:
     forbidden: ["+-0.05%, 3ppm/degC, ~5ppm/V", "against a reference specified to 0.05%", "5.000 V out at \u00b10.05 % and 3 ppm/\u00b0C", "SOIC-8, 7\u201318 V in", "REF5050AID"]
     false_positive_note: "The 'A' order code is the Standard grade; the grade family names REF50xxI and REF50xxAI are legitimate in text explaining the difference and are not matched. The first four strings predate the part change and are kept to catch a regression of the old assertion."
     note: "*** THE 'A' SUFFIX IS THE WORSE GRADE. *** A substitution or an assembler's 'equivalent' that adds the A is a silent downgrade of the breath scale factor. FETCH NOTE: ti.com/lit/ds/symlink/ref5050.pdf is a 404 since rev O; use ti.com/lit/ds/sbos410/sbos410.pdf."
+
+  # ---- the module as designed again (ADR 0032, 2026-12-21, #61) ----
+  - id: rack-draw
+    quantity: "What the module takes from the rack's +12 V / -12 V, by state"
+    value: "toggle off +27 / -18 mA; on, unplugged +44 / -35; typical play +246 / -237; clamp-legal worst +372 / -363; the fuse at its highest limit +614 / -605 mA"
+    status: settled
+    owner: hardware/module/rail-entry/rail-entry.md
+    derivation: "[calc] hardware/module/rail-entry/budget.py: U-ISO's efficiency curve at 24 V in, its no-load input, the isolated side's own load, cv-board-current and the 3V3 regulator. ADR 0032, 2026-12-21."
+    forbidden: ["~32 mA on +12 V, ~20 mA on -12 V", "~0.22 A on each of +12 V and -12 V", "~0.22 A on each of +12 V and −12 V"]
+    forbidden_note: "The first is module-own-draw's last value and the others umbilical-current's old rack note: the RECOM converter and the fourteen-op-amp board they describe are gone (ADR 0032)."
+  - id: module-rail-window
+    quantity: "P12 / N12 at J-LINK, the CV board's supply after PTC-P12 / PTC-N12 and D-P12 / D-N12"
+    value: "11.68 V typical; 10.95-12.28 V playing; 10.47-12.18 V with every jack shorted (N12 mirrors)"
+    status: settled
+    owner: hardware/module/rail-entry/rail-entry.md
+    derivation: "[sim] python3 tools/sim.py run hardware/module/rail-entry/sim, sims rails-typical and rails-worst: the bus at +-5 % [assumption], the PTC anywhere in its resistance range, the Schottky at its maximum drop."
+  - id: converter-input
+    quantity: "U-ISO's input voltage, N12_BUS to ISO_FEED"
+    value: "23.40 V typical (22.17-24.61 V); 21.65 V at worst"
+    status: settled
+    owner: hardware/module/rail-entry/rail-entry.md
+    derivation: "[sim] hardware/module/rail-entry/sim, the same sims as module-rail-window."
+  - id: iso-supply
+    quantity: "The instrument's supply at ISO_12V, U-ISO's output"
+    value: "12 V, 11.73-12.27 V, 1.25 A rated, over-current at 1.63 A at least"
+    status: settled
+    owner: hardware/module/instrument-supply/instrument-supply.md
+    derivation: "[ds TRACO-THL-15WI.pdf p.1-2] THL 15-2412WI: output accuracy, line and load regulation summed; the rated current; the over-current point's minimum."
+  - id: umbilical-fuse-limit
+    quantity: "U-FUSE's current limit, set by R-ILIM"
+    value: "0.902 A (0.848-0.957 A), with 13.3 kohm"
+    status: settled
+    owner: hardware/module/umbilical-switch/umbilical-switch.md
+    derivation: "[calc] I_LIM = 12 / R-ILIM (kohm) [ds TI-TPS2660.pdf]; the part's accuracy and the resistor's 1 %."
+  - id: umbilical-fuse-ramp
+    quantity: "U-FUSE's output ramp, set by C-DVDT"
+    value: "58 ms (43-79 ms), with 560 nF; cold-start peak 0.51 A"
+    status: settled
+    owner: hardware/module/umbilical-switch/umbilical-switch.md
+    derivation: "[calc] the dVdT pin's charging current and gain against C-DVDT [ds TI-TPS2660.pdf]; [sim] hardware/module/umbilical-switch/sim, cold-start."
+  - id: umbilical-fuse-uvlo
+    quantity: "ISO_12V at which U-FUSE turns on and off, R-UV-HI / R-UV-LO"
+    value: "on 10.35 V (10.04-10.85 V); off 9.57 V (9.23-9.96 V)"
+    status: settled
+    owner: hardware/module/umbilical-switch/umbilical-switch.md
+    derivation: "[calc] the UVLO pin's rising and falling thresholds times the divider's ratio [ds TI-TPS2660.pdf]."
+  - id: ground-tie
+    quantity: "Where the instrument's isolated return (ISO_RTN, the umbilical's PWR_GND and DIG_GND) meets the module's ground"
+    value: "One place: NT-ISO, at the module's etherCON. One GND everywhere else on both module boards: no separate digital plane and no analog star"
+    status: settled
+    owner: hardware/module/umbilical-switch/umbilical-switch.md
+    derivation: "Topology (ADR 0032, 2026-12-21). The instrument's supply current returns to U-ISO on ISO_RTN and never crosses NT-ISO (ADR 0027's requirement, kept); [sim] hardware/module/instrument-supply/sim, ground-shift and common-mode."
+    forbidden: ["One star, at the power header's ground pins", "DIG_GND plane on layer 2", "NT-DIG-MOD and NT-UMB-MOD"]
+    instrument_end: "Decided first and unchanged: on 2026-09-26 the owner tied J-UMB pin 8 (DIG_GND) to the main board's ground, PWR_GND, at J-UMB (docs/decisions/0018-main-board-wiring-decisions.md; hardware/carrier/netlist.yaml)."
+    forbidden_note: "This figure replaces dig-gnd-topology, whose star, DIG_GND plane and three module net ties ADR 0032 removed."
+  - id: toggle-function
+    quantity: "What SW-POWER switches"
+    value: "U-ISO's Remote pin, through Q-REMOTE; lever right (closed) is on; off, U-ISO draws 3 mA from the rack"
+    status: settled
+    owner: hardware/module/instrument-supply/instrument-supply.md
+    derivation: "[ds TRACO-THL-15WI.pdf p.2]; [sim] hardware/module/instrument-supply/sim, toggle."
+  - id: fuse-reset-time
+    quantity: "From the toggle going off until a latched U-FUSE has reset, R-ISO-BLEED discharging ISO_12V"
+    value: "0.15 s (0.18 s worst) with no hidden capacitance; 0.36 / 0.40 s with 150 uF inside the converter"
+    status: settled
+    owner: hardware/module/instrument-supply/instrument-supply.md
+    derivation: "[sim] hardware/module/instrument-supply/sim, bleed."
+  - id: panel-led-current
+    quantity: "LED-PANEL's current, set by R-LED-PANEL"
+    value: "4.5 mA at 2 V forward, 4.1 mA at 3 V, with 2.2 kohm"
+    status: settled
+    owner: hardware/module/umbilical-switch/umbilical-switch.md
+    derivation: "[sim] hardware/module/umbilical-switch/sim, cold-start."
+  - id: spi-receive-margin
+    quantity: "The smallest margin at U-RX's Schmitt inputs, any edge or coupled glitch against the threshold spread"
+    value: "0.26 V: SCLK's low under the lowest falling threshold with the two grounds 0.3 V apart (0.56 V with them together); static MOSI 0.95 V and static CS 1.12 V clear of the band"
+    status: settled
+    owner: hardware/module/spi-receive/spi-receive.md
+    derivation: "[sim] python3 tools/sim.py run hardware/module/spi-receive/sim, sims pair-mosi-low and cs-static-under-clock: the instrument's end from the carrier netlist, the cable as coupled lines, R-RX / C-RX into U-RX (SN74LVC3G17 on 3V3)."
+    forbidden: ["0.10 V past V_IL at the cable node", "0.21-0.29 V nominal, 0.25-0.33 V worst corner"]
+    forbidden_note: "The last values of cs-fall-reentry and spi-pair-crosstalk, which were the 74AHCT14 receiver's (interfaces/spi-link/sim, retired by ADR 0032)."
+  - id: spi-frame-contract
+    quantity: "What firmware must hold at the instrument's SPI pads for the module's DAC to take a frame"
+    value: "SPI mode 1, 2 MHz, 24-bit frames; CS low by the first SCLK rise; CS low at least 250 ns after the last SCLK fall; CS high at least 250 ns between frames"
+    status: settled
+    owner: hardware/module/spi-receive/spi-receive.md
+    derivation: "[sim] hardware/module/spi-receive/sim, frame-timing: the least hold that works is 147 ns."
+  - id: avdd-rail
+    quantity: "The DAC's analog supply AVDD, U-REG-AVDD (TPS7A4901)"
+    value: "5.21 V nominal, 5.076-5.352 V at every corner"
+    status: settled
+    owner: hardware/module/cv-supply/cv-supply.md
+    derivation: "[calc] V_FB x (1 + R_top / R_bottom) with the part's overall accuracy and 0.1 % resistors [ds TI-TPS7A49.pdf]; [sim] hardware/module/cv-supply/sim, avdd. The window is twice the reference's maximum up to the DAC's 5.5 V."
+    forbidden: ["5.23 V"]
+    forbidden_note: "5.23 V was dac-rail, the LT3042's setting on the board ADR 0032 replaced."
+  - id: cv-board-current
+    quantity: "What the CV board draws from P12 / N12"
+    value: "21 mA / 16 mA typical; 88 mA / 82 mA with maximum quiescent current and all six jacks shorted"
+    status: settled
+    owner: hardware/module/cv-supply/cv-supply.md
+    derivation: "[calc] cv-supply.md, Budget table."
+    forbidden: ["88 mA / 72 mA", "| **72 mA** |"]
+    forbidden_note: "The table's N12A worst column was summed ten short; its rows give 82 mA."
+  - id: dac-channel-map
+    quantity: "What each DAC80508 output is"
+    value: "OUT0 pitch, OUT1 to OUT4 mod 1 to 4, OUT5 breath zero (DAC_ZERO), OUT6 the mods' offset (DAC_MODREF, held at midscale), OUT7 unused"
+    status: settled
+    owner: hardware/module/dac/dac.md
+    derivation: "dac.md, Channel map (ADR 0032)."
+    forbidden: ["DAC channel 7"]
+    forbidden_note: "'DAC channel 7' was the DAC8568's mod reference (mod-reference, 3.3333 V), which no longer exists."
+  - id: pitch-transfer
+    quantity: "The pitch stage's transfer"
+    value: "PITCH_OUT = 2 x V(DAC_PITCH) - VREF_BUF: -2.5 to +7.5 V for the DAC's 0-5 V (in codes: module/dac, Code to voltage)"
+    status: settled
+    owner: hardware/module/pitch-out/pitch-out.md
+    derivation: "The RES21A's 1:1 pair around U-PITCH section A; [sim] hardware/module/pitch-out/sim, dc-transfer."
+  - id: pitch-cap-load-limit
+    quantity: "Capacitance the pitch jack drives"
+    value: "0 to 22 nF (step overshoot under 10 % at every corner); 47 nF overshoots 13 %"
+    status: settled
+    owner: hardware/module/pitch-out/pitch-out.md
+    derivation: "[sim] hardware/module/pitch-out/sim, step and step-heavy."
+  - id: mod-transfer
+    quantity: "A mod stage's transfer"
+    value: "MODn = 4 x (V(DAC_MODREF) - V(DAC_MODn)), inverting about the offset (in codes: module/dac, Code to voltage); corner 1.95 kHz"
+    status: settled
+    owner: hardware/module/mod-out/mod-out.md
+    derivation: "[sim] hardware/module/mod-out/sim, range and corner."
+    forbidden: ["4 x (Vdac - 2.5 V)", "written once at boot"]
+  - id: breath-link-gain
+    quantity: "BR_N0 per volt of the breath pair (the receive network's loading; the in-amp at unity)"
+    value: "0.98912"
+    status: settled
+    owner: hardware/module/breath-receive/breath-receive.md
+    derivation: "[calc] 1 M / (1 M + 10 k + 1 k); [sim] hardware/module/breath-receive/sim, dc."
+    forbidden: ["2.16106", "-9.94 V", "−9.94 V", "9.941 V"]
+    forbidden_note: "The INA828 receiver's effective gain and inamp-full-scale's value, both retired by ADR 0032: the in-amp has no gain now and the zero is a DAC output, not a trimmer."
+  - id: breath-zero-margin
+    quantity: "What firmware adds to DAC_ZERO above the nulled pedestal"
+    value: "10 mV at BR_N0 (a dead band of 0.22 % of the sensor's span)"
+    status: settled
+    owner: hardware/module/breath-receive/breath-receive.md
+    derivation: "breath-receive.md, Zero: the error table there sums to 7.8 mV."
+    forbidden: ["0.573 V"]
+    forbidden_note: "0.573 V was breath-zero-ref, the trimmer's setting; there is no trimmer (ADR 0032)."
+  - id: breath-bw-corners
+    quantity: "The breath link's corner in each SW-BW position, nominal (tolerance)"
+    value: "NARROW 466 Hz (443-492), MID 1.59 kHz (1.51-1.68), WIDE 10.4 kHz (9.9-11.0)"
+    status: settled
+    owner: hardware/module/breath-receive/breath-receive.md
+    derivation: "[sim] hardware/module/breath-receive/sim, the bw sims."
+  - id: breath-gain-range
+    quantity: "Breath gain, POT-GAIN counter-clockwise to clockwise (x' per volt of -BR_N0)"
+    value: "1.013 to 4.247, linear"
+    status: settled
+    owner: hardware/module/breath-shape/breath-shape.md
+    derivation: "[sim] hardware/module/breath-shape/sim, gain: the ends are 0.96-1.08 and 4.17-4.32 over tolerance."
+  - id: breath-squarer-error
+    quantity: "The squarer's worst departure from x'^2/5, of 5 V"
+    value: "0.68 % at 25 C; 0.77 % over 10-45 C; 1.46 % with the diode lot window"
+    status: settled
+    owner: hardware/module/breath-shape/breath-shape.md
+    derivation: "[sim] hardware/module/breath-shape/sim, law and law-lot."
+  - id: breath-jack-range
+    quantity: "The BREATH jack's range"
+    value: "0 to 10 V with OFFSET at centre; OFFSET -5 V to +5 V; clip 11.19 V at nominal rails"
+    status: settled
+    owner: hardware/module/breath-shape/breath-shape.md
+    derivation: "[sim] hardware/module/breath-shape/sim, family, offset and overblow."
+  - id: breath-chain-bw
+    quantity: "Sensor to BREATH jack, -3 dB and rise time, in each SW-BW position"
+    value: "466 Hz / 749 us, 1.58 kHz / 219 us, 9.2 kHz / 38 us"
+    status: settled
+    owner: hardware/module/breath-shape/breath-shape.md
+    derivation: "[sim] hardware/module/breath-shape/sim, chain-bw and chain-step."

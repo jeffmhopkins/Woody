@@ -37,4 +37,9 @@
 	(pad "3" thru_hole circle (at 5.0 0) (size 1.8 1.8) (drill 1.1) (layers "*.Cu" "*.Mask") (remove_unused_layers no) (uuid "73bd2001-0c0b-5cb2-b6dd-1e1cf4e596eb"))
 	(pad "" thru_hole oval (at -2.8 -7) (size 2.7 2.4) (drill oval 2.1 1.8) (layers "*.Cu" "*.Mask") (remove_unused_layers no) (uuid "a9ca6151-820c-5150-869b-4718d24c2bea"))
 	(pad "" thru_hole oval (at 7.8 -7) (size 2.7 2.4) (drill oval 2.1 1.8) (layers "*.Cu" "*.Mask") (remove_unused_layers no) (uuid "5cb8cb57-c0ab-5bcd-99a2-1e3cc7455d65"))
+	(model "${KIPRJMOD}/../../../datasheets/connectors/SONGHUEI-R0904N-L25-BADPIXEL-3D.step"
+		(offset (xyz 2.5 7 0))
+		(scale (xyz 1 1 1))
+		(rotate (xyz 0 0 -90))
+	)
 )

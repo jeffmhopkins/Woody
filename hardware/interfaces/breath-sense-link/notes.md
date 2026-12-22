@@ -50,3 +50,14 @@ So `C_cm` came down by more than an order of magnitude and the fixed `C_diff`
 with it, two switched capacitors were added beside the fixed one, and the
 jack's capacitor moved above the widest mode. The values are
 `breath-sense-link.md`'s *Component values*, not this page's.
+
+## 2026-12-21 — the receiving half left this page
+
+The module was designed again (ADR 0032, #61). Until then this page carried
+the receiver's component table, its gain derivation, its trimmer and its
+bandwidth toggle, moved here verbatim from the module's receive page in the
+consolidation above. Those sections were removed, not edited: the receiver
+they described no longer exists, and the one that replaced it is described
+once, on `module/breath-receive`. The link's own simulation suite and the
+fallback sensor's were retired at the same time, because both read the old
+receiver's netlist. Every version of the removed text is in git.

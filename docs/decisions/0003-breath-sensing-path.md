@@ -1,6 +1,6 @@
 # 0003 — Breath sensing signal path
 
-**Status:** Accepted
+**Status:** Accepted **Amended 2026-12-21**: superseded for the module by [ADR 0032](0032-the-module-designed-again.md) (the receive end of the breath link, and the bandwidth toggle and breath LED of the 2026-10-04 amendment), the *Amendment* section of that date.
 
 ## Context
 
@@ -440,7 +440,7 @@ it always meant**, because as literally written it forbids the thing that makes
 the receiver work.
 
 Values, derivation and the full topology are in
-[the schematic](../../hardware/module/breath-receive-stage/breath-receive-stage.md).
+the schematic (`hardware/module/breath-receive-stage/breath-receive-stage.md`, deleted by ADR 0032).
 
 Full differential signalling was considered and is not needed: it buys about
 6 dB against induced noise, which a twisted pair band-limited to 500 Hz does not
@@ -1092,3 +1092,18 @@ underestimated in kind* never depended on the trap: a trap catches liquid and
 does nothing about vapour. The PTFE plug and spare sensors stand as written.
 Any moisture handling the player wants is outside the instrument, on the
 external tube between the inlet and the mouthpiece.
+
+## Amendment, 2026-12-21 — superseded for the module by ADR 0032
+
+The owner had the module designed again on 2026-12-21 ("discard the entire
+previous PCB layout and decisions, except the front panel"). For the module,
+[ADR 0032](0032-the-module-designed-again.md) supersedes this record's receive end — the in-amp with gain, the trimmer
+that nulled the pedestal, and the panel toggle and breath LED of the
+*Amendment, 2026-10-04* (#32). The owner's card of 2026-12-21 keeps the
+panel as drawn: the three bandwidths are chosen by a switch on the board,
+and there is no breath LED. **What stands:** the sensor, its excitation, the
+differential pair and the sense-only analog return, the instrument-side
+series resistors and clamps, and the link's common-mode requirement with
+the band the owner set for the widest setting. Values and part names above
+that describe the old receiver are the record of that design; the live ones
+are on `hardware/module/breath-receive` and `hardware/module/breath-shape`.

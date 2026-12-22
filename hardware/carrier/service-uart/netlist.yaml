@@ -10,8 +10,8 @@ page: service-uart.md
 ports:
   PWR_GND:
     dir: ref
-    from: module/power-entry
-    figure: dig-gnd-topology
+    from: module/umbilical-switch
+    figure: ground-tie
   U0TXD:
     dir: in
     from: carrier/carrier

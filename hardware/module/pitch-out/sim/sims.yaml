@@ -43,8 +43,8 @@ params:
   t_off:    {value: 6.0e-3, source: "abuse: 5 ms of contact [assumption: a plug's tip crosses the sleeve contact in milliseconds; once the amplifier has railed the length stops mattering]"}
   n_dac:    {value: 78.0e-9, source: "noise: the DAC's output noise density, 78 nV/rtHz at 1 kHz, gain 2, midscale [ds TI-DAC80508.pdf p.8]"}
   n_ref:    {value: 130.0e-9, source: "noise: the reference's output noise density, 130 nV/rtHz at 10 kHz [ds TI-DAC80508.pdf p.9]"}
-  n_amp:    {value: 5.5e-9, source: "noise: OPAx197 input voltage noise density, 5.5 nV/rtHz at 1 kHz [ds OPA2197.pdf p.7]"}
-  gbw:      {value: 10.0e6, source: "noise: OPAx197 gain-bandwidth, 10 MHz [ds OPA2197.pdf p.7], for the behavioural amplifiers of pitch-noise.cir"}
+  n_amp:    {value: 5.5e-9, source: "noise: U-PITCH (OPA2192) input voltage noise density, 5.5 nV/rtHz at 1 kHz [ds TI-OPA2192.pdf p.1]; the OPAx197 is the same"}
+  gbw:      {value: 10.0e6, source: "noise: U-PITCH (OPA2192) gain-bandwidth, 10 MHz [ds TI-OPA2192.pdf p.1], for the behavioural amplifiers of pitch-noise.cir"}
   n_1k:     {value: 4.07e-9, source: "noise: a 1 kohm resistor's thermal noise at ngspice's 27 C, sqrt(4kT x 1k) [calc]: the unit the white generators are scaled from"}
 
 derived:
@@ -76,7 +76,7 @@ vary:
   R-ISO-PITCH: {tol: from-value}
   r_abs:       {tol: [-0.12, 0.12], source: "params: r_abs"}
   r_ratio:     {tol: [-0.0005, 0.0005], source: "params: r_ratio"}
-  v_pos:       {tol: [-0.07, 0.10], source: "10.6 to 12.5 V: a tripped rail-entry PTC or a low bus, to the bus maximum behind a cold Schottky"}
+  v_pos:       {tol: [-0.07, 0.10], source: "10.6 to 12.5 V at P12A: wider than module-rail-window in play less R-FILT-P12's drop (a low bus behind a just-tripped PTC, to the bus maximum behind a cold Schottky)"}
   v_neg:       {tol: [-0.07, 0.10], source: "as v_pos"}
 
 sims:
@@ -222,7 +222,7 @@ sims:
       - expr: "max['p_riso'] < 0.33"
         why: "a dead short leaves R-ISO-PITCH at under half its 0.66 W rating [ds PANASONIC-ERJ-P08-ANTI-SURGE-THICK-FILM.pdf p.1] at every rail corner, indefinitely"
       - expr: "max['i_amp'] < 0.03"
-        why: "and the amplifier at under half its 65 mA short-circuit current [ds OPA2197.pdf p.8]: it rails, it does not limit"
+        why: "and the amplifier at under half its 65 mA short-circuit current [ds TI-OPA2192.pdf p.9]: it rails, it does not limit"
       - expr: "max['t_rec'] < 2.0e-3"
         why: "let go, the jack is back within a cent of its note in under 2 ms"
       - expr: "max['vbuf_dev'] < 5e-3"
@@ -243,7 +243,7 @@ sims:
       - expr: "max['p_riso'] < 0.66"
         why: "patched to another output at a bus rail - through its 1 kohm or stiff - R-ISO-PITCH stays under its 0.66 W rating [ds PANASONIC-ERJ-P08-ANTI-SURGE-THICK-FILM.pdf p.1] at every rail corner"
       - expr: "max['i_amp'] < 0.03"
-        why: "the amplifier carries under half its 65 mA short-circuit current [ds OPA2197.pdf p.8]: it holds the opposite rail and the resistor takes the difference"
+        why: "the amplifier carries under half its 65 mA short-circuit current [ds TI-OPA2192.pdf p.9]: it holds the opposite rail and the resistor takes the difference"
       - expr: "max['v_jack'] < 15 and min['v_jack'] > -15"
         why: "the tip stays inside D-ESD-PITCH's 15 V standoff [ds NEXPERIA-PESD15VL1BA.pdf p.4]: the clamp does not conduct on a patch"
   - name: noise

@@ -12,22 +12,12 @@ ports:
   GND: {dir: ref, from: module/rail-entry}
   VREF_BUF: {dir: out, to: module/breath-shape}
 components:
-  U-VREF-BUF:
-    of: U-QA
-    section: A
-    value: OPA4197IDR
-    pins: [IN+, IN-, OUT]
-    rails: [P12A, N12A]
-    note: "U-QA section A: SOIC-14 pins 3 (IN+), 2 (IN-), 1 (OUT) [ds OPA2197.pdf p.4]. Follower"
-  U-PITCH-AMP:
-    of: U-QA
-    section: B
-    value: OPA4197IDR
-    pins: [IN+, IN-, OUT]
-    rails: [P12A, N12A]
-    note: "U-QA section B: SOIC-14 pins 5 (IN+), 6 (IN-), 7 (OUT). V+ is pin 4, V- pin 11. Sections C and D are module/breath-shape's"
-  C-DEC-QA-P: {of: C-DEC-100N, value: 100nF, pins: [1, 2], note: "U-QA pin 4 to GND"}
-  C-DEC-QA-N: {of: C-DEC-100N, value: 100nF, pins: [1, 2], note: "U-QA pin 11 to GND"}
+  U-PITCH:
+    value: OPA2192IDR
+    pins: [OUTA, INA-, INA+, V-, INB+, INB-, OUTB, V+]
+    note: "SOIC-8 pins 1-8 in that order [ds TI-OPA2192.pdf p.4]. Section A is the pitch amplifier, section B the VREF_BUF follower. This circuit's own package: no section of it is used anywhere else"
+  C-DEC-PITCH-P: {of: C-DEC-100N, value: 100nF, pins: [1, 2], note: "U-PITCH pin 8 to GND"}
+  C-DEC-PITCH-N: {of: C-DEC-100N, value: 100nF, pins: [1, 2], note: "U-PITCH pin 4 to GND"}
   R-VREF-IN: {of: R-1K, value: 1k 1%, pins: [1, 2], note: "DAC REF pin to the follower's (+) input"}
   C-VREF-IN: {value: 1uF, pins: [1, 2], note: "follower (+) input to GND"}
   RN-PITCH:
@@ -48,19 +38,19 @@ components:
     note: "TN, the tip-normal switch contact, is left open: grounding it would short the output whenever no plug is in"
 nets:
   VREF: [{port: VREF}, R-VREF-IN.1]
-  VREF_FILT: [R-VREF-IN.2, C-VREF-IN.1, U-VREF-BUF.IN+]
-  VREF_BUF: [{port: VREF_BUF}, U-VREF-BUF.OUT, U-VREF-BUF.IN-, RN-PITCH.RIN1]
+  VREF_FILT: [R-VREF-IN.2, C-VREF-IN.1, U-PITCH.INB+]
+  VREF_BUF: [{port: VREF_BUF}, U-PITCH.OUTB, U-PITCH.INB-, RN-PITCH.RIN1]
   DAC_PITCH: [{port: DAC_PITCH}, R-AA-PITCH.1]
-  PITCH_P: [R-AA-PITCH.2, C-AA-PITCH.1, U-PITCH-AMP.IN+]
-  PITCH_M: [RN-PITCH.RMID1, C-FB-PITCH.2, U-PITCH-AMP.IN-]
-  PITCH_AMP: [U-PITCH-AMP.OUT, C-FB-PITCH.1, R-ISO-PITCH.1]
+  PITCH_P: [R-AA-PITCH.2, C-AA-PITCH.1, U-PITCH.INA+]
+  PITCH_M: [RN-PITCH.RMID1, C-FB-PITCH.2, U-PITCH.INA-]
+  PITCH_AMP: [U-PITCH.OUTA, C-FB-PITCH.1, R-ISO-PITCH.1]
   PITCH_OUT: [R-ISO-PITCH.2, RN-PITCH.RG1, C-JACK-PITCH.1, D-ESD-PITCH.1, J-PITCH.TIP]
-  P12A: [{port: P12A}, C-DEC-QA-P.1]
-  N12A: [{port: N12A}, C-DEC-QA-N.1]
+  P12A: [{port: P12A}, U-PITCH.V+, C-DEC-PITCH-P.1]
+  N12A: [{port: N12A}, U-PITCH.V-, C-DEC-PITCH-N.1]
   GND:
     - {port: GND}
-    - C-DEC-QA-P.2
-    - C-DEC-QA-N.2
+    - C-DEC-PITCH-P.2
+    - C-DEC-PITCH-N.2
     - C-VREF-IN.2
     - C-AA-PITCH.2
     - C-JACK-PITCH.2

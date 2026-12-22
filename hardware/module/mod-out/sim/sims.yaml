@@ -17,7 +17,7 @@ params_from:
 spiceinit: [set ngbehavior=psa]
 
 params:
-  v_pos:    {value: 11.5,  source: "P12 at J-LINK, ahead of R-FILT-P12: the module's +12 V after rail-entry's PTC and Schottky [assumption until module/rail-entry states it: about 11.5 V]; the *-supply, short and patch sims vary it"}
+  v_pos:    {value: 11.5,  source: "P12 at J-LINK, ahead of R-FILT-P12: the module's +12 V after rail-entry's PTC and Schottky [a round working point inside module-rail-window, 0.18 V under that figure's typical]; the *-supply, short and patch sims vary it"}
   v_neg:    {value: -11.5, source: "N12 at J-LINK, as v_pos"}
   c_bulk_f: {value: 0.5,   source: "what a 10 uF 25 V X7R 1206 keeps of its marked value at 11.5 V of DC bias [from memory: about half; cv-supply.md, Filter, says what decides it]"}
   v_pitch:  {value: 4.75,  source: "the pitch DAC held at the top of its window, jack +7 V: the note with the longest lever on a reference or rail disturbance"}
@@ -50,7 +50,7 @@ vary:
   R-TAP-TOP: {tol: from-value}
   R-TAP-BOT: {tol: from-value}
   C-FB-MOD1: {tol: [-0.05, 0.05], source: "C0G +-5 % (the J of the part number on the BOM row)"}
-  v_pos:     {tol: [-0.08, 0.09], source: "10.6 to 12.5 V ahead of the filter: a tripped rail-entry PTC or a low bus, to the bus maximum"}
+  v_pos:     {tol: [-0.08, 0.09], source: "10.6 to 12.5 V ahead of the filter: wider than module-rail-window in play (a low bus behind a just-tripped PTC, to the bus maximum); that figure's every-jack-shorted corner is lower and is not a state the range is asked of"}
   v_neg:     {tol: [-0.08, 0.09], source: "as v_pos"}
 
 sims:

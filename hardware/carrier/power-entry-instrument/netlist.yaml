@@ -10,7 +10,7 @@ page: power-entry-instrument.md
 ports:
   UMBILICAL_POS12:
     dir: in
-    from: module/umbilical-load-switch
+    from: module/umbilical-switch
     figure: umbilical-current
   INST_POS12:
     dir: out
@@ -18,12 +18,12 @@ ports:
     figure: umbilical-current
   PWR_GND:
     dir: ref
-    from: module/power-entry
+    from: module/umbilical-switch
     figure: umbilical-pinmap
   AGND_INST:
     dir: ref
     from: carrier/power-entry-instrument
-    figure: dig-gnd-topology
+    figure: ground-tie
   INST_5V_A:
     dir: out
     to: carrier/led-strip-drive
@@ -133,8 +133,8 @@ components:
     - A
     - K
     note: 'AT THE CONNECTOR, AHEAD OF L-BUCK-IN. Its job is a rollover patch lead swapping pins 3 and 6: it has
-      to conduct at once and let the module''s LT1641 latch off, and an inductor between the fault and the diode
-      is the wrong way round'
+      to conduct at once and let the module''s fuse (U-FUSE, module/umbilical-switch) latch off, and an inductor
+      between the fault and the diode is the wrong way round'
   D-TVS-PWR:
     value: SMAJ15A
     pins:

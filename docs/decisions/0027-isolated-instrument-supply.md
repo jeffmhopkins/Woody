@@ -9,7 +9,7 @@ graphics), so this is 0027. **Amended 2026-10-01**, three times (the
 converter's common-mode current; the choke is fitted; the `INST_POS12` range
 is accepted), the *Amendment* sections below. **Amended 2026-10-03** (issue
 #22): `U-ISO` and its filter are on a board of their own, the iso board (ADR
-0023 point 2), at a dated note in *Consequences*.
+0023 point 2), at a dated note in *Consequences*. **Amended 2026-12-21**: superseded for the module by [ADR 0032](0032-the-module-designed-again.md) (the converter and its filter), the *Amendment* section of that date.
 
 **Amended 2026-09-30 — `U-ISO` is RECOM's RPA20-2412SAW.** The owner: *"I
 thought the point was to do a RECOM that was in stock."* It replaces the
@@ -184,7 +184,7 @@ constant; it is part of what the owner tunes out, as in every Eurorack module.
 
 - **The rack's −12 V now carries the instrument.** Typical play:
   `umbilical-current` × 12 V ≈ 4.3 W out of `U-ISO`, ~82 % efficient at that
-  load `[ds PD-3]`, from ~23.4 V → **~0.22 A on each of +12 V and −12 V**
+  load `[ds PD-3]`, from ~23.4 V → **~0.22 A on each of +12 V and −12 V** (superseded 2026-12-21: `rack-draw`, ADR 0032)
   `[calc: 4.31 W / 0.82 / 23.4 V = 0.225 A]`, where it was ~0.36 A on +12 V and none on −12 V. The module's own
   analog load adds `module-own-draw`. At the clamp-legal worst (ADR 0005)
   it is ~0.37 A per rail; an overload the load switch holds just under its
@@ -329,3 +329,18 @@ RECOM-RPA20-AW.pdf PD-5]`. **The owner accepts it, 2026-10-01: no part is
 added.** A converter that fails regulating high is out of this design's
 scope; the LED row is what it would damage. The crowbar and the lower TVS
 that were weighed are in `docs/review/2026-10-01-pre-layout-review/VERIFIED-F3.md`.
+
+## Amendment, 2026-12-21 — superseded for the module by ADR 0032
+
+The owner had the module designed again on 2026-12-21. [ADR 0032](0032-the-module-designed-again.md) **keeps this
+record's requirement** — the instrument's supply current does not return
+through the rack's ground, so the supply is isolated and drawn rail to rail
+— and supersedes its part and filter: the RECOM RPA20 and its board are
+gone, the converter is a Traco THL 15-2412WI on the power board
+(`iso-supply`, `converter-input`), behind its own input filter and an
+electronic fuse. The ground topology this record set for the module is
+replaced by `ground-tie`. The studies above were made on the old converter
+and filter; the live ones are `hardware/module/instrument-supply/sim` and
+`led-pwm-rail-ripple`. The whole-system result this record cites for the
+pitch jack (`led-pwm-pitch`) was retired with its deck and is open in
+ADR 0032.

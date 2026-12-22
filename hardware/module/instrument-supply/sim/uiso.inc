@@ -1,6 +1,6 @@
 * U-ISO, BEHAVIOURAL - a Traco THL 15-2412WI (or THN 15-2412WI) as its datasheet's
 * numbers, no vendor model exists. Pins: +Vin -Vin +Vout -Vout Remote.
-*   Remote: ON open or high, OFF at or below 1.2 V to -Vin [ds traco-thl15wi.pdf p.2];
+*   Remote: ON open or high, OFF at or below 1.2 V to -Vin [ds TRACO-THL-15WI.pdf p.2];
 *     the pin's own pull-up is NOT published: here 20 kohm to an internal 5 V, which
 *     sources 0.25 mA into a short, inside the +-0.5 mA the datasheet allows. The
 *     threshold is put at vrth with 0.2 V of hysteresis.

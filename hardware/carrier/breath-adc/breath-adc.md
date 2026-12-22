@@ -27,9 +27,9 @@ The `Dir` and `Peer` columns are defined once in
 |---|---|---|---|---|
 | buffered sensor output | in | `interfaces/breath-sense-link` | `sensor-full-scale`, `breath-working-point` | The breath buffer, drawn in `carrier.md` §2. Arrives at `R-ADCDIV-U`; the same node feeds `R1` and the umbilical |
 | `DEV_3V3` → `ADC_VDD` (`VDD`/`VREF`) | in | `J-MCU`, `interfaces/key-chain-loom` | — | The dev board's LDO, into `ADC_VDD` through `R-ADC-VDD` (*The reference's filter*, below). The MCP3202 has no `VREF` pin. **The key pull-ups load this same node** — that argument stays in `carrier.md` §2. It arrives down `CBL-MCU-RIBBON`, regulated against the Matrix's ground, so the Matrix's LED return current can move it: `carrier.md`, *The Matrix and the umbilical at the tail end* |
-| SPI2 `SCLK`, `MOSI`, `DOUT` | in/out | `J-MCU`, `interfaces/spi-link` | `loop-budget` | One host shared with the DAC8568, clocked slower than the DAC, per `carrier.md` §4. `SCLK` and `MOSI` each through an `R-ADC-SER` (*The SPI branch*, below) |
+| SPI2 `SCLK`, `MOSI`, `DOUT` | in/out | `J-MCU`, `interfaces/spi-link` | `loop-budget` | One host shared with the module's DAC, clocked slower than the DAC, per `carrier.md` §4. `SCLK` and `MOSI` each through an `R-ADC-SER` (*The SPI branch*, below) |
 | `CS_ADC` (IO39) | in | `J-MCU` | — | This device's own chip select on the shared host, and a carrier-local net, pulled up to 3V3 by `R-CS-PULL-ADC` (below). **Not `CS_MOD`**, the DAC's, which leaves on `J-UMB` |
-| `AGND_INST` | ref | `carrier/power-entry-instrument` | — | The instrument analog star, drawn `AGND-local` in `carrier.md` §2 and tied to `PWR_GND` at one point. `R-ADCDIV-L` and `C-AA-ADC` return here. **Not `AGND_SENSE`** (the umbilical conductor) and **not `AGND_MOD`** |
+| `AGND_INST` | ref | `carrier/power-entry-instrument` | — | The instrument analog star, drawn `AGND-local` in `carrier.md` §2 and tied to `PWR_GND` at one point. `R-ADCDIV-L` and `C-AA-ADC` return here. **Not `AGND_SENSE`** (the umbilical conductor) and **not the module's ground** |
 | CH1 | — | — | — | Tied to `AGND_INST` (owner, 2026-10-03, D5; #14 A7): firmware can read a known zero for a self-test, and no floating input sits beside CH0 |
 
 ### Derivations
@@ -127,10 +127,11 @@ E9 below still measures it.
 
 > **The corner is the module's 1.5 kHz mode, and it is not switched.** The owner
 > raised breath's band-limit to 1.5 kHz (2026-10-04, #32: "Let's go ahead and
-> just put the filter to 1.5 khz") and then made the module's filter a panel
-> toggle; this is the controller's own copy, read for thresholds, note gating,
+> just put the filter to 1.5 khz") and then made the module's filter a
+> three-way choice (a switch on the module's board since ADR 0032,
+> `breath-bw-corners`); this is the controller's own copy, read for thresholds, note gating,
 > the mod routing and MIDI, and it stays at the 1.5 kHz setting whatever the
-> toggle says (ADR 0003, *Amendment, 2026-10-04*). The note-on threshold is read
+> module's switch says (ADR 0003, *Amendment, 2026-10-04*). The note-on threshold is read
 > through τ = 108 µs, about 2 % of the 5 ms budget: its own row,
 > *Anti-alias filter, 1.47 kHz*, in
 > [`latency-budget.md`](../../../docs/reference/latency-budget.md).
@@ -201,11 +202,12 @@ the old corner `[calc]`. Two ways out were weighed:
 **Owner's to revisit at E9**, with the loop's real pass time in hand: 8 kHz
 conversions averaged in pairs, if the chain runs concurrently.
 
-**Noise at `ADC_IN`** is in `breath-jack-noise`, from the breath chain's noise
-sim (`hardware/module/breath-output-stage/sim/`, `noise`): this input shares
-the sensor, `VS` and `U-BUF` B with the jack, and what reaches the converter,
-integrated past `C-AA-ADC`'s pole because it folds everything it samples, is
-well under 1 LSB rms and almost all the sensor's.
+**Noise at `ADC_IN`** was last simulated on 2026-10-04, in a whole-chain
+noise run that was retired with the module it modelled (ADR 0032, which lists
+its replacement as open): this input shares the sensor, `VS` and `U-BUF` B
+with the jack, and what reached the converter, integrated past `C-AA-ADC`'s
+pole because it folds everything it samples, was well under 1 LSB rms and
+almost all the sensor's, on an assumed sensor noise. E11 measures it.
 
 Invisible: the zero is auto-tracked in firmware and the span is set by a panel
 knob `[repo] 0003, 0006`.
@@ -270,7 +272,7 @@ Two things answer it, and neither touches the module's launch:
 - **Firmware fixes both pads' drive strength** at the default or below
   (`firmware/README.md`, *SPI2*).
 
-*Open*: a repository sim of this node (`interfaces/spi-link/sim` has none),
+*Open*: a repository sim of this node (`module/spi-receive/sim` has none),
 and E11's scope at `U-ADC` pins 5 and 7, which settles the value.
 
 ## Component table

@@ -4,9 +4,9 @@
 
 inputs:
   tools/sim.py: 0312a1077b9afa80
-  hardware/module/rail-entry/sim/sims.yaml: dec79e15e6f961d7
-  hardware/module/rail-entry/netlist.yaml: ae783f0449cb068c
-  hardware/module/instrument-supply/netlist.yaml: 48fe5b4315f37574
+  hardware/module/rail-entry/sim/sims.yaml: 0867d8d2ba01211f
+  hardware/module/rail-entry/netlist.yaml: b10bd9ffc0a5867d
+  hardware/module/instrument-supply/netlist.yaml: 97307084d17c27fc
   hardware/module/rail-entry/sim/entry.cir: 69f0e931ef13c2aa
   hardware/module/rail-entry/sim/inrush.cir: 65e866c2fc066635
 ngspice: '42'

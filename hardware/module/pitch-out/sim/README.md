@@ -6,6 +6,13 @@
 The stage is one subcircuit, `pitch-out.lib`, which `dac` and `mod-out` also
 include. Re-run those two after any change here.
 
+**The op-amp model is the OPAx197's.** U-PITCH is an OPA2192: the same TI
+family (same process, 10 MHz, 20 V/µs, 375 Ω open-loop output impedance,
+±65 mA, 1 mA per amplifier `[ds TI-OPA2192.pdf p.8-9]`) with a lower trimmed
+offset and drift. No deck names a package pin, so nothing here changes with the
+part; what the OPA2192 improves is the two offset-drift rows of the page's
+budget, which are `[calc]` and not simulated.
+
 | Sim | Deck | What it answers |
 |---|---|---|
 | `dc-transfer`, `dc-load`, `dc-supply` | `pitch-dc.cir` | gain and intercept, the shift between 100 kohm, 10 kohm and open, and against the rails |

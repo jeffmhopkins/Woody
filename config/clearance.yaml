@@ -173,9 +173,8 @@ sets:
       touch: true
       min: {value: 0.0, status: settled, source: "[design] as body.seated"}
       pairs:
-        - ["*", "jack board"]
-        - ["*", "main board"]
-        - ["*", "iso board"]
+        - ["*", "cv board"]
+        - ["*", "power board"]
         - ["*", "panel"]
         - ["<same>", "<same> *"]
         - ["knob <same>", "<same>"]
@@ -207,10 +206,11 @@ sets:
     - class: part-to-board
       min: {value: 1.0, status: nominal, source: "[calc] as body.part-to-board: a part's envelope beside or facing a board it is not on"}
       pairs:
-        - ["tall *", "* board"]
         - ["U-ISO*", "* board"]
         - ["C-ISO-*", "* board"]
+        - ["C-BULK-*", "* board"]
         - ["L-*", "* board"]
+        - ["SW-BW", "* board"]
         - ["J-*", "* board"]
         - ["POT-*", "* board"]
         - ["SW-POWER*", "* board"]

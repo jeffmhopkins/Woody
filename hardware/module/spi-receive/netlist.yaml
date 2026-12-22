@@ -18,7 +18,7 @@ components:
   U-ESD-SPI:
     value: TPD4E1U06DBVR
     pins: [D1P, GND, D2P, D2N, NC, D1N]
-    note: "SOT-23-6: 1 D1+, 2 GND, 3 D2+, 4 D2-, 5 NC, 6 D1- [ds ti_tpd4e1u06.pdf p.3]. Four identical clamps to GND; the fourth (pin 6) is tied to GND. No VCC pin, so a driven cable cannot feed 3V3"
+    note: "SOT-23-6: 1 D1+, 2 GND, 3 D2+, 4 D2-, 5 NC, 6 D1- [ds TI-TPD4E1U06.pdf p.3]. Four identical clamps to GND; the fourth (pin 6) is tied to GND. No VCC pin, so a driven cable cannot feed 3V3"
   R-PD-SCLK:
     of: R-SPI-PD
     value: 10k 1%
@@ -57,7 +57,7 @@ components:
   U-RX:
     value: SN74LVC3G17DCUR
     pins: [1A, 3Y, 2A, GND, 2Y, 3A, 1Y, VCC]
-    note: "VSSOP-8 (DCU): 1 1A, 2 3Y, 3 2A, 4 GND, 5 2Y, 6 3A, 7 1Y, 8 VCC [ds ti_sn74lvc3g17.pdf p.3]. Gate 1 SCLK, gate 2 MOSI, gate 3 CS"
+    note: "VSSOP-8 (DCU): 1 1A, 2 3Y, 3 2A, 4 GND, 5 2Y, 6 3A, 7 1Y, 8 VCC [ds TI-SN74LVC3G17.pdf p.3]. Gate 1 SCLK, gate 2 MOSI, gate 3 CS"
   C-DEC-RX:
     value: 100nF
     pins: [1, 2]

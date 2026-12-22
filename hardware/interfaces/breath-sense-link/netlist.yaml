@@ -22,18 +22,18 @@ ports:
     figure: sensor-full-scale
   BREATH_SENSE:
     dir: out
-    to: module/breath-receive-stage
+    to: module/breath-receive
     figure: sensor-full-scale
   AGND_SENSE:
     dir: out
-    to: module/breath-receive-stage
+    to: module/breath-receive
     figure: umbilical-pinmap
   AGND_INST:
     dir: ref
     from: carrier/power-entry-instrument
   PWR_GND:
     dir: ref
-    from: module/power-entry
+    from: module/umbilical-switch
 components:
   C-SENSOR-OUT:
     value: 470pF
@@ -65,7 +65,7 @@ components:
     note: 'AT THE CONNECTOR, 12 V standoff - above the sensor''s full scale so it never conducts in play. Bidirectional
       (#32): the pin drawn as the anode goes to the PWR_GND plane at J-UMB, never to the analog island. 19 pF typ,
       not the PESD12VS1UA''s 160 pF: their mismatch converts PWR_GND noise into the breath signal in proportion
-      to frequency (interfaces/breath-sense-link/sim)'
+      to frequency'
   D-TVS-BREATH-SIG:
     of: D-TVS-BREATH
     value: PESD12VL1BA
@@ -76,7 +76,7 @@ components:
     note: 'AT THE CONNECTOR, 12 V standoff - above the sensor''s full scale so it never conducts in play. Bidirectional
       (#32): the pin drawn as the anode goes to the PWR_GND plane at J-UMB, never to the analog island. 19 pF typ,
       not the PESD12VS1UA''s 160 pF: their mismatch converts PWR_GND noise into the breath signal in proportion
-      to frequency (interfaces/breath-sense-link/sim)'
+      to frequency'
   R1:
     of: R-SER-BREATH-INST
     value: 1k 1%

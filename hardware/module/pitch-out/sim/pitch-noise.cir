@@ -1,6 +1,6 @@
 * Pitch output, noise at the jack. BEHAVIOURAL AMPLIFIERS, not TI's model: its bookkeeping
 * resistors are noisy in ngspice 42 (docs/reference/tooling.md, section 5), so each section
-* of U-QA is BOPA - one pole at gbw, 375 ohm of open-loop output resistance, and its input
+* of U-PITCH is BOPA - one pole at gbw, 375 ohm of open-loop output resistance, and its input
 * voltage noise as a white generator at the datasheet's density. The DAC's output and its
 * reference are white generators too, at their datasheet densities, taken as independent
 * (the DAC's figure is for an external reference). A white generator is a 1 kohm resistor's

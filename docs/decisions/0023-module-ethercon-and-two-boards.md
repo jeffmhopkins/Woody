@@ -7,7 +7,7 @@ by ADR 0021. **Amended 2026-09-29 by [ADR 0024](0024-module-panel-layout-and-sta
 (point 3: the panel has no slot for the PUSH tab), at a dated note below.
 **Amended 2026-10-03 by the owner** (point 2: the module is three boards - the
 instrument's isolated supply on a board of its own, behind the main board;
-issue #22), at a dated note below.
+issue #22), at a dated note below. **Amended 2026-12-21**: superseded for the module by [ADR 0032](0032-the-module-designed-again.md) (points 2 and 3, the board split), the *Amendment* section of that date.
 
 ## Context
 
@@ -142,3 +142,13 @@ tab slot.*
 | The standoff length and the jack board's exact depth | The module layout, with the jacks and the NE8FAV in hand |
 | The panel's bore, tab slot and screw holes | The panel drawing, from the NE8FAV drawing and STEP; test-fitted |
 | Whether the NE8MX cable connector latches in the NE8FAV | Before buying the cable connectors (ADR 0021) |
+
+## Amendment, 2026-12-21 — superseded for the module by ADR 0032
+
+The owner had the module designed again on 2026-12-21, free to choose how
+many boards it has. [ADR 0032](0032-the-module-designed-again.md) supersedes points 2 and 3 of this record and the
+2026-10-03 amendment: the module is **two** boards, split by job
+(`module-cv` and `module-power`), joined by one header (`J-LINK`); there is
+no jack board, no main board and no isolated-supply board. **What stands:**
+the etherCON at the panel and the rule that a header soldered through two
+boards is one conductor per pin, pin k to pin k.

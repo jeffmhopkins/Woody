@@ -8,6 +8,7 @@ depends_on:
 - adr:0032
 - fig:avdd-rail
 - fig:cv-board-current
+- fig:module-rail-window
 - refdes:R-RAIL-FILT
 - refdes:C-BULK-10U
 - refdes:U-REG-AVDD

@@ -12,6 +12,6 @@ depends_on:
 - adr:0009
 - adr:0015
 - adr:0018
-- fig:dig-gnd-topology
+- fig:ground-tie
 - refdes:HDR-SERVICE
 - refdes:J-MCU

@@ -6,7 +6,10 @@ minutes: some 700 runs, six instances of TI's op-amp model in each)
 The circuit is one subcircuit, `shape.lib`, exactly as netlisted. Its six
 amplifiers are instances of a subcircuit `OPA` that **each deck defines**: a
 wrapper round TI's OPAx197 model, or the behavioural amplifier where TI's
-cannot be used (below). The chain decks include
+cannot be used (below). Four of the six are U-QC, an OPA4197; the REF5 doubler
+and the output stage are U-BR-OUT, an OPA2192 — the same TI family with the
+same dynamic figures and a lower trimmed offset `[ds TI-OPA2192.pdf p.8-9]`,
+run here on the OPAx197 model. No deck names a package pin. The chain decks include
 `../../breath-receive/sim/rxnet.lib` and `ad8226.lib` and take that sim's
 `params:`; re-run this after any change there.
 

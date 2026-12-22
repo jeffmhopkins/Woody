@@ -2,7 +2,7 @@
 
 Turns the DAC's 0–5 V pitch output into the −2.5 V to +7.5 V at the PITCH jack,
 1 V per octave, and buffers the DAC's 2.5 V reference for itself and for the
-breath shaper. Two sections of one quad op-amp, one matched resistor pair, and
+breath shaper. One dual op-amp of its own, one matched resistor pair, and
 a jack that survives being shorted, patched to another output, and hot-plugged.
 
 Provenance marks: `[ds FILE p.N]` is a banked datasheet page, `[calc]` shows its
@@ -10,7 +10,7 @@ arithmetic, `[sim NAME]` is a simulation in `sim/sims.yaml`.
 
 ```
  VREF ──[R-VREF-IN 1k]──┬──(+)
-                 [C-VREF-IN 1uF]  [U-VREF-BUF OPA4197IDR]  section A
+                 [C-VREF-IN 1uF]  [U-PITCH OPA2192IDR]  section B
                         │         ────────┬──────────────────── VREF_BUF ──► module/breath-shape
                        GND   ┌─(−)        │
                              └────────────┤
@@ -23,7 +23,7 @@ arithmetic, `[sim NAME]` is a simulation in `sim/sims.yaml`.
                  │   ┌──[C-FB-PITCH 4.7nF]┤                                         │
                  │   │                    │                                         │
                  └───┼───────────────────(−)                                        │
-                     │      [U-PITCH-AMP OPA4197IDR]  section B                     │
+                     │      [U-PITCH OPA2192IDR]  section A                     │
  DAC_PITCH ──[R-AA-PITCH 2.4k]──┬──(+)   ───┴──[R-ISO-PITCH 1k]──┬──────────┬───────┴── J-PITCH tip
                      [C-AA-PITCH 10nF]                           │          │
                                 │                    [C-JACK-PITCH 1nF] [D-ESD-PITCH PESD15VL1BA]
@@ -32,10 +32,19 @@ arithmetic, `[sim NAME]` is a simulation in `sim/sims.yaml`.
 ```
 
 C-FB-PITCH runs from the amplifier's **output pin** to its (−) input. R2 runs
-from the (−) input to the **jack tip**, on the far side of R-ISO-PITCH. U-QA is
-pins 1/2/3 (section A: out, −, +), 7/6/5 (section B), V+ 4, V− 11
-`[ds OPA2197.pdf p.4]`, with [C-DEC-QA-P 100nF] and [C-DEC-QA-N 100nF] at the
-supply pins. Sections C and D belong to `module/breath-shape`.
+from the (−) input to the **jack tip**, on the far side of R-ISO-PITCH. U-PITCH
+is an OPA2192 in SOIC-8: pins 1/2/3 (section A, the pitch amplifier: out, −, +),
+7/6/5 (section B, the follower), V− 4, V+ 8 `[ds TI-OPA2192.pdf p.5]`, with
+[C-DEC-PITCH-P 100nF] at pin 8 and [C-DEC-PITCH-N 100nF] at pin 4. The package
+is this circuit's alone: no integrated circuit on the module is shared between
+two circuits (ADR 0032).
+
+**Why an OPA2192 here and OPA4197 quads elsewhere.** The two are one family
+(same 36 V process, 10 MHz, rail-to-rail in and out, inputs that may stand a
+full supply apart, ±65 mA output); the OPA2192 is the trimmed grade, ±25 µV
+and ±0.5 µV/°C maximum in SOIC `[ds TI-OPA2192.pdf p.8]` against the OPAx197's
+±100 µV and ±2.5 µV/°C `[ds OPA2197.pdf p.7]`. The pitch stage is the one place
+on the module where that difference is in the budget.
 
 ## Transfer
 
@@ -55,7 +64,7 @@ output in a fixed ratio and the two-point calibration below sees one line.
 
 ## VREF buffer
 
-Section A is a follower. R-VREF-IN and C-VREF-IN ahead of it are a 159 Hz
+Section B is a follower. R-VREF-IN and C-VREF-IN ahead of it are a 159 Hz
 low-pass `[calc: 1/(2π × 1 kΩ × 1 µF)]` on the reference's noise, and they keep
 the DAC's REF pin looking into 1 kΩ rather than into a capacitor it was not
 compensated for (C-REF on `module/dac` is that pin's capacitor). The follower's
@@ -76,8 +85,8 @@ the instrument:
   `[ds TI-RES21A.pdf p.7]`, moves both resistors together and the gain not at
   all.
 - The reference's initial value, the DAC's gain and offset error
-  `[ds TI-DAC80508.pdf p.7, p.9]`, and both op-amp offsets, ±100 µV max each
-  `[ds OPA2197.pdf p.7]`.
+  `[ds TI-DAC80508.pdf p.7, p.9]`, and both op-amp offsets, ±25 µV max each
+  `[ds TI-OPA2192.pdf p.8]`.
 
 Not removed by two points:
 
@@ -152,7 +161,7 @@ a cable there is no rebound at all.
 |---|---|---|
 | Tip shorted to sleeve, any note | The amplifier rails; 10–12 mA, 0.10–0.15 W in R-ISO-PITCH, indefinitely. VREF_BUF moves 1.5 mV while it lasts. | `[sim short]` |
 | Short released | The jack jumps to within a volt of the rail the amplifier was sitting on and is back within a cent in 0.5 ms. A patched oscillator chirps once. | `[sim short]` |
-| Patched to a stiff output at ±12.6 V | 22–24 mA, 0.49–0.59 W in R-ISO-PITCH against 0.66 W `[ds PANASONIC-ERJ-P08-ANTI-SURGE-THICK-FILM.pdf p.1]`; the amplifier at a third of its ±65 mA limit `[ds OPA2197.pdf p.8]`. Indefinitely. | `[sim patch]` |
+| Patched to a stiff output at ±12.6 V | 22–24 mA, 0.49–0.59 W in R-ISO-PITCH against 0.66 W `[ds PANASONIC-ERJ-P08-ANTI-SURGE-THICK-FILM.pdf p.1]`; the amplifier at a third of its ±65 mA limit `[ds TI-OPA2192.pdf p.9]`. Indefinitely. | `[sim patch]` |
 | Patched to another output through its 1 kΩ | Against +12.6 V the stage still holds its note; against −12.6 V it rails and the jack is wrong (−0.8 V where +2.5 V was asked) for as long as the patch stays. No damage: 12 mA, 0.14 W. | `[sim patch]` |
 | ESD at the tip | D-ESD-PITCH clamps at the jack: 44 V at 5 A `[ds NEXPERIA-PESD15VL1BA.pdf p.4]`. | — |
 
@@ -160,12 +169,12 @@ a cable there is no rebound at all.
 directly to a part rated ±1 kV HBM and ±135 V instantaneous
 `[ds TI-RES21A.pdf p.4]`; without a clamp at the tip a hand on the plug kills
 the gain pair. The TVS holds the tip under the pair's rating and R-ISO-PITCH
-and R2 limit what reaches the op-amp, itself ±4 kV HBM `[ds OPA2197.pdf p.5]`.
+and R2 limit what reaches the op-amp, itself ±4 kV HBM `[ds TI-OPA2192.pdf p.6]`.
 Diodes to the rails would add leakage that drifts with temperature on the one
 node where microvolts count, and would steer a neighbour's rail into P12A; a
 patch to ±12.6 V needs no clamp at all, because it is inside the TVS's 15 V
-standoff and the op-amp's inputs may stand a full supply apart (the OPAx197 has
-no diodes between them).
+standoff and the op-amp's inputs may stand a full supply apart (the OPAx192 has
+no diodes between them `[ds TI-OPA2192.pdf p.1]`).
 
 The TVS's leakage, 50 nA max at 15 V `[ds NEXPERIA-PESD15VL1BA.pdf p.4]`, flows
 into a node the loop holds: it is a load, and the *Load* table says what loads
@@ -193,18 +202,18 @@ Drift over 10 °C after calibration, at +7 V, the worst note
 | DAC gain drift | 1 ppm of FSR/°C typ `[ds TI-DAC80508.pdf p.7]` | 10 V × 10 ppm × 0.95 = 95 µV | 0.12 |
 | DAC offset drift | 1 µV/°C typ `[ds TI-DAC80508.pdf p.7]` | 2 × 10 µV = 20 µV | 0.024 |
 | RN-PITCH ratio | ±2 ppm/°C max `[ds TI-RES21A.pdf p.7]` | 20 ppm × (4.75 − 2.5) V = 45 µV | 0.054 |
-| Amplifier offset drift | ±2.5 µV/°C max `[ds OPA2197.pdf p.7]` | 2 × 25 µV = 50 µV | 0.060 |
-| Buffer offset drift | the same | 1 × 25 µV = 25 µV | 0.030 |
+| Amplifier offset drift | ±0.5 µV/°C max, SOIC, 0 to 85 °C `[ds TI-OPA2192.pdf p.8]` | 2 × 5 µV = 10 µV | 0.012 |
+| Buffer offset drift | the same | 1 × 5 µV = 5 µV | 0.006 |
 | RN-PITCH voltage coefficient | ±0.15 ppm/V `[ds TI-RES21A.pdf p.7]` | under 2 µV | 0.002 |
 | Load, 10 kΩ against 100 kΩ | — | 1 µV `[sim dc-load]` | 0.001 |
-| **Sum** | | | **0.71 linear, 0.45 RSS** |
+| **Sum** | | | **0.63 linear, 0.44 RSS** |
 
 All `[calc]`. Separately and not drift: DAC nonlinearity ±0.18 cent and DAC
 crosstalk 0.024 cent (*Static errors*). Also outside it, because they are
 ageing and not temperature: the reference's thermal hysteresis, 50 ppm on the
 first cycle and 18 ppm on each further one, and its 4.8 ppm over 1600 hours
 `[ds TI-DAC80508.pdf p.9]` — 0.42, 0.15 and 0.04 cent at +7 V `[calc: ppm ×
-7 V]`. They are what a recalibration is for. The reference is 59 % of the linear sum;
+7 V]`. They are what a recalibration is for. The reference is 66 % of the linear sum;
 nothing in this circuit can improve on it, and nothing in this circuit is the
 next largest term.
 
@@ -214,8 +223,8 @@ next largest term.
 |---|---|---|---|---|
 | `VREF` | in | `module/dac` | — | the DAC's REF pin; loaded by R-VREF-IN into C-VREF-IN only |
 | `DAC_PITCH` | in | `module/dac` | `pitch-transfer` | 0–5 V; sees 2.4 kΩ into 10 nF |
-| `P12A`, `N12A` | in | `module/cv-supply` | — | U-QA's rails, shared with the two sections `module/breath-shape` uses |
-| `GND` | ref | `module/cv-supply` | — | |
+| `P12A`, `N12A` | in | `module/cv-supply` | — | U-PITCH's rails |
+| `GND` | ref | `module/rail-entry` | — | the CV board's plane |
 | `VREF_BUF` | out | `module/breath-shape` | — | 2.5 V buffered; low impedance, not for capacitive loads over 1 nF without a series resistor |
 | `PITCH_OUT` | out | jack tip, off-board | `pitch-cents-budget`, `pitch-cap-load-limit` | 1 V/oct |
 
@@ -225,24 +234,23 @@ next largest term.
   of R-ISO-PITCH by its own trace, joining the output there and nowhere
   earlier. Any trace resistance between that junction and the jack tip is
   outside the loop: keep it under 10 mΩ (a few millimetres of 0.5 mm trace).
-- RN-PITCH against U-QA pin 6; C-FB-PITCH directly between pins 6 and 7. The
+- RN-PITCH against U-PITCH pin 2; C-FB-PITCH directly between pins 2 and 1. The
   (−) node is three pads and nothing else: no test point, no via stub.
 - RN-PITCH pin 4 to ground, **pin 8 a bare pad**; pins 5, 6 and 7 to ground.
 - Keep RN-PITCH away from R-ISO-PITCH, the five R-OUT resistors and U-REG-AVDD:
   each can dissipate, and the pair's ratio drift is the term that responds to a
   gradient across the package.
-- R-AA-PITCH and C-AA-PITCH at U-QA pin 5, C-AA-PITCH's ground beside
+- R-AA-PITCH and C-AA-PITCH at U-PITCH pin 3, C-AA-PITCH's ground beside
   C-VREF-IN's: the two inputs of the pitch equation share one ground point.
 - The jack's sleeve returns to the ground plane at the jack; D-ESD-PITCH and
   C-JACK-PITCH across the jack's own pins.
-- C-DEC-QA-P at pin 4, C-DEC-QA-N at pin 11.
+- C-DEC-PITCH-P at pin 8, C-DEC-PITCH-N at pin 4.
 
 ## Open
 
-- **The sheet for U-QA.** Sections A and B are netlisted here and C and D on
-  `module/breath-shape`; the package, its supply pins and decouplers are this
-  circuit's. How one four-unit symbol is placed across two circuit sheets is
-  decided when the sheets are built with `tools/sch.py`.
+- **The simulations run on TI's OPAx197 model**, not an OPA2192 model. Same
+  family and the same dynamic figures (`sim/README.md`); the first board's step
+  response into 22 nF decides whether the difference is visible.
 - **The two-point calibration and whether a per-octave table follows it.** The
   hardware supports either. The firmware's calibration scope decides; ±0.18 cent
   of nonlinearity is the price of two points.

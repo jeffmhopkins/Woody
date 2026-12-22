@@ -33,7 +33,7 @@ The `Dir` and `Peer` columns are defined once in
 |---|---|---|---|---|
 | `MIDI_TIP_DRV` | in | `carrier/led-strip-drive` | — | `U-LVLSHIFT` gate B, driven by IO6 |
 | `MIDI_RING_DRV` | in | `carrier/led-strip-drive` | — | `U-LVLSHIFT` gate C, driven by IO2 |
-| `PWR_GND` | ref | `carrier/power-entry-instrument` | `dig-gnd-topology` | The jack's sleeve: MIDI pin 2, grounded at the transmitter only |
+| `PWR_GND` | ref | `carrier/power-entry-instrument` | `ground-tie` | The jack's sleeve: MIDI pin 2, grounded at the transmitter only |
 
 ## The circuit
 

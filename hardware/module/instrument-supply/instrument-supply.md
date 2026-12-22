@@ -8,8 +8,7 @@ module's ground against the rack's, and so cannot move pitch (ADR 0027). This
 page owns the converter, the filter in front of it, the panel toggle that
 starts and stops it, and the bleed that lets the toggle reset the fuse.
 
-Provenance marks: `[ds FILE p.N]` is a datasheet page (`datasheets/…` banked,
-`/tmp/parts/ds/…` waiting to be banked — the hand-off lists them), `[calc]`
+Provenance marks: `[ds FILE p.N]` is a datasheet page (banked under `datasheets/`), `[calc]`
 shows its arithmetic, `[sim NAME]` is a simulation in `sim/sims.yaml`.
 
 ```
@@ -46,7 +45,7 @@ shows its arithmetic, `[sim NAME]` is a simulation in `sim/sims.yaml`.
 
 `U-ISO` is a Traco THL 15-2412WI: 9–36 V in, 12 V at 1.25 A out, in a
 25.4 × 25.4 × 10.2 mm shielded metal case
-`[ds /tmp/parts/ds/traco-thl15wi.pdf p.1, p.4]`.
+`[ds TRACO-THL-15WI.pdf p.1, p.4]`.
 
 | Pin | Function | Net | Note |
 |---|---|---|---|
@@ -74,7 +73,7 @@ What the design uses from the datasheet `[ds same p.1–2]`:
 | Remote: on / off | open or 3.5–12 V / 0–1.2 V or short to pin 2 | open or 3.0–15 V / 0–1.2 V |
 | Case | metal, isolated from every pin | same |
 
-The second-source column is `[ds /tmp/parts/ds/traco-thn15wi.pdf p.1–2]`.
+The second-source column is `[ds TRACO-THN-15WI.pdf p.1–2]`.
 
 **Load.** The fuse limits the umbilical to 0.96 A at most
 (`module/umbilical-switch`), under the 1.25 A rating and well under the 1.63 A
@@ -90,7 +89,7 @@ instrument's 541 µF: 651 µF, inside 870 µF.
 ### Footprint
 
 No library footprint exists. The pattern below is read off the mechanical
-drawings of both converters `[ds traco-thl15wi.pdf p.4; traco-thn15wi.pdf
+drawings of both converters `[ds TRACO-THL-15WI.pdf p.4; TRACO-THN-15WI.pdf
 p.4]`, **and the two are the same**: the THN drops into the THL's holes.
 
 Coordinates in mm, **seen from the component side (top view)**, pin 1 at the
@@ -127,7 +126,7 @@ Each part has one job.
 - **`C-ISO-PRE`** (4.7 µF, 50 V X7R) closes the high-frequency loop on the rack
   side of the choke, so the ribbon carries no switching current.
 - **`L-CM-ISO`** (1 mH per winding ±50 %, 0.31 Ω and 0.8 A per winding, 80 V
-  `[ds /tmp/parts/ds/bourns-srf0905.pdf p.1]`) stands in the way of the
+  `[ds BOURNS-SRF0905.pdf p.1]`) stands in the way of the
   converter's common-mode current, in both legs. Its two windings are pins 1–4
   and 2–3 with the dots at 1 and 2: pin 1 `ISO_FEED`, pin 2 `N12_BUS`.
 - **`L-ISO-DM`** (22 µH shielded) is the differential inductor. It is there
@@ -284,7 +283,7 @@ below, closed = run) and tie `REMOTE` open.
 
 A latched fuse resets when its input falls under its power-on-reset threshold,
 3.6 V at the lowest `[calc: 3.9 V rising minimum − 300 mV maximum hysteresis,
-ds /tmp/parts/ds/tps2660.pdf p.6]`. With the lever left the converter stops
+ds TI-TPS2660.pdf p.6]`. With the lever left the converter stops
 and its output capacitors discharge through `R-ISO-BLEED` alone — a latched
 fuse passes nothing.
 

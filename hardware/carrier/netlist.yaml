@@ -17,8 +17,8 @@ ports:
     figure: matrix-led-current
   PWR_GND:
     dir: ref
-    from: module/power-entry
-    figure: dig-gnd-topology
+    from: module/umbilical-switch
+    figure: ground-tie
   IO33:
     dir: out
     to: interfaces/key-chain-loom
@@ -73,7 +73,7 @@ ports:
     figure: spi-series-r
   DIG_GND:
     dir: ref
-    from: module/power-entry
+    from: module/umbilical-switch
     figure: umbilical-pinmap
 components:
   J-MCU:
@@ -146,8 +146,8 @@ components:
     pins:
     - 1
     - 2
-    note: 'At the DRIVING end, which is this board, with U-TVS-SPI on its pad side. The far end''s receiver is the
-      module''s Schmitt stage, U-RX-MOD (74AHCT14): TTL thresholds, not a ratio of its rail'
+    note: At the DRIVING end, which is this board, with U-TVS-SPI on its pad side. The far end's receiver is the
+      module's Schmitt buffer, U-RX (module/spi-receive); its thresholds are that page's
   U-MCU-RT:
     value: ESP32-S3-Matrix
     pins:
@@ -189,9 +189,9 @@ components:
     - CH4
     - GND
     note: 'On the MCU side of R-SPI-SER, at the pads (owner, 2026-09-30): on the line side its capacitance reflected
-      CS_MOD''s returning edge back up through the far end''s V_IL (cs-fall-reentry, interfaces/spi-link/sim). R-SPI-SER
-      now stands between the cable and the clamp, and limits what a sustained fault on a conductor can push into
-      it'
+      CS_MOD''s returning edge back up at the far end (the receiver''s margin is spi-receive-margin, module/spi-receive).
+      R-SPI-SER now stands between the cable and the clamp, and limits what a sustained fault on a conductor can
+      push into it'
 nets:
   CS_MOD:
   - port: CS_MOD

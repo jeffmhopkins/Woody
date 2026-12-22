@@ -19,17 +19,16 @@ panel_washer_od = 7.0;  // settled; [repo] MECH-PANEL-SCREW-MOD: DIN 125 M3 wash
 rail_band = 10.0;  // tbd; [web] 108-110 mm is the usual maximum board height between the rails (modwiggler 'Max PCB height for Eurorack?', t=203897; sdiy.info wiki 'Eurorack'), i.e. ~10 mm at each edge; NOT banked - both pages refused a fetch (403) on 2026-09-29. Community rail profiles (github.com/rahji/eurorack-ears) exist but their orientation to the panel is not stated
 rail_depth = 10.0;  // tbd; [from memory] how far behind the panel's rear face a Eurorack rail's profile reaches; drawn so the clash check sees parts in the rail band near the panel
 case_depth_max = 45.5;  // settled; [ds] INTELLIJEL-PALETTE-CASE-MANUAL-2020-11-30.pdf p.6: '3U modules, up to a depth of 45.5mm' (middle HP; 37.42 at each 1 HP edge). Taken as behind the panel's REAR face - the manual does not say which face; the DRC also reports the depth from the front face, which is 2 mm worse
-boards_t = 1.6;  // settled; [repo] PCB-MODULE, PCB-MODULE-JACK rows: 1.6 mm
+boards_t = 1.6;  // settled; [repo] PCB-MODULE-CV, PCB-MODULE-PWR: 1.6 mm (docs/log/2026-12-21-module-redesign/ARCH.md section 1)
 boards_side_margin = 1.0;  // nominal; [adr 0024] each board's side edge this far inside the panel's side edge, so a neighbour module's board cannot touch it
-boards_toggle_clear = 1.0;  // nominal; [adr 0024] the jack board's bottom edge at least this far above SW-POWER's body - the body is deeper than the jack board's depth, so the board must end above it
-boards_jack_y0 = 57.5;  // nominal; [calc] just below the bottom jack row's footprints: layout.jack_y0 - 2 x layout.jack_pitch_y = 62.5, less the footprint's half-width across the pin line, max(jack.body_w 9.0, the pads 2.6 / 3.1) / 2 = 4.5, gives 58.0; less boards.copper_edge 0.5 = 57.5. mechanical/module/drc.echo 'jack board bottom edge' checks both that and SW-POWER's body below it (boards.toggle_clear)
+boards_toggle_clear = 1.0;  // nominal; [adr 0024] the CV board's bottom edge at least this far above SW-POWER's body - the body is deeper than the CV board's depth, so the board must end above it
+boards_jack_y0 = 57.5;  // nominal; [calc] just below the bottom jack row's footprints: layout.jack_y0 - 2 x layout.jack_pitch_y = 62.5, less the footprint's half-width across the pin line, max(jack.body_w 9.0, the pads 2.6 / 3.1) / 2 = 4.5, gives 58.0; less boards.copper_edge 0.5 = 57.5. mechanical/module/drc.echo 'CV board bottom edge' checks both that and SW-POWER's body below it (boards.toggle_clear)
+boards_power_y1 = 80.0;  // nominal; [calc] the power board's top edge: J-LINK's top row (link.at y + 2.5 x link.pitch = 77.85), its insulator's end 1.27 above (79.12), and boards.copper_edge and a little more = 80.0. Nothing else on the power board is above J-LINK, so the edge is as low as the header lets it be: the CV board's rear face above it is open to the rear, which is where SW-BW's knob is reached. mechanical/module/drc.echo 'power board top edge' checks it
 boards_copper_edge = 0.5;  // nominal; [adr 0024] a pad's edge this far inside a board edge or cut-out (a fab-house edge clearance; the layout's own rules may be stricter)
 boards_part_clear = 0.5;  // nominal; [adr 0024] the least air between two parts' envelopes that the DRC accepts
-standoff_stock_l = 8.0;  // settled; [ds] WURTH-WA-SPAII-970080365-SPACER-M3-8MM-POLYAMIDE.pdf: 8.0 +/-0.1, M3 internal both ends
-standoff_tol = 0.1;  // settled; [ds] as stock_l: +/-0.1
-standoff_af = 6.0;  // settled; [ds] as stock_l: SW 6 (hex across flats)
+standoff_tol = 0.1;  // settled; [ds] WURTH-WA-SPAII-970080365-SPACER-M3-8MM-POLYAMIDE.pdf: length +/-0.1 - the tolerance class taken for a stock M3 spacer's length
+standoff_af = 6.0;  // settled; [ds] as tol: SW 6 (hex across flats)
 standoff_hole_d = 3.2;  // nominal; [calc] M3 clearance, the panel's own hole size
-standoff_at = [[16.75, 114.8], [33.75, 114.8]];  // nominal; [adr 0024] placed by hand against the pots and the rail band; module.scad DRCs every one
 panel_standoff_at = [[6.375, 15.0], [44.125, 15.0]];  // nominal; [adr 0024] the old legs' standoffs' x, 2 lower (2026-10-01) so the right stud's flush head clears the J-UMBILICAL legend zone; module.scad DRCs the rail band, the main board's rear-face parts, the NE8FAV and the panel's face
 panel_standoff_stock_l = 20.0;  // tbd; [from memory] M3 female-female hex spacers are stocked at 18 and 20 mm; the next stocked length over the derived one, faced to it (as standoff.stock_l)
 panel_standoff_stud_l = 8.0;  // settled; [ds] PEM-FH-SELF-CLINCHING-STUDS.pdf, metric FH/FHS/FHA table: M3 length codes 6, 8, 10 ... (+-0.4); 8 taken (FHA-M3-8), its head flush in the panel's front face
@@ -39,14 +38,14 @@ panel_standoff_stud_edge_min = 5.6;  // settled; [ds] PEM-FH-SELF-CLINCHING-STUD
 panel_standoff_stud_sheet_min = 1.0;  // settled; [ds] PEM-FH-SELF-CLINCHING-STUDS.pdf, metric table, M3: min. sheet thickness 1; FHA (aluminium) for aluminium sheet of HRB 50 or less
 m3_head_d = 6.0;  // settled; [ds] ASPEN-DIN7985-ISO7045-PAN-HEAD-DIMENSION-TABLE.pdf: DIN 7985 M3 dk nominal max 6.0 (min 5.7) - the head MECH-PANEL-SCREW-MOD buys. The ISO 7045 head is smaller; the table banked is the DIN one
 m3_head_k = 2.52;  // settled; [ds] as head_d: DIN 7985 M3 k max 2.52 (nominal 2.4)
-b2b_rows = 2;  // settled; [repo] J-B2B-MOD: 2 x 10, 2.54 mm
-b2b_pins = 10;  // settled; [repo] J-B2B-MOD
-b2b_pitch = 2.54;  // settled; [repo] J-B2B-MOD
-b2b_insulator_h = 2.54;  // settled; [ds 3D] KICAD-PinHeader_2x10_P2.54mm_Vertical-3D.step: insulator z 0..2.54
-b2b_pad_d = 1.7;  // nominal; [repo] KiCad PinHeader_2x10_P2.54mm_Vertical pad (1.7 round) [from memory]
-b2b_protrude = 1.5;  // nominal; [adr 0024] how far the posts stand out of the jack board's front face, for a solder fillet
-b2b_tail = 1.5;  // nominal; [adr 0024] how far the tails stand out of the main board's rear face
-b2b_at = [25.25, 77.0];  // nominal; [adr 0024] between the two jack columns, near the middle jack row; 1.5 above it (2026-09-30) so its tails clear U-ISO's body on the main board's rear face (iso.at)
+link_rows = 2;  // settled; [repo] docs/log/2026-12-21-module-redesign/ARCH.md section 1: J-LINK, one 2 x 6, 2.54 mm
+link_pins = 6;  // settled; [repo] as rows
+link_pitch = 2.54;  // settled; [repo] as rows
+link_insulator_h = 2.54;  // nominal; [from memory] a 2.54 mm pin header's insulator is 2.54 tall (the banked KiCad model of the 2 x 10 it replaces measured 0..2.54); read it off the header bought
+link_pad_d = 1.7;  // nominal; [repo] KiCad PinHeader_2x06_P2.54mm_Vertical pad (1.7 round) [from memory]
+link_protrude = 1.5;  // nominal; [adr 0024] how far the posts stand out of the CV board's front face, for a solder fillet
+link_tail = 1.5;  // nominal; [adr 0024] how far the tails stand out of the power board's rear face
+link_at = [25.25, 71.5];  // nominal; [calc] between the two jack columns (the only strip of the CV board no jack or pot stands on). Its y: the bottom row's pad (71.5 - 6.35 - link.pad_d / 2 = 64.3) just above U-ISO's body on the power board's rear face (conv.at y + 12.7 = 63.4), where its tails come out. mechanical/module/drc.echo checks both boards' faces
 power_l = 27.97;  // settled; [ds] XFCN-BH254V-16P-2x8-BOX-HEADER.pdf: B = 27.97 for 2x08
 power_w = 8.8;  // settled; [ds] XFCN BH254V: body width 8.8
 power_h = 9.05;  // settled; [ds] XFCN BH254V: height above board 9.05
@@ -58,23 +57,18 @@ power_ribbon_t = 1.0;  // tbd; [from memory] 1.27 mm-pitch flat cable, ~0.9 thic
 power_ribbon_w = 20.32;  // settled; [calc] 16 conductors x 1.27 mm pitch
 power_at = [42.5, 35.0];  // nominal; [adr 0024] low on the right, clear of the NE8FAV's tails (the NE8FAV is on the bottom row, centred) and of the lower right panel standoff's screw head; the ribbon folds down to the bus board behind the NE8FAV
 power_drop = 10.0;  // nominal; [adr 0024] how far below the panel's bottom edge the ribbon's envelope is drawn - toward the bus board, which the model does not draw
-tall_cap_d = 6.3;  // settled; [repo] C-BULK-RAIL 100 uF: CP_Radial_D6.3mm (the tallest of the four)
-tall_cap_h = 11.0;  // tbd; [from memory] a 6.3 x 11 25 V 100 uF can; the banked KiCad model is a generic 6.3 tall
-tall_trim = [9.53, 4.83, 10.03];  // settled; [ds] BOURNS-3296-TRIMPOT.pdf via R26: 3296W body 9.53 x 4.83 x 10.03
-tall_trim_smd = [4.8, 3.9, 5.3];  // nominal; [ds] BOURNS-3224-TRIMPOT.pdf p.1, 3224W Top Adjust: 4.8 x 3.9 over the terminals in plan, 5.3 tall including the terminals' bend, its adjustment slot (D1.5) on top, facing away from the board. TRIM-RESP (RV4, 3224W-1-103E). Read off the drawing's three views, whose projection is not labelled: the slot view is taken as the top
-tall_at = [[36.0, 88.0, "cap"], [44.5, 88.0, "cap"], [36.0, 103.5, "cap"], [44.5, 103.5, "cap"], [25.25, 95.0, "trim"], [14.0, 95.0, "trim"], [36.5, 95.0, "trim"], [46.0, 95.0, "trim_smd"]];  // nominal; [adr 0024] representative spots for the three 3296 trimmers, TRIM-RESP's 3224W (trim_smd) and four bulk caps, so the depth check sees them; the layout moves them. Every trimmer is on the rear face and adjusted from behind with the module out of the rack (mechanical/module/drc.echo 'trimmers adjustable from behind'). The caps sit on the right, in two columns either side of the trimmers' row (2026-10-03): the iso board (iso_board) is behind the main board's middle, up to iso_board.y1, and a 6.3 x 11 can does not fit under it
-iso_body = [25.4, 25.4, 10.2];  // settled; [ds] RECOM-RPA20-AW.pdf PD-7, PD-8: 25.4 x 25.4 x 10.2 mm without heat sink
-iso_pin_l = 5.6;  // settled; [ds] RECOM-RPA20-AW.pdf PD-8: pins 5.60 below the body
-iso_pin_d = 1.0;  // settled; [ds] RECOM-RPA20-AW.pdf PD-8: pin d1.0 +/-0.1
-iso_pins = [[2.54, 10.16], [-2.54, 10.16], [-10.16, -10.16], [0.0, -10.16], [10.16, -10.16]];  // settled; [ds] RECOM-RPA20-AW.pdf PD-8 recommended footprint: columns 20.32 apart, the 3/4 row 2.54 inside the body's edge; 2 and 1 at 7.62 and 12.70 from it, 4/5/6 at 0/10.16/20.32 [calc: offsets from the centre, turned 270 degrees]
-iso_at = [14.45, 63.0];  // nominal; [calc] on the iso board's rear face, at its left: the body's left edge 0.5 inside the board's (boards.side_margin + 0.5 + 12.7 = 14.2, taken as 14.45 for the courtyard's 0.25), its bottom above J-B2B-ISO and the iso board's lower strip (63.0 - 12.7 = 50.3). The layout places it; module.scad DRCs it on the iso board
-iso_filter = [[15.2, 80.0, "can", 6.3, 7.7, "C-ISO-BULK"], [20.5, 46.0, "can", 6.3, 5.8, "C-ISO-OUT"], [33.6, 48.6, "box", 6.0, 2.8, "L-ISO-IN"], [38.75, 63.0, "toroid", 21.6, 11.43, "L-CM-ISO", 17.78, 4.0, 45]];  // nominal; [repo] the rows' packages: C-ISO-BULK SMD can 6.3 x 7.7, C-ISO-OUT 6.3 x 5.8, L-ISO-IN 6.0 x 6.0 x 2.8 (hardware/module/power-entry/bom.csv); on the iso board's rear face, where the layout will want them - an envelope, not a placement: C-ISO-BULK across U-ISO's input pins at the top, C-ISO-OUT beside the output row and J-B2B-ISO at the bottom, L-ISO-IN between J-B2B-ISO's input pins and L-CM-ISO (and inside the ribbon fold's height, mechanical/module/drc.echo). L-CM-ISO (Bourns PM3700-40-RC, owner 2026-10-01): [x, y, 'toroid', span over the terminals, height, refdes, body diameter, terminal width, rotation] = 21.6 +/-0.3 over the terminals, body D17.78, 11.43 max tall, terminals 4.0 wide [ds BOURNS-PM3700-CM-CHOKE.pdf p.1, Product Dimensions]. Right of U-ISO its 21.6 span leaves nothing either side, so it is TURNED 45 degrees: the terminals then reach (10.8 + 2.0) / sqrt 2 = 9.05 each way [calc], and the body 8.89. The layout keeps the turn or finds other room; mechanical/module/drc.echo checks either
-iso_board_y1 = 84.0;  // nominal; [adr 0023, amended 2026-10-03] the iso board's top edge: below the rear trimmers (tall.at, y 95) so each stays adjustable from behind with nothing taller over it, and below the bulk caps' envelopes (tall.at, moved above it). mechanical/module/drc.echo 'trimmers adjustable from behind' counts the iso board as a taller part
-iso_board_standoff_at = [[11.5, 41.8], [45.7, 80.1]];  // nominal; [adr 0023, amended 2026-10-03] placed by hand: the lower one in the strip under U-ISO, right of CBL-LED-PANEL's run down the main board's front (its screw head is there); the upper one in the strip above L-CM-ISO, at the opposite corner. module.scad DRCs each against both faces
-iso_board_under_h = 3.0;  // nominal; [adr 0023, amended 2026-10-03] SMD only under the iso board (a SOIC is 1.75, an SMA diode 2.4 [from memory]); with U-ISO's tails out of the iso board's front (iso.pin_l less boards.t) the DRC 'iso board gap' wants tail + under_h + boards.part_clear inside the gap
-b2b_iso_rows = 2;  // settled; [repo] J-B2B-ISO: 2 x 5, 2.54 mm (hardware/module/bom.csv)
-b2b_iso_pins = 5;  // settled; [repo] J-B2B-ISO: four nets on two pins each, one pair left unfitted between the input and the output for the isolation gap (hardware/boards/module-iso/README.md)
-b2b_iso_at = [30.0, 42.0];  // nominal; [adr 0023, amended 2026-10-03] at the iso board's lower right, under U-ISO's output row and left of J-PWR-EURO: its insulator on the main board's rear face, inside the power ribbon's fold, which clears it (mechanical/module/drc.echo)
+tall_at = [[14.2, 67.4, "can", 6.3, 0, 7.7, "C-ISO-BULK", "rear"], [44.0, 61.8, "can", 6.3, 0, 5.8, "C-BULK-N12", "rear"], [44.0, 69.2, "can", 6.3, 0, 5.8, "C-BULK-P12", "rear"], [6.4, 24.3, "can", 6.3, 0, 5.8, "C-ISO-OUT", "front"], [9.6, 76.0, "box", 9.2, 6.0, 5.3, "L-CM-ISO", "rear"], [19.3, 75.95, "box", 6.0, 6.0, 2.8, "L-ISO-DM", "rear"]];  // nominal; [repo] the rows' packages and heights, docs/log/2026-12-21-module-redesign/handoff-power.md section 10: SMD cans 6.3 x 7.7 and 6.3 x 5.8, Bourns SRF0905 9.2 x 6.0 x 5.3, Sunlord SWPA6028S 6 x 6 x 2.8 [heights partly from memory there]. Positions: the placement study, handoff-mech.md - the input filter above U-ISO's input row, the rail cans above J-PWR-EURO, C-ISO-OUT on the FRONT face left of the NE8FAV
+conv_body = [25.4, 25.4, 10.2];  // settled; [ds] Traco THL 15WI datasheet, Outline Dimensions p.4 (traco-thl15wi.pdf; handoff-power.md section 4 lists it for banking): 25.4 x 25.4 x 10.2 mm (the THN is 9.9 tall)
+conv_pin_l = 6.0;  // settled; [ds] Traco THL 15WI p.4: pins 6.0 below the body
+conv_pin_d = 1.0;  // settled; [ds] Traco THL 15WI p.4: pin d1.0
+conv_pins = [[2.54, 10.16], [-2.54, 10.16], [10.16, -10.16], [0.0, -10.16], [-10.16, -10.16], [-10.16, 10.16]];  // settled; [ds] Traco THL 15WI p.4, bottom view: rows 20.32 apart; 3, 4, 5 at 10.16 pitch, 3 and 5 each 2.5 inside the body's edge; 6 under 5, 2 7.62 from 6, 1 5.08 from 2 [calc: offsets from the centre, the view turned 180 degrees]
+conv_at = [14.2, 50.7];  // nominal; [calc] on the power board's rear face, left: the body's left edge 0.5 inside the board's (boards.side_margin + 0.5 + 12.7 = 14.2), its bottom edge above the NE8FAV's tails (50.7 - 12.7 = 38.0 against their 37.35), its right edge (26.9) left of the corridor the SPI and breath lines climb between it and J-PWR-EURO. Behind SW-POWER and the LED, not behind the CV board's analog: only its top 5.9 mm is under the CV board. mechanical/module/drc.echo checks every edge
+sw_bw_body = [12.8, 4.4, 4.7];  // tbd; [ds] Shouhan SS-13D07VG4 drawing (lcscmirror_shouhan_SS13D07VG4.pdf, not yet banked): body 12.8 x 4.4, 4.7 above the board
+sw_bw_knob = [2.0, 2.0, 4.0];  // tbd; [ds] as body: the knob 2 x 2, H = 4 above the body, 2.0 travel a step
+sw_bw_lugs = 12.4;  // tbd; [ds] as body, PCB layout: the frame's two lugs 12.4 apart, on the pin line
+sw_bw_at = [41.6, 95.7];  // nominal; [calc] between the top jack row's bodies and POT-RESP's pins, on the right: a through-hole part's pins come out of the front face, so it cannot stand behind a jack's or a pot's body; the body's right end 1 inside the board's edge. 16 mm above the power board's top edge. mechanical/module/drc.echo 'SW-BW' checks all of it
+sw_pads_at = [[35.0, 44.5], [35.0, 48.0]];  // nominal; [calc] right of the toggle's lugs (the keep-out's edge is toggle x + 6.5 = 31.75), in the corridor between U-ISO and J-PWR-EURO: the wires are soldered from the rear, so the pads cannot be under U-ISO's body
+sw_pads_pad_d = 1.7;  // nominal; [repo] KiCad Connector_Wire:SolderWire-0.25sqmm_1x01_D0.65mm_OD1.7mm (handoff-power.md section 10)
 jack_hole_d = 6.3;  // nominal; [ds] PJ398SM-drawing.jpg: bushing D6; +0.3 clearance [repo J-CV: '6.2-6.5 in practice']
 jack_body_w = 9.0;  // settled; [ds] PJ398SM-drawing.jpg front view: 9
 jack_body_up = 6.0;  // settled; [ds] PJ398SM front view: 6 from the axis to the body's top (the pin 3 side); PJ398SM.kicad_mod F.Fab -5.98
@@ -212,5 +206,5 @@ art_resp_marks = false;  // tbd; [adr 0026] no end marks on the curve knob yet. 
 
 // Every value above with status tbd - a placeholder, not a number any
 // document gives. The module's DRC report lists these.
-module_tbd_params = ["panel_washer_t", "rail_band", "rail_depth", "panel_standoff_stock_l", "power_ribbon_t", "tall_cap_h", "jack_nut_d", "jack_nut_h", "jack_plug_d", "knob_gap", "led_nut_d", "led_nut_h", "toggle_nut_d", "toggle_nut_h", "ethercon_umb_od", "ethercon_umb_bend_k", "ethercon_screw_head_d", "ethercon_screw_head_h", "art_resp_marks"];
+module_tbd_params = ["panel_washer_t", "rail_band", "rail_depth", "panel_standoff_stock_l", "power_ribbon_t", "sw_bw_body", "sw_bw_knob", "sw_bw_lugs", "jack_nut_d", "jack_nut_h", "jack_plug_d", "knob_gap", "led_nut_d", "led_nut_h", "toggle_nut_d", "toggle_nut_h", "ethercon_umb_od", "ethercon_umb_bend_k", "ethercon_screw_head_d", "ethercon_screw_head_h", "art_resp_marks"];
 

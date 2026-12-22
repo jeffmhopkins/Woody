@@ -29,15 +29,15 @@ values:
 
 params:
   vdd:     {value: 3.3, source: "the ESP32-S3's IO supply, the Matrix's 3V3 [datasheets/logic/ESP32-S3-datasheet-v2.2.pdf p.65]; +-5 % (vary) [assumption: the dev board's regulator]"}
-  v33:     {value: 3.3, source: "the module's 3V3, U-REG-3V3 (TPS70933), +-2 % over line, load and temperature [ds ti_tps709.pdf p.5] (vary)"}
+  v33:     {value: 3.3, source: "the module's 3V3, U-REG-3V3 (TPS70933), +-2 % over line, load and temperature [ds TI-TPS709.pdf p.5] (vary)"}
   v_goff:  {value: 0.0, source: "the instrument's logic ground above the module's GND. 0 with nothing drawn; each sim sweeps it to 0.3 V, the architecture's allowance. What the cable can make [calc]: the fuse's highest limit, 0.957 A, through two 28 AWG conductors in parallel (PWR_GND and DIG_GND), 0.957 x (0.18 x 2.6 / 2) = 0.22 V, plus contacts; at a typical 0.25 A on 24 AWG it is 22 mV"}
   r_drv:   {value: 35.0, source: "the ESP32-S3's GPIO at its default 20 mA setting; 17 ohm at PAD_DRIVER 3 [calc: (3.3 - 2.64) V / 40 mA and 0.495 V / 28 mA, ESP32-S3-datasheet-v2.2.pdf p.65]. Espressif publishes no IBIS (vary)"}
   tr_drv:  {value: 3.0e-9, source: "the GPIO's own edge, unpublished; 1-3 ns swept (vary) [UNVERIFIED]"}
   c_tvs:   {value: 30.0e-12, source: "the instrument's U-TVS-SPI (SP0504BAHT) per channel, typical [datasheets/discrete-and-power/SP0504BAHT.pdf p.2] (vary)"}
   c_inst:  {value: 5.0e-12, source: "the instrument's trace from R-SPI-SER to its etherCON [assumption]"}
-  c_esd:   {value: 0.8e-12, source: "U-ESD-SPI (TPD4E1U06) line capacitance, 0.8 pF typical, 1 pF max [ds ti_tpd4e1u06.pdf p.5]"}
+  c_esd:   {value: 0.8e-12, source: "U-ESD-SPI (TPD4E1U06) line capacitance, 0.8 pF typical, 1 pF max [ds TI-TPD4E1U06.pdf p.5]"}
   c_mod:   {value: 6.0e-12, source: "the power board's trace from the etherCON to R-RX [assumption: 30 mm over a plane] plus c_esd"}
-  c_rx:    {value: 4.0e-12, source: "U-RX's input capacitance, 4 pF typical at 3.3 V [ds ti_sn74lvc3g17.pdf p.5]; no maximum is given, swept to 10 pF (vary)"}
+  c_rx:    {value: 4.0e-12, source: "U-RX's input capacitance, 4 pF typical at 3.3 V [ds TI-SN74LVC3G17.pdf p.5]; no maximum is given, swept to 10 pF (vary)"}
   len:     {value: 2.0, source: "the umbilical, 2 m (ADR 0004)"}
   z_diff:  {value: 100.0, source: "Belden 1752A input impedance 100 +/- 12 ohm, 1-20 MHz [datasheets/connectors/BELDEN-1752A-CAT5E-PATCH-24AWG-STRANDED.pdf p.1] (vary)"}
   nvp:     {value: 0.70, source: "Belden 1752A nominal velocity of propagation 70 % [same]"}
@@ -46,25 +46,25 @@ params:
   c_unb:   {value: 6.6e-12, source: "pair-to-pair capacitance unbalance from pair 4/5 onto CS_MOD's conductor: Cat5e's limit is 330 pF per 100 m pair to ground [TIA-568 figure, from memory - UNVERIFIED], so 6.6 pF over 2 m, lumped at the module end (the worst place)"}
   f_clk:   {value: 2.0e6, source: "SPI2's clock for the DAC, 2 MHz (interfaces/spi-link)"}
   mosi_hi: {value: 0, source: "MOSI's level while SCLK toggles: 0 low, 1 high (each sim sets it)"}
-  opp:     {value: 0, source: "1: MOSI changes on SCLK's rising edge (a mode-1 host launches data there; the DAC80508 latches on the falling edge [ds ti_dac80508.pdf p.28])"}
+  opp:     {value: 0, source: "1: MOSI changes on SCLK's rising edge (a mode-1 host launches data there; the DAC80508 latches on the falling edge [ds TI-DAC80508.pdf p.28])"}
   cs_hi:   {value: 1, source: "xtalk.cir: CS_MOD's static level while SCLK and MOSI toggle, 1 deselected, 0 selected"}
   t_end:   {value: 1.4e-6}
   # U-RX's thresholds, on a 3V3 that is 3.234 to 3.366 V
-  vtp_min: {value: 1.5, source: "U-RX V_T+ min at VCC 3 V, -40 to 125 C [ds ti_sn74lvc3g17.pdf p.5]: below the least it can be on this rail"}
+  vtp_min: {value: 1.5, source: "U-RX V_T+ min at VCC 3 V, -40 to 125 C [ds TI-SN74LVC3G17.pdf p.5]: below the least it can be on this rail"}
   vtp_max: {value: 2.10, source: "V_T+ max at VCC 3.366 V [calc: between the 3 V row's 1.87 V and the 4.5 V row's 2.74 V, 1.87 + (0.366/1.5) x 0.87 = 2.08 V. AN INTERPOLATION, not a datasheet row]"}
   vtm_min: {value: 0.84, source: "V_T- min at VCC 3 V [same page]"}
   vtm_max: {value: 1.31, source: "V_T- max at VCC 3.366 V [calc: 1.14 + (0.366/1.5) x (1.79 - 1.14) = 1.30 V, interpolated as vtp_max]"}
   hyst_min: {value: 0.56, source: "V_T+ - V_T-, least, at VCC 3 V (0.71 V at 4.5 V) [same page]"}
-  vin_max: {value: 5.5, source: "U-RX's input range, 0 to 5.5 V whatever VCC is, 0 V included [ds ti_sn74lvc3g17.pdf p.4]; U-ESD-SPI's working voltage is the same 5.5 V [ds ti_tpd4e1u06.pdf p.5]"}
+  vin_max: {value: 5.5, source: "U-RX's input range, 0 to 5.5 V whatever VCC is, 0 V included [ds TI-SN74LVC3G17.pdf p.4]; U-ESD-SPI's working voltage is the same 5.5 V [ds TI-TPD4E1U06.pdf p.5]"}
   # --- one DAC frame's edges (frame.cir): what firmware holds at the pads, and the DAC's timing at its pins
   t_css:   {value: 0.0, source: "FIRMWARE CONTRACT: CS_MOD falls no later than SCLK's first rising edge, at the pads. Zero is the worst case it allows"}
   t_csh:   {value: 250.0e-9, source: "FIRMWARE CONTRACT: CS_MOD stays low at least 250 ns (half a 2 MHz clock) after SCLK's last falling edge, at the pads. Each sim may set it"}
   t_csw:   {value: 250.0e-9, source: "FIRMWARE CONTRACT: CS_MOD stays high at least 250 ns between two frames, at the pads"}
-  tpd_min: {value: 1.2e-9, source: "U-RX A to Y, min, VCC 3.3 V +/- 0.3 V [ds ti_sn74lvc3g17.pdf p.6]"}
+  tpd_min: {value: 1.2e-9, source: "U-RX A to Y, min, VCC 3.3 V +/- 0.3 V [ds TI-SN74LVC3G17.pdf p.6]"}
   tpd_max: {value: 6.4e-9, source: "the same, max, -40 to 125 C (5.4 ns to 85 C) [same]"}
   c_dac_lo: {value: 8.0e-12, source: "the least R-OUT drives: J-LINK, a short trace and one DAC80508 input [assumption]"}
   c_dac_hi: {value: 30.0e-12, source: "the most [assumption: 60 mm of trace and J-LINK]"}
-  dac_tcss: {value: 13.0e-9, source: "DAC80508 tCSS, CS to SCLK falling edge setup, min, VIO 2.7-5.5 V [ds ti_dac80508.pdf p.28]"}
+  dac_tcss: {value: 13.0e-9, source: "DAC80508 tCSS, CS to SCLK falling edge setup, min, VIO 2.7-5.5 V [ds TI-DAC80508.pdf p.28]"}
   dac_tcsh: {value: 10.0e-9, source: "tCSH, SCLK falling edge to CS rising edge, min [same]"}
   dac_tcshigh: {value: 15.0e-9, source: "tCSHIGH, CS high time, min [same]"}
   dac_tcsign: {value: 7.0e-9, source: "tCSIGNORE, SCLK falling edge to CS ignore, min [same]"}
@@ -72,7 +72,7 @@ params:
   dac_tsu: {value: 5.0e-9, source: "tSDIS, SDI setup, min [same]"}
   dac_th:  {value: 10.0e-9, source: "tSDIH, SDI hold, min [same]"}
   # --- idle.cir: the static states
-  i_in:    {value: 5.0e-6, source: "U-RX input leakage, +-5 uA max at VI 0 to 5.5 V [ds ti_sn74lvc3g17.pdf p.5], taken in the direction that hurts; U-ESD-SPI adds 10 nA max [ds ti_tpd4e1u06.pdf p.5]"}
+  i_in:    {value: 5.0e-6, source: "U-RX input leakage, +-5 uA max at VI 0 to 5.5 V [ds TI-SN74LVC3G17.pdf p.5], taken in the direction that hurts; U-ESD-SPI adds 10 nA max [ds TI-TPD4E1U06.pdf p.5]"}
   inst_on: {value: 1, source: "idle.cir: 1 the instrument is powered and its pads hold the idle levels; 0 it is plugged in and unpowered, its 3V3 at 0 V"}
   plugged: {value: 1, source: "idle.cir: 0 nothing in the etherCON"}
   mod_on:  {value: 1, source: "idle.cir: 0 the module's 3V3 is at 0 V (the rack is off) while the instrument, on its USB, still drives the cable"}
@@ -159,7 +159,7 @@ sims:
       - expr: "min['fall_peak_margin'] > 0 and max['fall_band_bs'] < p['hyst_min'] and min['rise_trough_margin'] > 0 and max['rise_band_bs'] < p['hyst_min']"
         why: "neither CS_MOD edge can make a second one at U-RX's input, for any threshold pair in the SN74LVC3G17's spread, at every corner and with the instrument's ground up to 0.3 V above the module's"
       - expr: "min['in_min'] > -0.5 and max['in_max'] < p['vin_max'] and max['line_max'] < p['vin_max'] and min['line_min'] > -0.5"
-        why: "the cable node stays inside U-ESD-SPI's working voltage and U-RX's input range, and no more than 0.5 V below GND [ds ti_sn74lvc3g17.pdf p.4, VI min -0.5 V], so neither clamp conducts on an ordinary edge"
+        why: "the cable node stays inside U-ESD-SPI's working voltage and U-RX's input range, and no more than 0.5 V below GND [ds TI-SN74LVC3G17.pdf p.4, VI min -0.5 V], so neither clamp conducts on an ordinary edge"
   - name: pair-mosi-low
     # SCLK toggles at 2 MHz; MOSI is held low by its own driver
     deck: pair.cir
@@ -316,4 +316,4 @@ sims:
     measures: [i_back, v33_back, cs_in]
     asserts:
       - expr: "max['i_back'] < 50e-6 and max['v33_back'] < 0.4 and max['cs_in'] < p['vin_max']"
-        why: "a driven cable into an unpowered module puts under 50 uA into the dead 3V3, which rail-entry's R-3V3-BLEED holds under 0.4 V (through R-PU-CS only - U-ESD-SPI has no supply pin and U-RX's inputs do not conduct to VCC [Ioff, ds ti_sn74lvc3g17.pdf p.5]) and stays inside U-RX's input range, which holds at VCC = 0"
+        why: "a driven cable into an unpowered module puts under 50 uA into the dead 3V3, which rail-entry's R-3V3-BLEED holds under 0.4 V (through R-PU-CS only - U-ESD-SPI has no supply pin and U-RX's inputs do not conduct to VCC [Ioff, ds TI-SN74LVC3G17.pdf p.5]) and stays inside U-RX's input range, which holds at VCC = 0"

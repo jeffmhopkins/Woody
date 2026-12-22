@@ -1,10 +1,11 @@
 * The pitch output as netlisted, one subcircuit every deck places: VREF through R-VREF-IN and
-* C-VREF-IN into U-QA section A (the VREF_BUF follower); DAC_PITCH through R-AA-PITCH and
-* C-AA-PITCH into section B's (+) input; RN-PITCH's divider 1 as R1 (VREF_BUF to the (-)
+* C-VREF-IN into U-PITCH section B (the VREF_BUF follower); DAC_PITCH through R-AA-PITCH and
+* C-AA-PITCH into section A's (+) input; RN-PITCH's divider 1 as R1 (VREF_BUF to the (-)
 * input) and R2 (the (-) input to the JACK TIP); C-FB-PITCH from the amplifier's OUTPUT to its
 * (-) input; R-ISO-PITCH from the output to the tip; C-JACK-PITCH and D-ESD-PITCH (its
 * capacitance and its leakage as a resistance: it never conducts inside +-15 V) at the tip.
-* TI's OPAx197 model for both sections.
+* TI's OPAx197 model for both sections: U-PITCH is an OPA2192, the same family's trimmed
+* grade, for which no separate model is banked (README.md).
 .subckt PITCHOUT vref dac pos neg jack amp vbuf
 RVI vref vp {{R-VREF-IN}}
 CVI vp 0 {{C-VREF-IN}}

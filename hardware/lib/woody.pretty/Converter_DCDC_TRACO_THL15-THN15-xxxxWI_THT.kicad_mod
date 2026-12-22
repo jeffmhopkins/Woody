@@ -1,0 +1,335 @@
+(footprint "Converter_DCDC_TRACO_THL15-THN15-xxxxWI_THT"
+	(version 20241229)
+	(generator "pcbnew")
+	(generator_version "9.0")
+	(layer "F.Cu")
+	(descr "Traco THL 15-xxxxWI and THN 15-xxxxWI, 15 W isolated DC/DC, 1 x 1 inch metal case, single output (pin 4 is Trim; on a dual it is Common). ONE footprint for both: their Outline Dimensions drawings (traco-thl15wi.pdf p.4, traco-thn15wi.pdf p.4, both BOTTOM views, mirrored here to the top view) give the same six pins in the same places with the same functions - rows 20.32 apart, 1-2 5.08, 2-6 7.62, 3-4-5 at 10.16, the 5/6 column 2.5 from one case edge and the 3-4-5 row 2.5 from another, case 25.4 square. They differ in: height 10.2 (THL) / 9.9 (THN); pin length 6.0 / 5.6; pin diameter 1.0 +-0.05 / 1.0 with no tolerance given; case black anodised aluminium / nickel-plated copper. Neither has a case pin. Holes 1.40 for the 1.0 pin: 1.32 at the board house's -0.08, which leaves 0.135 a side on a 1.05 pin for the drawings' +-0.25 pin pitch tolerance [calc]. Pads 2.40, pin 1 square. Same pads as KiCad's Converter_DCDC_TRACO_THL30-xxxxWI_THT, which is this pattern. Courtyard 0.5 outside the case (its +-0.5 tolerance). Both datasheets: avoid routing PCB traces under the converter. Fab layer names each pin")
+	(tags "dc-dc traco isolated 1inch THL15 THN15 THT")
+	(property "Reference" "REF**"
+		(at 2.5 -4.4 0)
+		(layer "F.SilkS")
+		(uuid "67f22b1a-d91e-407a-9420-d6d004f79fef")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Value" "THL15-THN15-xxxxWI"
+		(at 2.5 24.6 0)
+		(layer "F.Fab")
+		(uuid "d2554525-4655-4326-afc7-8203bba7ec5d")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Datasheet" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "0fb96086-f71b-4da2-b11c-f6c2e9bea2ff")
+		(effects
+			(font
+				(size 1.27 1.27)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Description" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "764d83a2-e23e-4d5b-a604-605162c18203")
+		(effects
+			(font
+				(size 1.27 1.27)
+				(thickness 0.15)
+			)
+		)
+	)
+	(attr through_hole)
+	(fp_line
+		(start -10.319999 -2.7)
+		(end 15.319999 -2.7)
+		(stroke
+			(width 0.12)
+			(type default)
+		)
+		(layer "F.SilkS")
+		(uuid "c2999f8b-412c-42c7-a64a-d91851b7a1e5")
+	)
+	(fp_line
+		(start -10.319999 22.94)
+		(end -10.319999 -2.7)
+		(stroke
+			(width 0.12)
+			(type default)
+		)
+		(layer "F.SilkS")
+		(uuid "a624793f-94aa-4d20-9abc-7c76c02add31")
+	)
+	(fp_line
+		(start 15.319999 -2.7)
+		(end 15.319999 22.94)
+		(stroke
+			(width 0.12)
+			(type default)
+		)
+		(layer "F.SilkS")
+		(uuid "68d04561-38e5-4cd9-bfc6-7cad6c10f186")
+	)
+	(fp_line
+		(start 15.319999 22.94)
+		(end -10.319999 22.94)
+		(stroke
+			(width 0.12)
+			(type default)
+		)
+		(layer "F.SilkS")
+		(uuid "aa6501f3-08de-4225-a7c3-934509063bf1")
+	)
+	(fp_poly
+		(pts
+			(xy 0 -3.03) (xy -0.6 -3.83) (xy 0.6 -3.83)
+		)
+		(stroke
+			(width 0.12)
+			(type default)
+		)
+		(fill yes)
+		(layer "F.SilkS")
+		(uuid "bedf2976-f24d-4af2-b79e-e42631dd7a6e")
+	)
+	(fp_line
+		(start -10.7 -3.08)
+		(end 15.7 -3.08)
+		(stroke
+			(width 0.05)
+			(type default)
+		)
+		(layer "F.CrtYd")
+		(uuid "6f5fbd1c-c421-4638-b710-d39a704e84e3")
+	)
+	(fp_line
+		(start -10.7 23.32)
+		(end -10.7 -3.08)
+		(stroke
+			(width 0.05)
+			(type default)
+		)
+		(layer "F.CrtYd")
+		(uuid "69ea5ac6-2165-4c18-96dd-173b6ea1efd7")
+	)
+	(fp_line
+		(start 15.7 -3.08)
+		(end 15.7 23.32)
+		(stroke
+			(width 0.05)
+			(type default)
+		)
+		(layer "F.CrtYd")
+		(uuid "21c83765-0f97-49a9-84cb-f79106df82b2")
+	)
+	(fp_line
+		(start 15.7 23.32)
+		(end -10.7 23.32)
+		(stroke
+			(width 0.05)
+			(type default)
+		)
+		(layer "F.CrtYd")
+		(uuid "247497aa-3aee-434a-89ec-ecd4d578d172")
+	)
+	(fp_line
+		(start -10.2 -1.08)
+		(end -8.7 -2.58)
+		(stroke
+			(width 0.1)
+			(type default)
+		)
+		(layer "F.Fab")
+		(uuid "85b81206-50fa-4151-af06-218638b3e61a")
+	)
+	(fp_line
+		(start -10.2 22.82)
+		(end -10.2 -1.08)
+		(stroke
+			(width 0.1)
+			(type default)
+		)
+		(layer "F.Fab")
+		(uuid "0a62fa8d-245c-4c40-809c-38e3d361a38d")
+	)
+	(fp_line
+		(start -8.7 -2.58)
+		(end 15.2 -2.58)
+		(stroke
+			(width 0.1)
+			(type default)
+		)
+		(layer "F.Fab")
+		(uuid "a19a3f2f-6bff-443a-be58-54ec2a9278cb")
+	)
+	(fp_line
+		(start 15.2 -2.58)
+		(end 15.2 22.82)
+		(stroke
+			(width 0.1)
+			(type default)
+		)
+		(layer "F.Fab")
+		(uuid "bf0d53c6-b010-4b8c-aba2-ea6e232d4f59")
+	)
+	(fp_line
+		(start 15.2 22.82)
+		(end -10.2 22.82)
+		(stroke
+			(width 0.1)
+			(type default)
+		)
+		(layer "F.Fab")
+		(uuid "daf1f04b-7823-4f34-aac2-ac506eda8c56")
+	)
+	(fp_text user "+Vout"
+		(at -7.62 18.22 0)
+		(layer "F.Fab")
+		(uuid "0f94ef37-b7fa-4032-9031-fbf74d8bbe5a")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.12)
+			)
+		)
+	)
+	(fp_text user "-Vout"
+		(at 12.7 18.22 0)
+		(layer "F.Fab")
+		(uuid "2f9b966d-0540-4b41-8bed-fa83e4fc191e")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.12)
+			)
+		)
+	)
+	(fp_text user "-Vin"
+		(at 5.08 2.1 0)
+		(layer "F.Fab")
+		(uuid "41f26b5d-7663-433c-83b7-921e3377e590")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.12)
+			)
+		)
+	)
+	(fp_text user "+Vin"
+		(at 0 2.1 0)
+		(layer "F.Fab")
+		(uuid "9178cf2a-53da-415c-a36e-1a53034bff86")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.12)
+			)
+		)
+	)
+	(fp_text user "Rem"
+		(at 12.7 2.1 0)
+		(layer "F.Fab")
+		(uuid "9e33151b-f2e4-4791-8db9-a94f5b69dd27")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.12)
+			)
+		)
+	)
+	(fp_text user "${REFERENCE}"
+		(at 2.5 10.16 0)
+		(layer "F.Fab")
+		(uuid "ca4050bb-17ae-43a5-85b3-f57c415a6b09")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(fp_text user "Trim"
+		(at 2.54 18.22 0)
+		(layer "F.Fab")
+		(uuid "f976cb92-2cba-4b54-b113-b787f34784c3")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.12)
+			)
+		)
+	)
+	(pad "1" thru_hole rect
+		(at 0 0)
+		(size 2.4 2.4)
+		(drill 1.4)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(thermal_bridge_angle 45)
+		(uuid "9a07f072-a0d1-4378-88ec-f2e725946010")
+	)
+	(pad "2" thru_hole circle
+		(at 5.08 0)
+		(size 2.4 2.4)
+		(drill 1.4)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "4ab81d0e-da43-4956-8e35-a8c2a56ebb5a")
+	)
+	(pad "3" thru_hole circle
+		(at -7.62 20.32)
+		(size 2.4 2.4)
+		(drill 1.4)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "3d8de16c-b119-4453-bd91-b245d42b7619")
+	)
+	(pad "4" thru_hole circle
+		(at 2.54 20.32)
+		(size 2.4 2.4)
+		(drill 1.4)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "5d8b70cd-260d-48aa-bf39-024eb46afaef")
+	)
+	(pad "5" thru_hole circle
+		(at 12.7 20.32)
+		(size 2.4 2.4)
+		(drill 1.4)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "2fc713ee-6d06-4994-924a-75bdbae13842")
+	)
+	(pad "6" thru_hole circle
+		(at 12.7 0)
+		(size 2.4 2.4)
+		(drill 1.4)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "0797082f-1c0d-411e-a818-b082f3677c14")
+	)
+	(embedded_fonts no)
+	(model "${KIPRJMOD}/../../lib/woody.3dshapes/Traco_THL15WI.step"
+		(offset
+			(xyz 0 0 0)
+		)
+		(scale
+			(xyz 1 1 1)
+		)
+		(rotate
+			(xyz 0 0 0)
+		)
+	)
+)

@@ -22,7 +22,7 @@ ports:
     figure: umbilical-pinmap
   DIG_GND:
     dir: ref
-    from: module/power-entry
+    from: module/umbilical-switch
     figure: umbilical-pinmap
   MOSI:
     dir: in
@@ -30,7 +30,7 @@ ports:
     figure: umbilical-pinmap
   PWR_GND:
     dir: ref
-    from: module/power-entry
+    from: module/umbilical-switch
     figure: umbilical-pinmap
   SCLK:
     dir: in
@@ -38,7 +38,7 @@ ports:
     figure: umbilical-pinmap
   UMBILICAL_POS12:
     dir: in
-    from: module/umbilical-load-switch
+    from: module/umbilical-switch
     figure: umbilical-current
 components:
   J-UMB:
@@ -82,7 +82,7 @@ components:
     - 7
     - 8
     note: 'The module panel''s: a Neutrik NE8FAV, the same part as the instrument''s end (ADR 0023), soldered to
-      the module main board; its bore and screw holes are the module CAD''s (mechanical/module/export/panel.dxf,
+      the module''s power board (module-power, ADR 0032); its bore and screw holes are the module CAD''s (mechanical/module/export/panel.dxf,
       ADR 0024)'
   J-UMB-SKT:
     value: 8-way 2.54mm socket

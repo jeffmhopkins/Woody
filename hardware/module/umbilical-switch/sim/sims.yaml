@@ -15,7 +15,7 @@ include: [efuse.inc, inst.inc, hardware/module/instrument-supply/sim/uiso.inc]
 
 params:
   # --- U-ISO and its output parts (module/instrument-supply)
-  v_iso:    {value: 12.0, source: "U-ISO's output; 11.73 to 12.27 V over set accuracy, line, load and temperature [ds traco-thl15wi.pdf p.2] (varied)"}
+  v_iso:    {value: 12.0, source: "U-ISO's output; 11.73 to 12.27 V over set accuracy, line, load and temperature [ds TRACO-THL-15WI.pdf p.2] (varied)"}
   t_ss:     {value: 10.0e-3, source: "its output's ramp, a third of the 30 ms maximum start-up time [same] (varied up to 30 ms)"}
   i_ocp:    {value: 1.625, source: "its over-current point at its lowest, 130 % of 1.25 A [same]"}
   i_rated:  {value: 1.25, source: "its rated output current [same]"}
@@ -24,8 +24,8 @@ params:
   esr_out:  {value: 0.26, source: "C-ISO-OUT's ESR, 0.26 ohm max at 100 kHz [datasheets/discrete-and-power/NICHICON-UCM-SERIES-UCM1E101MCL1GS.pdf p.2]"}
   k_bias_out: {value: 0.6, source: "what C-ISO-OUTC keeps at 12 V [from memory - UNVERIFIED]"}
   plug0:    {value: 1, source: "1: the plug is in from the start; 0: it goes in at t_plug"}
-  # --- U-FUSE [ds tps2660.pdf, Electrical Characteristics p.6-8 unless said]
-  k_ilim:   {value: 12.0, source: "I(OL) = 12 / R(ILIM)[kohm] [ds tps2660.pdf p.22]; accuracy +-5 % at this setting [p.7] (varied; R-ILIM's 1 % is varied on its own)"}
+  # --- U-FUSE [ds TI-TPS2660.pdf, Electrical Characteristics p.6-8 unless said]
+  k_ilim:   {value: 12.0, source: "I(OL) = 12 / R(ILIM)[kohm] [ds TI-TPS2660.pdf p.22]; accuracy +-5 % at this setting [p.7] (varied; R-ILIM's 1 % is varied on its own)"}
   r_on:     {value: 0.15, source: "IN to OUT, 150 mohm typ, 250 mohm max (varied)"}
   i_dvdt:   {value: 4.7e-6, source: "dVdT charging current, 4 / 4.7 / 5.5 uA (varied)"}
   g_dvdt:   {value: 24.6, source: "dVdT to OUT gain, 23.75 / 24.6 / 25.5 V/V"}
@@ -35,7 +35,7 @@ params:
   tau_th1:  {value: 25.0e-3}
   r_th2:    {value: 26.6}
   tau_th2:  {value: 5.0}
-  v_uv_off: {value: 9.96, source: "the highest IN at which the UVLO divider can turn the fuse OFF [calc: V(UVLOF) max 1.125 V x (1 + 7.7 x 1.02), both resistors 1 % against each other; ds tps2660.pdf p.7]"}
+  v_uv_off: {value: 9.96, source: "the highest IN at which the UVLO divider can turn the fuse OFF [calc: V(UVLOF) max 1.125 V x (1 + 7.7 x 1.02), both resistors 1 % against each other; ds TI-TPS2660.pdf p.7]"}
   # --- LED-PANEL
   v_led:    {value: 2.0, source: "LED-PANEL's forward voltage: 2 V (the 2021 catalogue's part) or 3 V (the 2026 catalogue's) - the LED-PANEL row (swept)"}
   # --- the umbilical
@@ -61,7 +61,7 @@ params:
   t_step:   {value: 10.0e-6}
   t_read:   {value: 0.55, source: "where the settled values are read"}
   # --- ripple.cir
-  f_sw:     {value: 330.0e3, source: "U-ISO's switching frequency [ds traco-thl15wi.pdf p.2]; the THN's 400 kHz is 20 % steeper"}
+  f_sw:     {value: 330.0e3, source: "U-ISO's switching frequency [ds TRACO-THL-15WI.pdf p.2]; the THN's 400 kHz is 20 % steeper"}
   v_rip:    {value: 0.1, source: "U-ISO's output ripple, peak to peak, at the fuse: 100 mV is the datasheet's ceiling with NO external capacitor [ds p.2: 75 mV p-p typ, 20 MHz]; behind C-ISO-OUT and C-ISO-OUTC it is a few mV [calc: 50 mA of ripple current into 10 uF at 330 kHz is 2.4 mV]"}
   c_fo:     {value: 100.0e-9, source: "C-FUSE-OUT as netlisted; a what-if sets 1 uF"}
   v_revth:  {value: -0.005, source: "the reverse comparator's threshold at its closest to zero, -15 / -10 / -5 mV"}

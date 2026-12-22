@@ -32,7 +32,7 @@ params:
   v_rail:     {value: 12.0}
   v_rail_neg: {value: -12.0}
   # --- rail-entry's parts in the converter's branch and the analog entries
-  r_ptc_iso:  {value: 0.11, source: "PTC-ISO (SMD1812P110TF/33) fitted: 0.05 ohm min, 0.25 ohm max an hour after a trip [ds pttc-smd1812.pdf p.2] (vary)"}
+  r_ptc_iso:  {value: 0.11, source: "PTC-ISO (SMD1812P110TF/33) fitted: 0.05 ohm min, 0.25 ohm max an hour after a trip [ds PTTC-SMD1812.pdf p.2] (vary)"}
   r_ptc_rail: {value: 0.4, source: "PTC-P12 / PTC-N12 (MF-MSMF020/60) fitted, Rmin 0.40 ohm [datasheets/discrete-and-power/BOURNS-MF-MSMF.pdf p.1]"}
   d_is:       {value: 7.7e-7, source: "D-ISO, D-P12, D-N12 (SS14), BEHAVIOURAL: n = 1.1 and Rs = 0.1 ohm assumed, Is set so the diode drops the datasheet's maximum, 0.50 V at 1 A [datasheets/discrete-and-power/SS14.pdf p.1; calc: 0.50 = 1.1 x 0.02585 ln(1/Is) + 0.1]. It gives 0.38 V at 0.22 A"}
   d_n:        {value: 1.1}
@@ -43,7 +43,7 @@ params:
   i_cv_pos:   {value: 0.024, source: "the CV board's draw from P12 with nothing shorted, 22 mA (module/cv-supply, Budget), and the 3V3 regulator's load, ~2 mA"}
   i_cv_neg:   {value: 0.015, source: "the CV board's draw from N12 (module/cv-supply, Budget)"}
   # --- the input filter
-  l_cm:       {value: 1.0e-3, source: "L-CM-ISO (SRF0905-102Y), 1 mH each winding at 100 kHz, +-50 % [ds bourns-srf0905.pdf p.1] (vary)"}
+  l_cm:       {value: 1.0e-3, source: "L-CM-ISO (SRF0905-102Y), 1 mH each winding at 100 kHz, +-50 % [ds BOURNS-SRF0905.pdf p.1] (vary)"}
   l_leak:     {value: 10.0e-6, source: "L-CM-ISO's leakage inductance, the pair's differential inductance. NOT PUBLISHED: 1 % of L assumed, swept 1 to 30 uH. L-ISO-DM is there so the filter does not rest on it"}
   r_cm_dcr:   {value: 0.31, source: "its DCR per winding, 0.31 ohm max [same, p.1]"}
   r_cm_core:  {value: 3000.0, source: "its core loss as a resistance across each winding [assumption: the datasheet's impedance curve sits near 1.5 kohm common-mode from 1 to 15 MHz, which is two windings in parallel] (vary: 1 to 6 kohm)"}
@@ -57,16 +57,16 @@ params:
   l_y:        {value: 3.0e-9, source: "C-ISO-Y's ESL and its two traces, placed beside U-ISO [assumption: 0805 and under 5 mm of trace] (vary: to 10 nH)"}
   l_tie:      {value: 20.0e-9, source: "ISO_RTN from U-ISO to NT-ISO at the etherCON and on into the ground plane [assumption: ~30 mm of plane path]"}
   # --- U-ISO
-  v_iso:      {value: 12.0, source: "U-ISO's output, 12 V +-1 % set, 0.2 % line, 0.2 % load, 0.02 %/K [ds traco-thl15wi.pdf p.2]; 12.27 V at the top of all four [calc: 12 x (1 + 0.01 + 0.002 + 0.002 + 0.02 % x 40 K)] (vary)"}
-  eta:        {value: 0.865, source: "U-ISO's efficiency at 30 % load, 24 V in, read off the curve [ds traco-thl15wi.pdf p.3]: 83.5 / 86.5 / 88 % at 20 / 30 / 50 % load"}
-  i_nl:       {value: 0.012, source: "its no-load input current, 12 mA typ at 24 V [ds p.1]; the THN 15-2412WI's is 45 mA [ds traco-thn15wi.pdf p.1]"}
+  v_iso:      {value: 12.0, source: "U-ISO's output, 12 V +-1 % set, 0.2 % line, 0.2 % load, 0.02 %/K [ds TRACO-THL-15WI.pdf p.2]; 12.27 V at the top of all four [calc: 12 x (1 + 0.01 + 0.002 + 0.002 + 0.02 % x 40 K)] (vary)"}
+  eta:        {value: 0.865, source: "U-ISO's efficiency at 30 % load, 24 V in, read off the curve [ds TRACO-THL-15WI.pdf p.3]: 83.5 / 86.5 / 88 % at 20 / 30 / 50 % load"}
+  i_nl:       {value: 0.012, source: "its no-load input current, 12 mA typ at 24 V [ds p.1]; the THN 15-2412WI's is 45 mA [ds TRACO-THN-15WI.pdf p.1]"}
   p_nl:       {value: 0.29, source: "the same as a power [calc: 12 mA x 24 V]"}
   t_ss:       {value: 10.0e-3, source: "its start-up time, 30 ms max [ds p.2]; the output's ramp is taken as a third of it (vary: to 30 ms)"}
   i_ocp:      {value: 1.625, source: "its over-current point, 130-180 % of 1.25 A [ds p.2]: the lowest"}
   r_out:      {value: 0.02, source: "its output resistance inside regulation [calc: 0.2 % load regulation of 12 V over 1.25 A]"}
   c_uiso_in:  {value: 4.7e-6, source: "its own input capacitance [assumption: not published]"}
   c_uiso_out: {value: 22.0e-6, source: "its own output capacitance [assumption: not published; the bleed's sims sweep it to 150 uF]"}
-  c_iso:      {value: 1.5e-9, source: "its barrier capacitance, 1500 pF max [ds traco-thl15wi.pdf p.2]; the THN 15-2412WI's is 1000 pF max [ds traco-thn15wi.pdf p.2] (sweep)"}
+  c_iso:      {value: 1.5e-9, source: "its barrier capacitance, 1500 pF max [ds TRACO-THL-15WI.pdf p.2]; the THN 15-2412WI's is 1000 pF max [ds TRACO-THN-15WI.pdf p.2] (sweep)"}
   f_sw:       {value: 330.0e3, source: "its switching frequency, 330 kHz typ, 310-385 kHz [ds p.2]; the THN's is 400 kHz. The ripple is read as the worst from 300 to 420 kHz"}
   i_rip:      {value: 0.05, source: "its reflected input ripple current, 50 mA p-p typ [ds p.1], taken as drawn at its own pins"}
   i_rip_bound: {value: 0.5, source: "a bound on the same: the whole input current chopped at half duty with no capacitor inside the converter [calc: 0.24 A / 0.5]"}
@@ -76,9 +76,9 @@ params:
   # --- the output and the fuse
   esr_out:    {value: 0.26, source: "C-ISO-OUT (UCM1E101MCL1GS): 0.26 ohm max at 100 kHz [NICHICON-UCM p.2]"}
   k_bias_out: {value: 0.6, source: "what C-ISO-OUTC (10 uF 25 V X7R 1206) keeps at 12 V [from memory - UNVERIFIED]"}
-  r_on_fuse:  {value: 0.15, source: "U-FUSE (TPS26600) IN to OUT, 150 mohm typ, 250 mohm max [ds tps2660.pdf p.7]"}
-  r_fuse_q:   {value: 55.0e3, source: "what a LATCHED fuse still draws from ISO_12V, as a resistance: its supply current, 190 uA min running [ds tps2660.pdf p.6], at 12 V, beside its 174 kohm UVLO divider [calc: 12 / 190 uA = 63 kohm, parallel 174 kohm = 46 kohm; 55 kohm is used, lighter]. The bleed is 1.2 kohm: this moves nothing"}
-  v_porf:     {value: 3.6, source: "U-FUSE's power-on-reset threshold, falling, at its lowest [calc: V(PORR) 3.9 V min less the 300 mV max hysteresis, ds tps2660.pdf p.6]: IN below this clears a latched fault. 3.72 V typ"}
+  r_on_fuse:  {value: 0.15, source: "U-FUSE (TPS26600) IN to OUT, 150 mohm typ, 250 mohm max [ds TI-TPS2660.pdf p.7]"}
+  r_fuse_q:   {value: 55.0e3, source: "what a LATCHED fuse still draws from ISO_12V, as a resistance: its supply current, 190 uA min running [ds TI-TPS2660.pdf p.6], at 12 V, beside its 174 kohm UVLO divider [calc: 12 / 190 uA = 63 kohm, parallel 174 kohm = 46 kohm; 55 kohm is used, lighter]. The bleed is 1.2 kohm: this moves nothing"}
+  v_porf:     {value: 3.6, source: "U-FUSE's power-on-reset threshold, falling, at its lowest [calc: V(PORR) 3.9 V min less the 300 mV max hysteresis, ds TI-TPS2660.pdf p.6]: IN below this clears a latched fault. 3.72 V typ"}
   # --- the umbilical and the instrument
   r_cable:    {value: 0.18, source: "2 m of one conductor at Belden 1752A's 90 ohm/km max, 24 AWG [datasheets/connectors/BELDEN-1752A-CAT5E-PATCH-24AWG-STRANDED.pdf p.1]; 26-28 AWG is 1.6-2.6x"}
   r_cable_ret: {value: 0.09, source: "the return: PWR_GND and DIG_GND in parallel [calc: r_cable / 2]"}
@@ -97,9 +97,9 @@ params:
   t_win:      {value: 20.0e-3, source: "the window the ripple is read over: four periods at 200 Hz"}
   t_step:     {value: 2.0e-6}
   # --- the toggle
-  vto_rem:    {value: 1.6, source: "Q-REMOTE (2N7002K) gate threshold, 1.0 / 1.6 / 2.5 V at 1 mA [ds /tmp/parts/ds/2n7002k-diodes.pdf p.3]; onsemi's part is 1.0 to 2.3 V at 250 uA [ds /tmp/parts/ds/2n7002k-onsemi.pdf p.2] (vary)"}
+  vto_rem:    {value: 1.6, source: "Q-REMOTE (2N7002K) gate threshold, 1.0 / 1.6 / 2.5 V at 1 mA [ds DIODES-2N7002K.pdf p.3]; onsemi's part is 1.0 to 2.3 V at 250 uA [ds ONSEMI-2N7002K.pdf p.2] (vary)"}
   kp_rem:     {value: 0.17, source: "its channel, fitted to ~2 ohm at V_GS 4.5 V [calc: 1 / (2 x (4.5 - 1.6))]"}
-  v_rem_off:  {value: 1.2, source: "U-ISO's Remote pin: OFF at 0 to 1.2 V [ds traco-thl15wi.pdf p.2]"}
+  v_rem_off:  {value: 1.2, source: "U-ISO's Remote pin: OFF at 0 to 1.2 V [ds TRACO-THL-15WI.pdf p.2]"}
   t_on:       {value: 20.0e-3}
   t_off:      {value: 80.0e-3}
   t_end_oo:   {value: 0.9}

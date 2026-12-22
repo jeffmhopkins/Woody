@@ -26,7 +26,7 @@ The `Dir` and `Peer` columns are defined once in
 | Node | Dir | Peer | Figure | Note |
 |---|---|---|---|---|
 | `U0TXD` (IO43), `U0RXD` (IO44) | in/out | `carrier/carrier` | — | The real-time board's console pair, to `HDR-SERVICE`; `U0TXD` through `R-TXD-SER`, `U0RXD` through `R-RXD-SER` |
-| GND | ref | `carrier/power-entry-instrument` | `dig-gnd-topology` | The `PWR_GND` pour |
+| GND | ref | `carrier/power-entry-instrument` | `ground-tie` | The `PWR_GND` pour |
 
 ## The service header
 

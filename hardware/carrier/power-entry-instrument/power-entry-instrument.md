@@ -25,12 +25,12 @@ The `Dir` and `Peer` columns are defined once in
 
 | Node | Dir | Peer | Figure | Note |
 |---|---|---|---|---|
-| `UMBILICAL +12V` at `J-UMB` | in | `module/umbilical-load-switch` | `umbilical-pinmap`, `umbilical-current` | Arrives down the umbilical from the module's load switch. On this board it is `J-UMB` pin 3, `D-REVSHUNT`, `D-TVS-PWR` and `Q-INRUSH`'s source and gate network — **nothing that stores charge** (§1a) |
-| `PWR_GND` at `J-UMB` | ref | `module/power-entry` | `umbilical-pinmap`, `dig-gnd-topology` | This board's only supply return, down the umbilical to `U-ISO`'s 0V at the module (ADR 0027). It reaches the module's star only through `DIG_GND` and `NT-DIG-MOD`, and none of this board's DC current crosses the star (`dig-gnd-topology`) |
+| `UMBILICAL +12V` at `J-UMB` | in | `module/umbilical-switch` | `umbilical-pinmap`, `umbilical-current`, `umbilical-fuse-limit` | Arrives down the umbilical from the module's fuse (`U-FUSE`). On this board it is `J-UMB` pin 3, `D-REVSHUNT`, `D-TVS-PWR` and `Q-INRUSH`'s source and gate network — **nothing that stores charge** (§1a) |
+| `PWR_GND` at `J-UMB` | ref | `module/umbilical-switch` | `umbilical-pinmap`, `ground-tie` | This board's only supply return, down the umbilical to the isolated converter's output return at the module (ADR 0027, kept by ADR 0032). It meets the module's ground at one place, and none of this board's DC current crosses it (`ground-tie`) |
 | `INST_POS12`, the LED row feed | out | `carrier/led-strip-drive` | `led-row-current` | `Q-INRUSH`'s drain (§1a), which `C-STRIP-BULK`, this circuit's part, sits on. Nothing is in series between the drain and this tap |
 | `INST_POS12`, analog | out | `carrier/breath-excitation-reference` | — | REF5050 `VIN`, and the V+ of both OPA2197 halves. **The same node as the row above**, for the same reason |
 | 5 V, buck A | out | `J-MCU`, `carrier/led-strip-drive` | `matrix-led-current` | Through the ideal-diode OR (`U-USBOR`, `Q-USBOR`, §1b) and `J-MCU`, down three conductors of `CBL-MCU-RIBBON` onto the dev board's 5 V pad and `TP2`, and on to the 74AHCT125 |
-| `PWR_GND` pour | ref | `carrier/service-uart`, `carrier/led-strip-drive`, `carrier/carrier`, `interfaces/breath-sense-link` | `dig-gnd-topology` | Layer 2, §2. The whole board returns here, and the breath link's two clamps, and so do the plates: the bottom plate through this board's mounts, the key plate through the cassette's columns to the same mounts (ADR 0022, ADR 0025). **`carrier/breath-adc` and `carrier/breath-excitation-reference` are no longer listed**: both of those pages say their return is `AGND_INST`, which reaches this pour on the **single tie** and is a different node everywhere else — and that distinction is the whole point of the star |
+| `PWR_GND` pour | ref | `carrier/service-uart`, `carrier/led-strip-drive`, `carrier/carrier`, `interfaces/breath-sense-link` | `ground-tie` | Layer 2, §2. The whole board returns here, and the breath link's two clamps, and so do the plates: the bottom plate through this board's mounts, the key plate through the cassette's columns to the same mounts (ADR 0022, ADR 0025). **`carrier/breath-adc` and `carrier/breath-excitation-reference` are no longer listed**: both of those pages say their return is `AGND_INST`, which reaches this pour on the **single tie** and is a different node everywhere else — and that distinction is the whole point of the star |
 
 ## §1 Power entry
 
@@ -71,7 +71,7 @@ the two agree, and where they do not the netlist wins.*
 
 **`D-REVSHUNT` goes at the connector, ahead of `Q-INRUSH` and `L-BUCK-IN`.** Its job is a
 rollover patch lead swapping pins 3 and 6 `[repo] 0004`; it has to conduct
-immediately and let the module's LT1641-1 latch off. An inductor between the
+immediately and let the module's fuse (`U-FUSE`, `module/umbilical-switch`) latch off. An inductor between the
 fault and the diode is the wrong way round.
 
 **There is no fuse and no power switch on this board** (ADR 0005). The current
@@ -84,8 +84,7 @@ plated mounts (ADR 0025); no key board's `GND_CHAIN` touches either plate.
 
 ### Derivations
 
-**The input LC is stable** `[calc]`, which partly closes `power-entry.md`'s
-"damping the input LC" open item — for the instrument end only:
+**The input LC is stable** `[calc]`, for the instrument end:
 
 ```
 L = 22 µH (L-BUCK-IN, SWPA6028S220MT), C = 100 µF (C-BUCK-IN, UCM1E101MCL1GS)
@@ -104,7 +103,7 @@ Margin: |R_neg| / Z_peak = 103 / 0.85 ≈ 120× (42 dB), worst case
 
 The 11.4 V is ADR 0005's arriving voltage, which still subtracts the module's
 Schottky; since ADR 0027 that diode is on U-ISO's input, and the instrument
-sees U-ISO's 12 V less the load switch, the cable and Q-INRUSH, ~11.8 V
+sees U-ISO's 12 V less the module's fuse, the cable and Q-INRUSH, ~11.8 V
 (§1a). 11.4 V is the conservative side here: a lower input is a smaller
 |R_neg|, so the margin at ~11.8 V is larger, ~130×   [calc: 11.8² / 1.26 = 110 Ω]
 ```
@@ -121,11 +120,12 @@ adds what this derivation leaves out: `C-STRIP-BULK` at the input node ahead of
 the LC, and the umbilical's resistance behind it. Those set the peak. Keep
 the electrolytic anyway.
 
-**Start-up, from the module's isolated converter** (ADR 0027), also in `sim/`:
-cold and hot-plugged, through the load switch, the cable, `Q-INRUSH` and this
-input, the instrument starts at every corner and the buck's input never falls
-back once it is running. A hot-plug into a running module keeps `U-ISO` under
-its lowest over-current threshold — `hotplug-iso-ocp` — because of §1a.
+**Start-up, from the module's isolated converter** (ADR 0027) is simulated
+at the module since ADR 0032, in `module/umbilical-switch/sim`, which reads
+this circuit's netlist: cold, hot-plugged and re-plugged, through the module's
+fuse, the cable, `Q-INRUSH` and this input, the instrument starts at every
+corner. A hot-plug into a running module stays under the fuse's limit —
+`hotplug-iso-ocp` — because of §1a.
 
 **Regulator loading** `[calc]`, from ADR 0005's load table:
 
@@ -189,11 +189,20 @@ part's 220 µF capacitive-load limit `[ds p.I-1]`.
 
 ## §1a Hot-plug inrush — `Q-INRUSH`
 
-*Added 2026-09-30. Simulated in `sim/` (`hot-plug`, `replug-late`,
-`replug-early`); the figure is `hotplug-iso-ocp`.*
+*Added 2026-09-30. Simulated since ADR 0032 in `module/umbilical-switch/sim`
+(`hot-plug`, `cold-start`, `quick-replug`); the figure is `hotplug-iso-ocp`.*
 
-**Why it is here.** The module's load switch (`module/umbilical-load-switch`)
-has its FET enhanced whenever the module runs, instrument or not. A plug-in
+> **This section was written against the module's supply of 2026-09-30**: a
+> hot-swap controller (LT1641) with a discrete FET behind a RECOM converter.
+> ADR 0032 replaced both with an electronic fuse (`U-FUSE`) behind a Traco
+> converter. **`Q-INRUSH` stays, and for the same reason**: the fuse is on
+> whenever the module runs, so the plug still meets everything on this board
+> that holds charge. The argument, the sizing and the record of what else was
+> tried are kept below as written; where they name the LT1641, `C-GATE-LOADSW`,
+> `R-GATE-COMP` or the RPA20 they describe that module.
+
+**Why it is here.** The module's load switch of that date
+had its FET enhanced whenever the module ran, instrument or not. A plug-in
 therefore used to put everything on this board that holds charge straight
 onto `U-ISO`'s output through 2 m of cable, and the LT1641's current limit had
 to pull back a gate that `C-GATE-LOADSW` was holding up. The simulation had
@@ -244,18 +253,18 @@ The ramp: at the plateau the gate is ~10.3 V above ground
   I = 10.3 V / 1 MΩ − 1.5 V / 1 MΩ = 8.8 µA
   dV/dt = 8.8 µA / 22 nF = 400 V/s → 541 µF × 400 V/s = 0.22 A, ~30 ms
 On:  V_GS = −V_in / 2 = −5.9 V at 11.8 V; R_DS(on) ≤ 60 mΩ at −4.5 V [ds p.2]
-  at `umbilical-current`, 0.36 A × 60 mΩ ≈ 22 mV; at the LT1641's 1.10 A
-  worst-case trip, 66 mV and 73 mW
+  at `umbilical-current`, 0.36 A × 60 mΩ ≈ 22 mV; at 1.10 A, which is above
+  the module's highest current limit (`umbilical-fuse-limit`), 66 mV and 73 mW
 Its ratings: V_DS −30 V against D-TVS-PWR's 24.4 V clamp [ds SMAJ15A p.2];
   V_GS ±12 V against half the input — a surge does not reach the gate,
   C-INRUSH-GS carries the source's jump to it
 ```
 
-The run agrees with all of it and says more: `U-ISO` peaks at `hotplug-iso-ocp`
-on a hot-plug at 65 corners — the peak is the ramp's end,
-not the plug — `VCC` at the load switch does not move, the instrument is up in
-94–183 ms, and the ramp takes about 50 ms 10–90 %, slower than the arithmetic
-above because the loads come on during it. **`Q-INRUSH` dissipates 1.8 W at
+The run of that date agreed with all of it and said more: on a hot-plug the
+supply's peak was the ramp's end, not the plug, the instrument was up in
+94–183 ms, and the ramp took about 50 ms 10–90 %, slower than the arithmetic
+above because the loads come on during it. Against the module's fuse the
+peak is `hotplug-iso-ocp` (`module/umbilical-switch/sim`, `hot-plug`). **`Q-INRUSH` dissipates 1.8 W at
 most, ~85 mJ a start**: the AO3401A's single-pulse rating at 50 ms is about
 12 W and its transient impedance there about 12 K/W `[ds p.4 Figures 10–11,
 read off the curves]`, so ~20 K of rise, once, at plug-in.
@@ -274,16 +283,16 @@ read off the curves]`, so ~20 K of rise, once, at plug-in.
 
 **What it does not cover: a replug within tens of milliseconds.** While the
 bulk still holds a few volts, `C-INRUSH-GS` is still holding `Q-INRUSH` on,
-and a replug is a hot-plug without the limiter — `replug-early` (30 ms)
-records `U-ISO` reaching its threshold, as every plug-in did before. The
-window narrows at both ends: 3 ms after an unplug the bulk has barely fallen
-and the run touches the threshold for about 2 µs; 200 ms after, it has
-drained and the replug starts from off. How long the window lasts is set by
-how fast the instrument drains, which the model's loads set. **E6 decides**,
-with a current probe on `U-ISO` during a quick replug.
+and a replug is a hot-plug without the limiter. Against the module's supply
+of 2026-09-30 that was a recorded hazard. **Since ADR 0032 the module's fuse
+carries it**: where this limiter has not reset, the fuse's own limit takes
+the recharge, and it neither latches nor overheats
+(`module/umbilical-switch/sim`, `quick-replug`). How long the window lasts is
+set by how fast the instrument drains, which the model's loads set; **E6
+still probes a quick replug** with a current probe at the module.
 
-**What else was tried, and why not** (`sim/`'s deck with the instrument as it
-was, at the same corners, 2026-09-30):
+**What else was tried, and why not** (the deck of 2026-09-30, with the
+instrument as it was and the module's supply of that date, at the same corners):
 
 | Candidate | `U-ISO` at its threshold | Why not |
 |---|---|---|
@@ -307,10 +316,11 @@ figure that recorded it, which was taken at the minimum gate drive.
 **The LED row's `VDD` absolute maximum is 13.5 V** `[ds
 datasheets/led/WS2815B-V1.pdf p.2]`, the lowest rating on `INST_POS12`, and
 **nothing on this board holds the rail below it**: `D-TVS-PWR`'s breakdown is
-16.7 V minimum `[ds LITTELFUSE-SMAJ-SERIES-SMAJ15A.pdf]`, and `U-ISO`'s own
-over-voltage protection starts at 13.8 V `[ds RECOM-RPA20-AW.pdf PD-5]`. In
-operation the rail is `U-ISO`'s regulation, 12 V +3.1 % at worst
-(`power-entry.md`), and a surge through the on FET into ~541 µF moves it by
+16.7 V minimum `[ds LITTELFUSE-SMAJ-SERIES-SMAJ15A.pdf]`, and the module's
+fuse cuts off only far above it (`module/umbilical-switch`, *Overvoltage pin*
+and its *Open* item on a divider there). In
+operation the rail is the converter's regulation (`iso-supply`), and a surge
+through the on fuse into ~541 µF moves it by
 tenths of a volt; the plug's ring lands on `J-UMB` while `Q-INRUSH` is off
 (§1a). **What is not covered is a converter that fails regulating high**,
 anywhere between 13.5 V and its OVP: LEDs that cannot be reworked
@@ -423,7 +433,7 @@ sink it, which is the model's pessimism, not a fault the R-78E has.
 The main board is four layers — signal / ground / power / signal, 1.6 mm
 (owner, 2026-09-29, [ADR 0017](../../../docs/decisions/0017-one-main-board.md)
 amendment of that date). This is the ground those layers carry. It decides
-the **instrument end** of `dig-gnd-topology`; the module end is that figure's,
+the **instrument end** of `ground-tie`; the module end is that figure's,
 and it is not settled by this board.
 
 - **Layer 2 is `PWR_GND`, one unbroken plane** from `J-UMB` to the mouth end,
@@ -491,7 +501,7 @@ one row since its amendment of 2026-10-03), each with its own
 The row switches its whole current at the LEDs' PWM rate: at
 `led-row-current`'s upper end, a 250 µs half-period drawn from this
 capacitor alone would sag it by about 0.1 V `[calc: 0.195 A × 250 µs /
-440 µF = 0.11 V]` — the umbilical and the load switch supply most of it, so
+440 µF = 0.11 V]` — the umbilical and the module's supply carry most of it, so
 that is the worst case. The ~2 kHz rate is the WS2815's
 `[ds datasheets/led/WS2815B-V1.pdf p.1, 'scan frequency is of 2KHz']`.
 

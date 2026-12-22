@@ -9,7 +9,7 @@ depends_on:
 - fig:pitch-cents-budget
 - fig:pitch-transfer
 - fig:pitch-cap-load-limit
-- refdes:U-QA
+- refdes:U-PITCH
 - refdes:R-1K
 - refdes:C-VREF-IN
 - refdes:RN-PITCH

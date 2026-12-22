@@ -1,0 +1,276 @@
+(footprint "Filter_Bourns_SRF0905_6.0x9.2mm"
+	(version 20241229)
+	(generator "pcbnew")
+	(generator_version "9.0")
+	(layer "F.Cu")
+	(descr "https://www.bourns.com/docs/Product-Datasheets/SRF0905.pdf. KiCad's Filter footprint of this name, checked against bourns-srf0905.pdf (body 9.2 x 6.0, 5.0 +-0.3 high; lands 2.0 x 1.2, 9.5 over all, rows 2.54 apart), with a model drawn here: the library has none")
+	(tags "Line Filter")
+	(property "Reference" "REF**"
+		(at 0 -4 180)
+		(layer "F.SilkS")
+		(uuid "8a7ad2e5-c9e8-41e8-8d73-c06db38aa9e0")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Value" "Filter_Bourns_SRF0905_6.0x9.2mm"
+		(at 0 4 180)
+		(layer "F.Fab")
+		(uuid "f0d5c44a-d231-42cb-81ee-313ea11839f3")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Datasheet" ""
+		(at 0 0 0)
+		(unlocked yes)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "b3ff9124-d9ce-4a0e-9621-cd6e447de871")
+		(effects
+			(font
+				(size 1.27 1.27)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Description" ""
+		(at 0 0 0)
+		(unlocked yes)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "d848dc37-1cdb-4e82-8af5-dfc31d475055")
+		(effects
+			(font
+				(size 1.27 1.27)
+				(thickness 0.15)
+			)
+		)
+	)
+	(attr smd)
+	(fp_line
+		(start -4.8 -0.4)
+		(end -4.8 0.4)
+		(stroke
+			(width 0.12)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "7b060054-a2fb-46ae-8dd2-ed6bcce554a9")
+	)
+	(fp_line
+		(start -4.8 2.2)
+		(end -4.8 3.2)
+		(stroke
+			(width 0.12)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "7e9bdf8d-9c38-476c-ac06-3f77b3983689")
+	)
+	(fp_line
+		(start -4.8 3.2)
+		(end 4.8 3.2)
+		(stroke
+			(width 0.12)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "6c7d770e-6ac1-45dd-adb6-e5a7c05d1daa")
+	)
+	(fp_line
+		(start 4.8 -3.2)
+		(end -4.8 -3.2)
+		(stroke
+			(width 0.12)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "b2e639de-5651-417a-95b1-6e74285efb40")
+	)
+	(fp_line
+		(start 4.8 -2.2)
+		(end 4.8 -3.2)
+		(stroke
+			(width 0.12)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "3c559b49-1ad9-45b9-b9fc-0b2c5af17238")
+	)
+	(fp_line
+		(start 4.8 -0.4)
+		(end 4.8 0.4)
+		(stroke
+			(width 0.12)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "0542e88c-a5ef-45a2-80c4-de44e083b419")
+	)
+	(fp_line
+		(start 4.8 3.2)
+		(end 4.8 2.2)
+		(stroke
+			(width 0.12)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "cb571fc9-8e25-410e-86a2-eed93fada785")
+	)
+	(fp_poly
+		(pts
+			(xy -4.81 -2.24) (xy -5.09 -2.24) (xy -4.81 -2.52) (xy -4.81 -2.24)
+		)
+		(stroke
+			(width 0.12)
+			(type solid)
+		)
+		(fill yes)
+		(layer "F.SilkS")
+		(uuid "a4254f0d-47e3-42cc-9489-0993428bd24a")
+	)
+	(fp_line
+		(start -5 -3.25)
+		(end -5 3.25)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(layer "F.CrtYd")
+		(uuid "732ea425-0138-4aa8-8095-28bf18a7878a")
+	)
+	(fp_line
+		(start -5 -3.25)
+		(end 5 -3.25)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(layer "F.CrtYd")
+		(uuid "7432fb8c-f308-4e03-96f9-5b22839f8fdf")
+	)
+	(fp_line
+		(start 5 3.25)
+		(end -5 3.25)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(layer "F.CrtYd")
+		(uuid "bf4b8c0c-9fef-490f-8518-ec32f993c128")
+	)
+	(fp_line
+		(start 5 3.25)
+		(end 5 -3.25)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(layer "F.CrtYd")
+		(uuid "7b5a7fdf-df0f-4a29-a23e-e2dbb90a678a")
+	)
+	(fp_line
+		(start -4.6 -2)
+		(end -3.6 -3)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(layer "F.Fab")
+		(uuid "32079a05-0360-4cdd-8779-8b177601db32")
+	)
+	(fp_line
+		(start -4.6 3)
+		(end -4.6 -2)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(layer "F.Fab")
+		(uuid "c0668858-adf4-41ab-b6a5-6a150fd5f40e")
+	)
+	(fp_line
+		(start -3.6 -3)
+		(end 4.6 -3)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(layer "F.Fab")
+		(uuid "22976eb5-22e1-46c9-8b83-c77b394a6520")
+	)
+	(fp_line
+		(start 4.6 -3)
+		(end 4.6 3)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(layer "F.Fab")
+		(uuid "6e99172c-2fd8-4183-973b-b7b066629f0d")
+	)
+	(fp_line
+		(start 4.6 3)
+		(end -4.6 3)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(layer "F.Fab")
+		(uuid "05637cb7-492d-4e01-b65b-b1543ae2b7dc")
+	)
+	(fp_text user "${REFERENCE}"
+		(at 0 0 0)
+		(layer "F.Fab")
+		(uuid "a0331c6d-18c2-4057-a29a-7818d07c0247")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(pad "1" smd rect
+		(at -3.75 -1.27)
+		(size 2 1.2)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(uuid "8b8fc726-92e7-4b9a-b869-64503851e86b")
+	)
+	(pad "2" smd rect
+		(at -3.75 1.27)
+		(size 2 1.2)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(uuid "99b9ce56-1107-4354-ba8a-98bfa28700a1")
+	)
+	(pad "3" smd rect
+		(at 3.75 1.27)
+		(size 2 1.2)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(uuid "35f46697-3cc4-46ef-b869-c41f56dde2d9")
+	)
+	(pad "4" smd rect
+		(at 3.75 -1.27)
+		(size 2 1.2)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(uuid "b1b76e35-9d6a-41cb-b40c-2fc0ba71b4b5")
+	)
+	(embedded_fonts no)
+	(model "${KIPRJMOD}/../../lib/woody.3dshapes/Bourns_SRF0905.step"
+		(offset
+			(xyz 0 0 0)
+		)
+		(scale
+			(xyz 1 1 1)
+		)
+		(rotate
+			(xyz 0 0 0)
+		)
+	)
+)

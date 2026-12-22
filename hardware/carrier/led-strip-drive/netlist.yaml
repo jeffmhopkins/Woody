@@ -17,8 +17,8 @@ ports:
     figure: matrix-led-current
   PWR_GND:
     dir: ref
-    from: module/power-entry
-    figure: dig-gnd-topology
+    from: module/umbilical-switch
+    figure: ground-tie
   INST_POS12:
     dir: in
     from: carrier/power-entry-instrument

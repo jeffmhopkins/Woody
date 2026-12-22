@@ -11,7 +11,9 @@ last_reviewed: '2026-09-21'
 depends_on:
 - adr:0005
 - adr:0013
-- fig:dig-gnd-topology
+- fig:ground-tie
+- fig:hotplug-iso-ocp
+- fig:umbilical-fuse-limit
 - fig:matrix-led-current
 - fig:umbilical-current
 - fig:umbilical-pinmap
@@ -30,5 +32,4 @@ depends_on:
 - circuit:carrier/breath-adc
 - circuit:carrier/breath-excitation-reference
 - circuit:carrier/led-strip-drive
-- circuit:module/power-entry
-- circuit:module/umbilical-load-switch
+- circuit:module/umbilical-switch

@@ -7,7 +7,7 @@ last_reviewed: '2026-12-22'
 depends_on:
 - adr:0032
 - refdes:U-QC
-- refdes:U-QA
+- refdes:U-BR-OUT
 - refdes:R-10K-01
 - refdes:R-20K-01
 - refdes:R-17K8-01

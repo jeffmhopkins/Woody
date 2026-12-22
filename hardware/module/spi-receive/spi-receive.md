@@ -6,8 +6,7 @@ discharge, filters what the cable adds, and squares the result in one Schmitt
 buffer before it crosses to the DAC on the CV board. There is no line back:
 the link is write-only (`interfaces/spi-link`).
 
-Provenance marks: `[ds FILE p.N]` is a datasheet page (`datasheets/…` banked,
-`/tmp/parts/ds/…` waiting to be banked — the hand-off lists them), `[calc]`
+Provenance marks: `[ds FILE p.N]` is a datasheet page (banked under `datasheets/`), `[calc]`
 shows its arithmetic, `[sim NAME]` is a simulation in `sim/sims.yaml`.
 
 ```
@@ -63,7 +62,7 @@ With nothing plugged in the lines must rest where the DAC ignores them: clock
 and data low, chip select high.
 
 - `R-PD-SCLK` and `R-PD-MOSI`, 10 kΩ to `GND`. Against `U-RX`'s input leakage,
-  5 µA at most `[ds /tmp/parts/ds/ti_sn74lvc3g17.pdf p.5]`, the line sits at
+  5 µA at most `[ds TI-SN74LVC3G17.pdf p.5]`, the line sits at
   0.055 V `[sim idle-unplugged]`. Driven, they load the instrument's 82 Ω
   source by 1 % `[calc: 117 / 10 117]`.
 - `R-PU-CS`, 100 kΩ to `3V3`. Unplugged, `CS_MOD` rests at 2.73 V or more
@@ -80,7 +79,7 @@ flow.
 ### Clamp: `U-ESD-SPI`
 
 A TPD4E1U06: four clamps to ground, 5.5 V working voltage, 0.8 pF per line
-(1 pF at most) `[ds /tmp/parts/ds/ti_tpd4e1u06.pdf p.5]`. Pin 1 `SCLK`, pin 3
+(1 pF at most) `[ds TI-TPD4E1U06.pdf p.5]`. Pin 1 `SCLK`, pin 3
 `MOSI`, pin 4 `CS_MOD`, pin 2 `GND`; the unused fourth clamp, pin 6, is tied
 to `GND`; pin 5 has no connection `[ds same p.3]`.
 
@@ -93,7 +92,7 @@ to `GND`; pin 5 has no connection `[ds same p.3]`.
 ### Filter: `R-RX`, `C-RX`
 
 1 kΩ and 68 pF at each input of `U-RX`, with the input's own 4 pF
-`[ds ti_sn74lvc3g17.pdf p.5]`.
+`[ds TI-SN74LVC3G17.pdf p.5]`.
 
 - Time constant 72 ns, corner 2.2 MHz `[calc: 1 kΩ × 72 pF; 1 / (2π × 72 ns)]`.
 - **What it removes.** The cable's round trip is 19 ns `[calc: 2 × 2 m / (0.70
@@ -113,7 +112,7 @@ An SN74LVC3G17: three Schmitt-trigger buffers, on the module's `3V3`. Gate 1
 
 | | Least | Most | Source |
 |---|---|---|---|
-| Rising threshold | 1.50 V | 2.10 V | `[ds ti_sn74lvc3g17.pdf p.5]`: 1.5 to 1.87 V at 3 V; the top is interpolated to 3.37 V towards the 4.5 V row |
+| Rising threshold | 1.50 V | 2.10 V | `[ds TI-SN74LVC3G17.pdf p.5]`: 1.5 to 1.87 V at 3 V; the top is interpolated to 3.37 V towards the 4.5 V row |
 | Falling threshold | 0.84 V | 1.31 V | same: 0.84 to 1.14 V at 3 V; top interpolated |
 | Hysteresis | 0.56 V | — | same, at 3 V |
 
@@ -174,7 +173,7 @@ Each figure below takes the worst pair of thresholds for that interval, and
 then subtracts the whole spread of gate delay and of `R-OUT` into the least
 and most trace capacitance `[calc: (6.4 − 1.2) + 0.69 × 220 Ω × 22 pF =
 8.5 ns]`. The pads are held to the firmware contract below.
-`[sim frame-timing]`; the DAC's column is `[ds /tmp/parts/ds/ti_dac80508.pdf
+`[sim frame-timing]`; the DAC's column is `[ds TI-DAC80508.pdf
 p.28]`, write operation.
 
 | At the DAC's pins | Worst case | DAC needs |
@@ -193,7 +192,7 @@ p.28]`, write operation.
 At the instrument's pads:
 
 1. **SPI mode 1** (clock idles low, data changes on the rising edge): the DAC
-   latches on the falling edge `[ds ti_dac80508.pdf p.25]`.
+   latches on the falling edge `[ds TI-DAC80508.pdf p.25]`.
 2. **2 MHz**, 24-bit frames, most significant bit first.
 3. `CS_MOD` falls **no later than** the first rising edge of `SCLK`.
 4. `CS_MOD` stays low **at least 250 ns after the last falling edge** of
@@ -226,7 +225,7 @@ cs_ena_posttrans counts bit-cycles]`.
   to 0.34 V on the dead rail. Nothing is back-powered.
 - **Pulled mid-frame.** `SCLK` and `MOSI` fall within a microsecond; `CS_MOD`
   rises through 100 kΩ in about 8 µs `[calc: 100 kΩ × 78 pF × ln(3.3 / 1.2)]`.
-  A frame cut short is ignored by the DAC `[ds ti_dac80508.pdf p.25]`. See
+  A frame cut short is ignored by the DAC `[ds TI-DAC80508.pdf p.25]`. See
   *Open* for what is left.
 
 ## Interfaces
@@ -281,7 +280,7 @@ Contacts follow `umbilical-pinmap`: each conductor N is on contact 9 − N.
 - **A corrupted frame during plugging or pulling.** Contact bounce on `SCLK`
   while `CS_MOD` is still low could complete a frame with wrong bits. The
   DAC's CRC mode makes it reject such a frame (32-bit frames with an 8-bit
-  check `[ds ti_dac80508.pdf p.26]`). Decided by `module/dac` and firmware:
+  check `[ds TI-DAC80508.pdf p.26]`). Decided by `module/dac` and firmware:
   the timing above holds for 32-bit frames unchanged. Without it, a wrong
   value stays on that channel until the next good frame written to it.
 - **Static discharge level.** The clamp's rating is the datasheet's; no test

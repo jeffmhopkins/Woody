@@ -7,8 +7,7 @@ its own resettable fuse and its own series diode, so a fault in one cannot take
 the others down, and nothing the instrument draws passes through the parts that
 feed the analog rails.
 
-Provenance marks: `[ds FILE p.N]` is a datasheet page (`datasheets/…` banked,
-`/tmp/parts/ds/…` waiting to be banked — the hand-off lists them), `[calc]`
+Provenance marks: `[ds FILE p.N]` is a datasheet page (banked under `datasheets/`), `[calc]`
 shows its arithmetic, `[sim NAME]` is a simulation in `sim/sims.yaml`.
 
 ```
@@ -80,7 +79,7 @@ diode's dynamic resistance (about 1.3 Ω at 24 mA `[calc: 1.1 × 25.85 mV /
 24 mA + 0.1 Ω]`) and the PTC's 0.4 to 6 Ω.
 
 **The converter's feed.** `PTC-ISO` holds 1.1 A at 25 °C, trips at 2.2 A, is
-rated 33 V and measures 0.05 to 0.25 Ω `[ds /tmp/parts/ds/pttc-smd1812.pdf
+rated 33 V and measures 0.05 to 0.25 Ω `[ds PTTC-SMD1812.pdf
 p.2]`. Three things set it:
 
 - *Voltage.* The branch runs rail to rail. A tripped PTC stands off both rails,
@@ -123,11 +122,11 @@ shorted: not a playing state. `PTC-ISO` dissipates 0.09 W at most.
 ## Rack budget
 
 The converter's input power comes from its efficiency curve at 24 V in — 83.5,
-86.5 and 88 % at 20, 30 and 50 % of 15 W `[ds /tmp/parts/ds/traco-thl15wi.pdf
+86.5 and 88 % at 20, 30 and 50 % of 15 W `[ds TRACO-THL-15WI.pdf
 p.3, read off the curve]` — and its no-load input current, 12 mA
 `[ds same p.1]`. The board's own load on the isolated side is 15 mA: the bleed,
 the panel LED and the fuse. Each row is solved with the branch's drop
-`[calc: /tmp/design/budget.py; e.g. typical play: (`umbilical-current` + 15 mA)
+`[calc: `budget.py` beside this page; e.g. typical play: (`umbilical-current` + 15 mA)
 × 12 V = 4.50 W, over 86.5 % = 5.20 W, at 23.40 V = 222 mA]`. The module's own
 24 mA and 15 mA are added to give what the rack sees.
 
@@ -147,7 +146,7 @@ latches or indefinitely if the overload is mild (`module/umbilical-switch`,
 *Behaviour*).
 
 With the second-source converter (Traco THN 15-2412WI, 45 mA with no load
-`[ds /tmp/parts/ds/traco-thn15wi.pdf p.1]`) add 34 mA to every row with the
+`[ds TRACO-THN-15WI.pdf p.1]`) add 34 mA to every row with the
 toggle on: on the +12 V rail 78 mA idle, 281 mA typical, and 688 mA at the
 fuse's limit with the bus low. Both analog loads rise to 116 mA and 98 mA with every jack shorted.
 
@@ -166,7 +165,7 @@ any PTC. None trips.
 
 `U-REG-3V3` is a TPS70933: 3.3 V ±2 % over line, load and temperature, 30 V
 input, 1 µA quiescent, reverse-current protected
-`[ds /tmp/parts/ds/ti_tps709.pdf p.1, p.5]`. It is fed from `P12` because that
+`[ds TI-TPS709.pdf p.1, p.5]`. It is fed from `P12` because that
 is the only positive rail the module has, and a 30 V part takes 12.6 V with
 room. Its load is `U-RX`, the DAC's logic supply, `R-PU-CS` and `R-3V3-BLEED`:
 under 2 mA, 20 mW in the regulator `[calc: 9 V × 2 mA]`.

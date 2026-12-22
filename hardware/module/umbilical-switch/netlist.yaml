@@ -16,7 +16,7 @@ components:
   U-FUSE:
     value: TPS26600PWPR
     pins: [IN1, IN2, UVLO, NC4, OVP, MODE, SHDN, RTN, GND, IMON, ILIM, DVDT, NC13, FLT, OUT15, OUT16, PAD]
-    note: "HTSSOP-16 PowerPAD: 1, 2 IN; 3 UVLO; 4 N.C; 5 OVP; 6 MODE; 7 SHDN; 8 RTN; 9 GND; 10 IMON; 11 ILIM; 12 dVdT; 13 N.C; 14 FLT; 15, 16 OUT; pad to RTN [ds tps2660.pdf p.4-5]"
+    note: "HTSSOP-16 PowerPAD: 1, 2 IN; 3 UVLO; 4 N.C; 5 OVP; 6 MODE; 7 SHDN; 8 RTN; 9 GND; 10 IMON; 11 ILIM; 12 dVdT; 13 N.C; 14 FLT; 15, 16 OUT; pad to RTN [ds TI-TPS2660.pdf p.4-5]"
   C-FUSE-IN:
     value: 1uF
     pins: [1, 2]

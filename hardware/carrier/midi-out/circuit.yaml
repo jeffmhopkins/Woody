@@ -10,7 +10,7 @@ last_reviewed: '2026-10-04'
 depends_on:
 - adr:0015
 - adr:0027
-- fig:dig-gnd-topology
+- fig:ground-tie
 - refdes:U-LVLSHIFT
 - refdes:J-MCU
 - refdes:R-MIDI-PU

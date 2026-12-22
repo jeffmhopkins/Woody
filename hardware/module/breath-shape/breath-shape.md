@@ -3,8 +3,9 @@
 Everything between `BR_N0` and the BREATH jack: how hard the player has to
 blow for full output (GAIN), the shape of the response between nothing and
 full (CURVE), where the output rests (OFFSET), and the jack. Six op-amp
-sections — the four of U-QC and the two of U-QA that `module/pitch-out` leaves
-free — three panel pots, five signal diodes. No trimmers.
+sections — the four of U-QC, a quad, and the two of U-BR-OUT, a dual; both
+packages are this circuit's alone (ADR 0032) — three panel pots, five signal
+diodes. No trimmers.
 
 Provenance marks: `[ds FILE p.N]` is a datasheet page, `[calc]` shows its
 arithmetic, `[sim NAME]` is a simulation in `sim/sims.yaml`, `[assumption]`
@@ -18,7 +19,7 @@ node `BR_N` carries `−x'`.
  REF5 — twice the reference, for the breakpoints and the offset
 
  VREF_BUF ──[R-REF5-IN 100k]──┬──(+)
-                      [C-REF5-IN 100nF]   [U-REF5 OPA4197IDR]  U-QA section C
+                      [C-REF5-IN 100nF]   [U-BR-OUT OPA2192IDR]  section A
                               │           ──────┬────────────── REF5  (5.000 V)
                              GND    ┌──(−)      │
                                     ├──[R-REF5-FB 10k]──┘
@@ -67,7 +68,7 @@ node `BR_N` carries `−x'`.
  SQ ───┬─────────────────┐CW
   [R-CURVE-CW 2.2M]  [POT-RESP 50k linear, centre detent]
        ├─────────────────┤W ── CURVE_W (= y') ──┬─────────────(+)
-  [R-CURVE-CCW 2.2M]     │               [C-CURVE-W 100pF]   [U-OUT OPA4197IDR]  U-QA section D
+  [R-CURVE-CCW 2.2M]     │               [C-CURVE-W 100pF]   [U-BR-OUT OPA2192IDR]  section B
  LOG ──┴─────────────────┘CCW                   │            ───┬── BREATH_AMP ──[R-OUT-BREATH 1k]──┬── J-BREATH tip
                                                GND   ┌──(−)     │                                   │
  REF5 ──┬────────────┐CCW                            ├─[R-OUT-FB 20k]──┤                 [C-JACK-BREATH 1nF]
@@ -80,8 +81,11 @@ node `BR_N` carries `−x'`.
                                        └─[C-OFF-FB 100nF]┘
 ```
 
-U-QC's supply pins carry [C-DEC-QC-P 100nF] and [C-DEC-QC-N 100nF]; U-QA's
-decoupling is `module/pitch-out`'s. J-BREATH is one [J-BREATH PJ398SM]; its
+U-QC's supply pins carry [C-DEC-QC-P 100nF] and [C-DEC-QC-N 100nF]; U-BR-OUT's,
+pins 8 and 4 `[ds TI-OPA2192.pdf p.5]`, carry [C-DEC-BO-P 100nF] and
+[C-DEC-BO-N 100nF]. U-BR-OUT is an OPA2192, the OPAx197 family's trimmed grade:
+the same part as `module/pitch-out`'s U-PITCH, so the board has one dual and
+one quad on its reels. J-BREATH is one [J-BREATH PJ398SM]; its
 switch contact is not connected.
 
 The transfer, all of it:
@@ -308,7 +312,7 @@ is a guide and a patched meter or the next module is the reference.
 
 ## Output
 
-Section D of U-QA: `BREATH_AMP = 2 × y' − OFF`, R-OUT-BREATH outside the loop,
+Section B of U-BR-OUT: `BREATH_AMP = 2 × y' − OFF`, R-OUT-BREATH outside the loop,
 C-JACK-BREATH and D-ESD-BREATH at the jack — the same three parts and the
 same jack as the other CV outputs (BOM rows R-OUT-CV, C-JACK-CV, D-ESD-CV,
 J-CV; `module/pitch-out` derives them).
@@ -409,9 +413,9 @@ For the panel page, in plain words:
 - R-BR-FILT at the in-amp's output pin; C-BR-FILT at POT-GAIN.
 - R-OUT-BREATH, C-JACK-BREATH and D-ESD-BREATH at the jack, the capacitor
   and the diode returning to the sleeve pin.
-- U-QA is shared with `module/pitch-out`: sections C and D are pins 8-10 and
-  12-14 `[ds OPA2197.pdf p.4]`. Keep `BREATH_AMP` away from the pitch
-  amplifier's inverting input.
+- U-BR-OUT's section A (pins 1-3) is REF5 and section B (pins 5-7) the output
+  stage `[ds TI-OPA2192.pdf p.5]`; C-DEC-BO-P at pin 8, C-DEC-BO-N at pin 4.
+  Keep `BREATH_AMP` away from the pitch amplifier's inverting input.
 
 ## Interfaces
 
@@ -419,7 +423,7 @@ For the panel page, in plain words:
 |---|---|---|---|---|
 | `BR_N0` | in | `module/breath-receive` | — | 0 V at rest (firmware: a few mV positive), negative with breath, −4.55 V at the sensor's full scale; loaded by 11.3 kΩ behind 392 Ω |
 | `VREF_BUF` | in | `module/pitch-out` | — | 2.500 V; loaded by 100 kΩ into an op-amp input, no DC current |
-| `P12A`, `N12A` | in | `module/cv-supply` | — | U-QC, 4 mA quiescent `[ds OPA2197.pdf p.8]`, plus up to 24 mA through R-OUT-BREATH into a fault |
+| `P12A`, `N12A` | in | `module/cv-supply` | — | U-QC, 4 mA quiescent `[ds OPA2197.pdf p.8]`, and U-BR-OUT, 2 mA `[ds TI-OPA2192.pdf p.9]`, plus up to 24 mA through R-OUT-BREATH into a fault |
 | `GND` | ref | `module/rail-entry` | — | |
 
 The BREATH jack's tip (`BREATH_OUT`) is this circuit's own net: the jack is
@@ -444,7 +448,7 @@ here.
   CURVE full CCW on the first board.
 - **Clipping is simulated on a behavioural amplifier**, because TI's model
   does not converge through a clip in ngspice 42; that the real part does not
-  reverse phase there is the datasheet's statement `[ds OPA2197.pdf p.11,
-  Figure 29]`. *Decided by:* overblowing the first board at GAIN full CW.
+  reverse phase there is the datasheets' statement `[ds OPA2197.pdf p.11,
+  Figure 29]` for U-QC and `[ds TI-OPA2192.pdf p.26]` for U-BR-OUT. *Decided by:* overblowing the first board at GAIN full CW.
 - **RV09's track tolerance** is not on its datasheet. Nothing here depends on
   it (the wiper is unloaded); recorded so nobody adds a load to that wiper.

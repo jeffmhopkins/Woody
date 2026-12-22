@@ -4,15 +4,15 @@
 
 inputs:
   tools/sim.py: 0312a1077b9afa80
-  hardware/module/pitch-out/sim/sims.yaml: 52f4bcf0e4224cdb
-  hardware/module/pitch-out/netlist.yaml: cd87c9f5b0c1ffd7
+  hardware/module/pitch-out/sim/sims.yaml: a5836c99467dc2e3
+  hardware/module/pitch-out/netlist.yaml: 4820585bfc689bc9
   hardware/module/pitch-out/sim/pitch-dc.cir: 6428da282616e178
   hardware/module/pitch-out/sim/pitch-step.cir: c77e26291a0ccd3e
   hardware/module/pitch-out/sim/pitch-loop.cir: 4a62c36489270d45
   hardware/module/pitch-out/sim/pitch-plug.cir: 5455bffd522dab84
   hardware/module/pitch-out/sim/pitch-abuse.cir: f5d3d5e149b5ace6
-  hardware/module/pitch-out/sim/pitch-noise.cir: 050ec11d0edfed17
-  hardware/module/pitch-out/sim/pitch-out.lib: b7393e34ae6d0ea2
+  hardware/module/pitch-out/sim/pitch-noise.cir: 4aed25cac15e53dc
+  hardware/module/pitch-out/sim/pitch-out.lib: d720cf08b3d1840a
   datasheets/analog/OPAx197-ti-pspice-sboma34d.lib: fc5b020e63346e51
 ngspice: '42'
 sims:
@@ -581,7 +581,8 @@ sims:
         p.1] at every rail corner, indefinitely
       pass: true
     - expr: max['i_amp'] < 0.03
-      why: 'and the amplifier at under half its 65 mA short-circuit current [ds OPA2197.pdf p.8]: it rails, it does not limit'
+      why: 'and the amplifier at under half its 65 mA short-circuit current [ds TI-OPA2192.pdf p.9]: it rails, it does not
+        limit'
       pass: true
     - expr: max['t_rec'] < 2.0e-3
       why: let go, the jack is back within a cent of its note in under 2 ms
@@ -629,7 +630,8 @@ sims:
         p.1] at every rail corner, indefinitely
       pass: true
     - expr: max['i_amp'] < 0.03
-      why: 'and the amplifier at under half its 65 mA short-circuit current [ds OPA2197.pdf p.8]: it rails, it does not limit'
+      why: 'and the amplifier at under half its 65 mA short-circuit current [ds TI-OPA2192.pdf p.9]: it rails, it does not
+        limit'
       pass: true
     - expr: max['t_rec'] < 2.0e-3
       why: let go, the jack is back within a cent of its note in under 2 ms
@@ -671,8 +673,8 @@ sims:
         [ds PANASONIC-ERJ-P08-ANTI-SURGE-THICK-FILM.pdf p.1] at every rail corner
       pass: true
     - expr: max['i_amp'] < 0.03
-      why: 'the amplifier carries under half its 65 mA short-circuit current [ds OPA2197.pdf p.8]: it holds the opposite rail
-        and the resistor takes the difference'
+      why: 'the amplifier carries under half its 65 mA short-circuit current [ds TI-OPA2192.pdf p.9]: it holds the opposite
+        rail and the resistor takes the difference'
       pass: true
     - expr: max['v_jack'] < 15 and min['v_jack'] > -15
       why: 'the tip stays inside D-ESD-PITCH''s 15 V standoff [ds NEXPERIA-PESD15VL1BA.pdf p.4]: the clamp does not conduct
@@ -711,8 +713,8 @@ sims:
         [ds PANASONIC-ERJ-P08-ANTI-SURGE-THICK-FILM.pdf p.1] at every rail corner
       pass: true
     - expr: max['i_amp'] < 0.03
-      why: 'the amplifier carries under half its 65 mA short-circuit current [ds OPA2197.pdf p.8]: it holds the opposite rail
-        and the resistor takes the difference'
+      why: 'the amplifier carries under half its 65 mA short-circuit current [ds TI-OPA2192.pdf p.9]: it holds the opposite
+        rail and the resistor takes the difference'
       pass: true
     - expr: max['v_jack'] < 15 and min['v_jack'] > -15
       why: 'the tip stays inside D-ESD-PITCH''s 15 V standoff [ds NEXPERIA-PESD15VL1BA.pdf p.4]: the clamp does not conduct
@@ -751,8 +753,8 @@ sims:
         [ds PANASONIC-ERJ-P08-ANTI-SURGE-THICK-FILM.pdf p.1] at every rail corner
       pass: true
     - expr: max['i_amp'] < 0.03
-      why: 'the amplifier carries under half its 65 mA short-circuit current [ds OPA2197.pdf p.8]: it holds the opposite rail
-        and the resistor takes the difference'
+      why: 'the amplifier carries under half its 65 mA short-circuit current [ds TI-OPA2192.pdf p.9]: it holds the opposite
+        rail and the resistor takes the difference'
       pass: true
     - expr: max['v_jack'] < 15 and min['v_jack'] > -15
       why: 'the tip stays inside D-ESD-PITCH''s 15 V standoff [ds NEXPERIA-PESD15VL1BA.pdf p.4]: the clamp does not conduct
@@ -791,8 +793,8 @@ sims:
         [ds PANASONIC-ERJ-P08-ANTI-SURGE-THICK-FILM.pdf p.1] at every rail corner
       pass: true
     - expr: max['i_amp'] < 0.03
-      why: 'the amplifier carries under half its 65 mA short-circuit current [ds OPA2197.pdf p.8]: it holds the opposite rail
-        and the resistor takes the difference'
+      why: 'the amplifier carries under half its 65 mA short-circuit current [ds TI-OPA2192.pdf p.9]: it holds the opposite
+        rail and the resistor takes the difference'
       pass: true
     - expr: max['v_jack'] < 15 and min['v_jack'] > -15
       why: 'the tip stays inside D-ESD-PITCH''s 15 V standoff [ds NEXPERIA-PESD15VL1BA.pdf p.4]: the clamp does not conduct

@@ -1,25 +1,22 @@
-# Breath sense link — the sensor, the pair and the in-amp
+# Breath sense link — the sensor and the pair
 
-**Status:** Consolidated 2026-09-21 from the two pages that described one
-circuit from opposite ends of the umbilical — `hardware/carrier/carrier.md` §2
-and `hardware/module/breath-receive-stage/breath-receive-stage.md`. Everything
-below the `## Interfaces` table was **moved verbatim**: nothing was reworded,
-no value was edited, no open question was closed, and where the two ends
-disagree **both statements were moved and flagged** rather than reconciled.
+**Status:** the instrument's half is as consolidated on 2026-09-21 from
+`hardware/carrier/carrier.md` §2. The receiving half was designed again on
+2026-12-21 ([ADR 0032](../../../docs/decisions/0032-the-module-designed-again.md))
+and is a page of its own, [`module/breath-receive`](../../module/breath-receive/breath-receive.md);
+this page states what the instrument sends and why its two series resistors
+are what they are, and cites that one for everything at the far end. What the
+receiving half was before is in [`notes.md`](notes.md).
 
 This circuit has a directory of its own because it crosses a board boundary.
-The differential pole, the effective gain and `inamp-full-scale` with it, the
-sensor span and pedestal, the CMRR term and the `R1` power argument are all
-derived at the module end from parts fitted at the instrument end, 2 m away,
-inside a body that opens by lifting the front L off its magnets (ADR 0031), then the key plate off the cassette's columns (ADR 0025).
+The link's gain, its corners and its common-mode rejection are all derived at
+the module end from parts fitted at the instrument end, 2 m away, inside a
+body that opens by lifting the front L off its magnets (ADR 0031), then the key plate off the cassette's columns (ADR 0025).
 
 **Neither schematic is redrawn here.** The instrument end is drawn in
 [`carrier.md`](../../carrier/carrier.md) §2, in one connected picture that also
-carries the excitation reference and the ADC divider. The whole chain, sensor
-to jack, is drawn in
-[`breath-receive-stage.md`](../../module/breath-receive-stage/breath-receive-stage.md),
-in one that also carries the ADC divider and the output stage. Dividing either
-would mean redrawing it, and a redrawn schematic is not a moved one.
+carries the excitation reference and the ADC divider. The receiving end is
+drawn on [`breath-receive.md`](../../module/breath-receive/breath-receive.md).
 
 ## Interfaces
 
@@ -28,40 +25,26 @@ of the umbilical each one is on**. Quantities appear **only** as a citation
 into `config/figures.yaml` — this table names nodes, it does not restate
 values.
 
-Two names collided across this boundary and the collision was inside this
-block, which is why the `End` column exists: `BREATH` was both the conductor
-arriving from the instrument and the name of the module's output jack, and
-`AGND` was a signal leg on the pair, the instrument's analog star **and** the
-module's own analog ground. A netlist taken off the drawings without this
-column shorts the in-amp input to the output jack.
-
-**The tables now qualify the names as well as the ends**, because a
-transcription reads the Node cell and an `End` column only exists here:
-`BREATH_SENSE` is the conductor, `BREATH_OUT` is the module's jack;
-`AGND_SENSE` is the conductor, `AGND_INST` is the instrument's star and
-`AGND_MOD` is the module's. `R1b` sits between `AGND_INST` and `AGND_SENSE`,
-so they are not one net either. The drawings still spell all of these `AGND`,
-`AGND-local`, `AGND(module)` and `BREATH`; each row says which.
+**The names are qualified, not only the ends**: `BREATH_SENSE` is the
+conductor, and the module's jack is `BREATH`, on `module/breath-shape`;
+`AGND_SENSE` is the conductor, `AGND_INST` is the instrument's analog star,
+and the module has one `GND` (`ground-tie`). `R1b` sits between `AGND_INST`
+and `AGND_SENSE`, so they are not one net either. The instrument's drawing
+still spells these `AGND`, `AGND-local` and `BREATH`; each row says which.
 
 The `Dir` and `Peer` columns are defined once in
 [`hardware/README.md`](../../README.md#the-interfaces-table).
 
 | Node / part | End | Dir | Peer | Figure | Note |
 |---|---|---|---|---|---|
-| `BREATH_SENSE` | instrument → module | out | `carrier/carrier.md` §2 → `module/breath-receive-stage` | `umbilical-pinmap`, `sensor-full-scale` | The sensor's buffered output, on `J-UMB`. Leaves through the instrument-side `R1` and drives `IN−` through `R3`. **Not `BREATH_OUT`**, the module's jack, which is the far end of the output stage |
-| `AGND_SENSE` | instrument → module | out | `carrier/carrier.md` §2 → `module/breath-receive-stage` | `umbilical-pinmap`, `dig-gnd-topology` | The instrument's analog star exported on `J-UMB`. Leaves through the instrument-side `R1b` and drives `IN+` through `R2`. **A signal leg, not a local ground**, and the twisted pair's other conductor. It is neither `AGND_MOD` nor `AGND_INST` — `R1b` is between it and the star |
-| `R1`, `R1b` (`R-SER-BREATH-INST`) | instrument | — | — | — | This circuit's own parts, drawn in `carrier.md` §2, one in each leg. Both legs' series resistance sets the differential pole against `C_diff`, and their match is what the bias pair's balance is measured against. Unretrofittable |
-| `U-BREATH` (MPXV4006DP) | instrument | — | — | `sensor-full-scale`, `breath-working-point` | This circuit's own part, drawn in `carrier.md` §2, **soldered to the main board at its mouth end** (*Mounting*, below). Sets the span the module end multiplies and the pedestal `TRIM-BREATH-ZERO` nulls |
+| `BREATH_SENSE` | instrument → module | out | `carrier/carrier.md` §2 → `module/breath-receive` | `umbilical-pinmap`, `sensor-full-scale`, `breath-link-gain` | The sensor's buffered output, on `J-UMB`. Leaves through the instrument-side `R1`. **Not the `BREATH` jack**, which is the far end of `module/breath-shape` |
+| `AGND_SENSE` | instrument → module | out | `carrier/carrier.md` §2 → `module/breath-receive` | `umbilical-pinmap` | The instrument's analog star exported on `J-UMB`. Leaves through the instrument-side `R1b`. **A signal leg, not a local ground**, and the twisted pair's other conductor. It is neither the module's `GND` nor `AGND_INST` — `R1b` is between it and the star |
+| `R1`, `R1b` (`R-SER-BREATH-INST`) | instrument | — | — | `breath-link-cmrr` | This circuit's own parts, drawn in `carrier.md` §2, one in each leg. Both legs' series resistance is part of the receive filter's, and their match is what the receiver's balance is measured against. Unretrofittable |
+| `U-BREATH` (MPXV4006DP) | instrument | — | — | `sensor-full-scale`, `breath-working-point` | This circuit's own part, drawn in `carrier.md` §2, **soldered to the main board at its mouth end** (*Mounting*, below). Sets the span the module shapes and the pedestal firmware nulls (`breath-zero-margin`) |
 | `VS` excitation | instrument | in | `carrier/breath-excitation-reference` | `riso-ref-topology`, `cref-out-node`, `opa2197-output-impedance` | The sensor's excitation, and its own circuit |
-| buffered sensor output | instrument | out | `carrier/breath-adc` | — | The same node that feeds `R1`. The instrument's own copy of breath leaves here and does not cross |
+| buffered sensor output | instrument | out | `carrier/breath-adc` | — | The same node that feeds `R1`. The instrument's own copy of breath leaves here and does not cross; it is also what firmware reads to set the module's zero |
 | `D-TVS-BREATH` ×2 | instrument | — | — | — | This circuit's own parts, at the connector, on both legs, **to `PWR_GND`** (the plane at `J-UMB`, `power-entry-instrument.md` §2), never to the analog island |
-| `R2`, `R3`, `C_diff`, `C_cm` ×2, `R4`, `R5` | module | — | `module/breath-receive-stage` | — | The receive filter and the common-mode bias return, all module-side |
-| in-amp output | module | out | `module/breath-receive-stage` → `module/breath-output-stage` | `inamp-full-scale` | Into the panel GAIN/OFFSET stage, which inverts. **The figure is owned at the module end and derived here** |
-| `REF` | module | in | `module/breath-receive-stage` | `breath-zero-ref`, `dac-rail` | The buffered trimmer that nulls the instrument's pedestal, fed from the `DAC AVDD` rail. Its own section stayed on the module page |
-| `AGND_MOD` | module | ref | `module/breath-receive-stage` | `dig-gnd-topology` | The module's own analog star, sourced by `module/power-entry`. Where `R4`, `R5`, both `C_cm` and the output RC return. **Not `AGND_SENSE`**, the conductor on the pair |
-| `±12 V` | module | in | `module/breath-receive-stage` | — | The module analog rails, sourced by `module/power-entry`: the INA828, both OPA2197 halves, and the BAV99 legs |
-| presence detect on the pair | module | — | `module/link-supervision` | — | **Not fitted.** The deleted LM311 watched `BREATH_SENSE`/`AGND_SENSE` to gate `OE_MOD`; its threshold sat inside the breath signal's own range |
-| `CLR` | module | — | — | — | **Reaches no part of this circuit.** It is `module/dac8568`'s, and nothing drives it |
+| the receive network, the in-amp, the zero, the bandwidth switch | module | — | `module/breath-receive` | `breath-link-gain`, `breath-bw-corners`, `breath-link-cmrr`, `breath-zero-margin` | **Not this circuit's.** Everything from the module's etherCON to `BR_N0` |
 
 ---
 
@@ -79,8 +62,8 @@ are on the symbol and on no net, as before. The drawing on
 **Every part on this sheet is on the main board, and the main board places
 this sheet once** (`hardware/boards/main-board`, since 2026-09-30). The
 umbilical conductors leave it on `interfaces/spi-link` (`J-UMB` pins 1 and 2),
-and the module end (`R-SER-BREATH`, the in-amp) is
-`module/breath-receive-stage`'s. So the board follows this sheet rather than
+and the module end (`R-RX-BREATH`, `R-RX-AGND` and the in-amp) is
+`module/breath-receive`'s. So the board follows this sheet rather than
 restating it, and `tools/kicad.py export hardware/boards/main-board` carries
 every change here into `board-netlist.yaml`:
 
@@ -94,6 +77,7 @@ every change here into `board-netlist.yaml`:
 The placement replaced five parts drawn on the board's root sheet; the board's
 flattened netlist was compared before and after, net by net and pin by pin,
 and is unchanged `[repo, board-netlist.yaml]`.
+
 
 ## Mounting — `U-BREATH` is soldered to the main board
 
@@ -173,8 +157,8 @@ from pin 3's pad, not a via into the pour. E11 is still the test of the whole ru
 pins** `[repo: main-board.kicad_pcb; calc, pre-fab review 2026-11-22, S6]`.
 The `AGND_SENSE` leg starts at `U-BUF`'s ground pin, beside the sensor, not at
 pin 3's own pad; the analog return's drop between the two, tens of
-microvolts, is in the difference as a fixed offset, and `TRIM-BREATH-ZERO`
-takes it out with the sensor's own. `R-FB-REF` takes `VS` from the `VS` track
+microvolts, is in the difference as a fixed offset, and the module's zero
+(`breath-zero-margin`) takes it out with the sensor's own. `R-FB-REF` takes `VS` from the `VS` track
 some 27 mm before pin 2, so that length's drop at the sensor's supply current
 is outside the reference's loop: tens of parts per million of `VS`, steady,
 and so set out with the span at calibration. Neither is worth a track of its own on this board;
@@ -222,8 +206,8 @@ ADR 0003 buys two. The spare goes in with an iron, and nothing else:
    ordinary iron work; no hot air.
 5. **Re-mask both ports and touch up `MECH-COAT`** over the eight joints.
 6. **Re-zero both paths.** Power-cycle for the firmware's power-on zero
-   (`firmware/README.md`), and re-null `TRIM-BREATH-ZERO` at the module for
-   the jack (Note 5 `[ds p.3]`).
+   (`firmware/README.md`), which also rewrites the module's zero for the
+   jack (`breath-zero-margin`; Note 5 `[ds p.3]`).
 
 **Soldering conditions are AN3150's**, the family's soldering note
 (`datasheets/analog/MPXV-AN3150-SOLDERING-PRESSURE-SENSORS.pdf`); the sensor's
@@ -261,15 +245,18 @@ headers would make the swap tool-free. Not taken, because:
 
 *Written 2026-10-03 for issue #30. **The design stays on the MPXV4006DP**
 (owner, 2026-10-03, ADR 0003: "Buy now + study fallback"). This section is the
-change to make if no MPXV4006DP can be bought. Nothing here is on a sheet, and
+change to make if no MPXV4006DP can be bought. **It was worked out against
+the module's receiver of that date and has not been re-run against
+`module/breath-receive` (open, ADR 0032)**; what follows is the instrument's
+side, which does not depend on the receiver. Nothing here is on a sheet, and
 no figure in `config/figures.yaml` describes it. Every datasheet number below
 is read off `datasheets/analog/MPXV7007DP.pdf` (Freescale MPXV7007 Rev 3,
 10/2012, 11 pages); page numbers are the sheet's own.*
 
 **Do not drop it in.** The MPXV7007DP fits the same pads and takes the tube
 the same way, but its output is a different shape. Fitted with nothing else
-changed, the module cannot null its zero and the breath range shrinks to about
-a third. Make all three changes under *Apply it* together.
+changed, the breath range at the jack and at the ADC shrinks to about a third
+and the pedestal sits at mid-supply. Make the changes under *Apply it* together.
 
 ### The two transfer functions
 
@@ -280,7 +267,7 @@ a third. Make all three changes under *Apply it* together.
 | Slope at `VS` = 5 V | `breath-sensor-slope` | 0.285 V/kPa `[calc: 5 × 0.057]`; the sheet's 286 mV/kPa `[p.2]` |
 | Output at 0 kPa (the pedestal) | `sensor-full-scale`'s pedestal | **2.5 V**, mid-supply `[calc: 5 × 0.5]` |
 | Output at 6 kPa | `sensor-full-scale` | 4.21 V `[calc: 5 × (0.342 + 0.5)]` |
-| Offset spread | `breath-receive-stage.md`'s `V_off` band | `V_off` 0.33 / 0.5 / 0.67 V, ±0.17 V, taken at −7 kPa `[p.2]`. The p.5 error band is ±0.5 kPa = ±0.1425 V. **±0.17 V is used at 0 kPa** because it is the wider of the two |
+| Offset spread | the sensor sheet's `V_off` band | `V_off` 0.33 / 0.5 / 0.67 V, ±0.17 V, taken at −7 kPa `[p.2]`. The p.5 error band is ±0.5 kPa = ±0.1425 V. **±0.17 V is used at 0 kPa** because it is the wider of the two |
 | Accuracy | 2.46 %`V_FSS` | 5.0 %`V_FSS`, 0–85 °C `[p.2]` |
 | Supply | 4.75–5.25 V, 10 mA | the same range, 7.0 typ / 10 max mA `[p.2]` |
 | Response | 1.0 ms | 1.0 ms `[p.2]` |
@@ -294,12 +281,12 @@ slope ratio is 0.1533 / 0.057 = **2.689** `[calc]`. Both parts are
 ratiometric with `VS` over the same 4.75–5.25 V, so the REF5050 excitation
 (`breath-excitation-reference`) carries over unchanged.
 
-**A drop-in fails twice** (sim `drop-in`, below):
+**A drop-in fails twice:**
 
-- The in-amp's `REF` would have to reach 5.0–5.8 V to null the pedestal. The
-  live `TRIM-BREATH-ZERO` reaches about 1 V.
-- 6 kPa makes −3.70 V at the in-amp instead of `inamp-full-scale`. The ADC's
-  counts per kPa fall by the same 2.689.
+- The pedestal is 2.5 V, not a quarter of a volt: the module's zero would sit
+  at mid-scale and the ADC's rest reading with it.
+- 6 kPa makes about a third of the swing, at the jack and in the ADC's counts
+  per kPa (the 2.689 above).
 
 ### What changes: `U-BUF` B becomes an offset-and-gain stage
 
@@ -358,35 +345,20 @@ bottom of the breath range would be a dead band.
   0.10 mA at 6 kPa, against the sensor's 7–10 mA.
 - `U-BUF` B sinks 0.18 mA through R-BUFB-FB at rest.
 
-### What changes at the module: `TRIM-BREATH-ZERO`'s range
+### What changes at the module: nothing on the board
 
-The in-amp's gain does not change. `R-GAIN-INAMP` stays, so a kPa still makes
-the same in-amp volts. The null moves:
-
-- **At a typical pedestal**, the null is 0.660 × 2.16106 = **1.427 V**
-  `[calc; sim 1.427 V]`. This replaces `breath-zero-ref`.
-- **Across the band**, it is **0.43–2.43 V** `[sim]`.
-
-**`R-ZERO-TOP` 42.2k → 8.25k 1 %** (the same value as R-BUFB-VS, one fewer
-line on the order). The trimmer then spans 0 V to `dac-rail` × 10/18.25. At
-the worst corner — the rail at its lowest (`dac-rail`'s derivation), the track
-10 % low and `R-ZERO-TOP` 1 % high — that is **2.65 V** `[calc]`. It clears
-the band's 2.43 V. `DAC_AVDD` carries 0.19 mA more `[calc: 5.23/18.25k −
-5.23/52.2k]`, inside the load range `dac-rail` is derived over. A 2.7×
-coarser trimmer is still fine on a multiturn.
+The module's zero is a DAC output that firmware sets from the instrument's
+own reading of the resting sensor (`breath-zero-margin`,
+[`breath-receive.md`](../../module/breath-receive/breath-receive.md), *Zero*),
+so the conditioned pedestal is nulled the way the fitted sensor's is, with no
+part changed. `breath-receive.md` states the range of pedestal the zero
+reaches; the conditioned fallback's is inside it. The link's gain does not
+change, so a kPa still makes the same volts at `BR_N0`.
 
 ### What does not change, and what does
 
-**Unchanged:**
-
-- **The in-amp's full scale.** 6 kPa still reaches `inamp-full-scale`:
-  −9.934 V nominal, and −9.922 to −9.947 V at every corner `[sim]`.
-- **The commissioning voltage.** 2.8 kPa (`breath-working-point`'s candidate)
-  gives −4.636 V at the in-amp, which is the voltage the response shaper is
-  commissioned at.
-- **Everything downstream of the in-amp:** the output stage, the shaper, the
-  panel knobs and the jack span.
-- **The ADC's counts per kPa**, because the slope is the same.
+**Unchanged:** everything from the module's etherCON on, and the ADC's counts
+per kPa, because the stage reproduces `breath-sensor-slope`.
 
 **These do move:**
 
@@ -395,28 +367,18 @@ coarser trimmer is still fine on a multiturn.
   so it does not care. The LED row's 12 V gate (`firmware/README.md`, "half
   the rest count") still works, with more margin.
 - **The ADC's top for a high-offset part.** A part at the top of its offset
-  band clips the ADC copy at **5.72 kPa** rather than above 6 kPa `[sim
-  p_clip]`. A nominal part clips at 6.32 kPa. Leave the divider alone unless
-  E2 (`breath-working-point`) finds hard blows near 6 kPa. If it does,
-  `R-ADCDIV-U` 10k → 11.0k moves the clip past 6 kPa for every part, for 3.8 %
-  fewer counts.
+  band clips the ADC copy below 6 kPa; a nominal part clips above it. Leave
+  the divider alone unless E2 (`breath-working-point`) finds hard blows near
+  6 kPa. If it does, `R-ADCDIV-U` 10k → 11.0k moves the clip past 6 kPa for
+  every part, for 3.8 % fewer counts.
 - **The power-up injection** (`breath-adc.md`) becomes (5.72 − 0.7) / 10 kΩ =
   0.50 mA at most, under the 1 mA that page judges against `[calc]`.
-- **The jack with the instrument unplugged.** The in-amp rests at `REF`, which
-  is now 1.43 V typical rather than `breath-zero-ref`. So ADR 0006's standing
-  level grows by the same factor: up to about 5.7 V below the OFFSET knob at
-  the top of the GAIN range for a typical part `[calc: 1.427 × 4.02]`. ADR 0006
-  already accepts a jack with no defined level with the instrument absent. This
-  makes the level larger, not new.
-- **Noise.** No datasheet gives either part's noise; `breath-jack-noise`
-  assumes one for the MPXV4006DP. If the MPXV7007DP's output noise in volts is
-  the same, it is 2.69× more per kPa: about 0.79 mV rms at the jack
-  (−82 dB of 10 V) and about 0.22 LSB rms at `ADC_IN` `[calc, on that figure's
-  assumption]`. The stage's own noise (5.5 nV/√Hz at a noise gain of 2.69, and
-  about 6 kΩ at its (−) input) is negligible beside it. E11 measures the real part.
+- **Noise.** No datasheet gives either part's noise. If the MPXV7007DP's
+  output noise in volts is the same as the fitted part's, it is 2.69× more per
+  kPa. E11 measures the real part.
 - **Accuracy.** The datasheet's error is 5.0 %`V_FSS` against 2.46 %, so
   about ±0.5 kPa absolute against about ±0.15. Playing does not use absolute
-  pressure: the zero is captured or trimmed, and the panel GAIN fits the span.
+  pressure: the zero is captured, and the panel GAIN fits the span.
   ADR 0003's E2 comparison against a manometer is the one place it shows.
 
 ### Footprint and ports — the same
@@ -445,31 +407,17 @@ coarser trimmer is still fine on a multiturn.
   `datasheets/analog/MPXV7007-CASE-1351-01-HAXO-3D.step`, already banked for
   the render, is a model of this part.
 
-### Simulated
+### Simulated — once, against the old receiver
 
-`fallback-mpxv7007/sim/` (`python3 tools/sim.py run
-hardware/interfaces/breath-sense-link/fallback-mpxv7007/sim`). It runs the
-stage with TI's OPA2197 model, the ADC divider and `C-AA-ADC`, `R1`/`R1b`, the
-receive stage and the INA828 with TI's model, as netlisted. The three stage
-resistors and the new `R-ZERO-TOP` are params, because they are on no sheet.
-It runs 17 corners: the sensor offset ±0.17 V and each stage resistor ±0.1 %.
-It does not touch any live sim's results.
-
-| Measure | Nominal | Range over corners |
-|---|---|---|
-| Pedestal at the stage's output | 0.660 V | 0.197–1.123 V |
-| Output at 6 kPa | 5.257 V | 4.796–5.719 V |
-| Slope | 0.7662 V/kPa | 0.7652–0.7671 (within 0.5 % of `breath-sensor-slope`) |
-| `REF` to null | 1.427 V | 0.425–2.427 V (the trimmer reaches 2.65 V at worst) |
-| In-amp after the null, rest / 2.8 kPa / 6 kPa | 0.00 / −4.636 / −9.934 V | 6 kPa within 1 % of `inamp-full-scale` at every corner |
-| ADC clip pressure | 6.32 kPa | 5.72–6.92 kPa |
-| Ratiometric error, `VS` 5.00 → 5.25 V | 4 ppm | under 13 ppm |
-| 2.8 kPa step at the stage's output | 0.13 % overshoot | settles to 1 mV in 10 µs |
-| **Drop-in** (follower, live trimmer): `REF` to null / span at 6 kPa | 5.40 V / −3.70 V | 5.04–5.77 V, against a trimmer that reaches about 1 V |
-
-The sim is a screen, not a bench result. The sensor is its transfer function
-and nothing else: no noise, no response time, no temperature. The datasheet's
-offset spread stands in for a measured one.
+The stage was simulated on 2026-10-03 with TI's OPA2197 model, the ADC
+divider and `C-AA-ADC`, `R1`/`R1b`, and the receiver the module had then. That
+suite read the old receiver's netlist and was retired with it (ADR 0032); its
+results are in git history. The stage's own results — the conditioned
+pedestal and its spread, the slope within half a percent of
+`breath-sensor-slope`, the ADC clip pressure, the ratiometric error and the
+step — do not depend on the receiver, and are the numbers this section
+quotes. **Open (ADR 0032):** a suite for this stage that reads
+`module/breath-receive`'s netlist, before the fallback is applied.
 
 ### Apply it
 
@@ -479,21 +427,17 @@ offset spread stands in for a measured one.
    output, and add **R-BUFB-FB 10.0k 0.1 %**, **R-BUFB-VS 8.25k 0.1 %** and
    **R-BUFB-GND 21.0k 0.1 %**, thin film, beside `U-BUF` on the main board.
    Re-export; re-place the main board.
-3. **`breath-receive-stage` sheet:** **`R-ZERO-TOP` → 8.25k 1 %.**
-4. **Figures**, by rule 2 (grep first):
-   - `sensor-full-scale` becomes the conditioned output at 6 kPa, 5.257 V on
-     a 0.660 V pedestal, owned here.
-   - `breath-zero-ref` becomes 1.427 V.
-   - `breath-sensor-slope` stays as the slope the stage reproduces.
-   - `inamp-full-scale` does not move.
-   - Then fix what the checker names: `breath-adc.md`'s divider block, ADR
-     0003's sensor section, ADR 0006's standing level, and the sims that cite
-     these figures.
-5. **Re-run every sim:** `breath-excitation-reference` (the extra `VS` load),
-   `breath-adc`, `breath-output-stage` (noise), and `interfaces/system`. Then
-   move this directory's params onto the netlists.
-6. **Commission as now:** power-cycle for the firmware zero, then null
-   `TRIM-BREATH-ZERO`.
+3. **Nothing on the module.**
+4. **Figures**, by rule 2 (grep first): `sensor-full-scale` becomes the
+   conditioned output at 6 kPa on its new pedestal, owned here;
+   `breath-sensor-slope` stays as the slope the stage reproduces. Then fix
+   what the checker names: `breath-adc.md`'s divider block, ADR 0003's sensor
+   section, and the sims that cite these figures.
+5. **Re-run every sim** that reads this circuit's netlist:
+   `breath-excitation-reference` (the extra `VS` load), `breath-adc`,
+   `module/breath-receive` and `module/breath-shape`.
+6. **Commission as now:** power-cycle for the firmware zero, which sets the
+   module's with it.
 
 ---
 
@@ -513,45 +457,28 @@ directions.
 
 **`R1b` — the twin 1 kΩ in the `AGND` leg.** `bom.csv` carries
 `R-SER-BREATH-INST` at **qty 2**, and the differential pole
-(*Component values*, each of the toggle's three corners) is derived with 1 kΩ in *both* legs. Only one was drawn.
+(`breath-bw-corners`) is derived with 1 kΩ in *both* legs. Only one was drawn.
 
 Its real job is **source-impedance balance on the twisted pair** — 1 kΩ
-against ~0 Ω is what a difference amplifier's CMRR actually responds to —
-and that justification appears nowhere in the repo. Without it the link
-CMRR falls from **70.2 dB to 60.2 dB** `[calc, A2]` against an independently
-derived requirement of 58.5 dB — and 60.2 dB is the nominal: at the worst
-tolerance corner the unmatched link is **below** the requirement
-(`breath-link-cmrr`, simulated). With `R1b` fitted the worst case clears it
-at mains, and with `C_cm` a matched pair (below) across the 500 Hz and 1.5 kHz
-modes' bands as well; WIDE's is the exception below.
+against ~0 Ω is what a difference amplifier's CMRR actually responds to.
+Without it the link's nominal rejection is 60.2 dB `[calc, *`R1` is a 1206,
+and it has a twin*, below]` against a requirement of 58.5 dB, and at the worst
+tolerance corner the unmatched link is **below** the requirement. With `R1b`
+fitted the worst case is `breath-link-cmrr`.
 
-**The requirement's band is the breath channel's, and since 2026-10-04 there
-are three** (#32: the owner's panel toggle, 500 Hz / 1.5 kHz / ~10 kHz; ADR 0003
-and ADR 0004, amendments of that date): in each mode it runs from DC to that
-mode's corner, because a common-mode disturbance anywhere inside the band
-reaches `BREATH_OUT` as breath, and nothing after the in-amp removes it. It was stated with no band until 2026-10-03
-(#5 finding 5). Its derivation is not in the corpus; the 2026-09-21
-pre-merge review reconstructs it to 0.1 dB as the `PWR_GND` drop at ADR
-0003's 350 mA (58.9 mV) held to 1 LSB of 10 V at 16 bits at the in-amp output,
-referred to its input `[calc, docs/review/2026-09-21-pre-merge-review/A1-breath-chain.md]`.
-**With two independent ±1 % `C_cm` the worst corner failed that band**, from
-about 480 Hz to its edge, by under half a decibel. **The owner's choice,
-2026-10-03 (#5-5): "Tighten cap matching"** — `C-CM-BREATH` is bought as a
-matched pair, each within 0.5 % of the pair's mean (*And `C_cm` needs a
-tolerance*, below), and the worst corner then held 58.5 dB across the whole
-of that band. **Since #32 the pair is 68 pF** and the requirement is held per
-mode (`module/breath-receive-stage/sim`, `cmrr-500`, `cmrr-1k5`, `cmrr-wide`;
-`breath-link-cmrr`): **it holds to 500 Hz and to 1.5 kHz with margin.** In
-WIDE the worst corner first falls through 58.5 dB at about 7.4 kHz and is about
-56 dB at 10 kHz, and **the owner set WIDE's band at DC to 7 kHz** (2026-10-04,
-*"Keep 10 kHz, accept"*; ADR 0003 and ADR 0004 amendments) — a requirement the
-owner changed, not a bar moved to pass: above 7 kHz the figure is recorded. Both parts are inside a
-body that is expensive to reopen (ADR 0009).
-
-> One correction to the receive page's own case for `R1b`: it claims the
-> part buys "fifty times" the rejection. With `R1b` fitted the real floor
-> is **73 dB**, set by the 1 MΩ bias pair, so `R1b` buys about **13 dB**.
-> Still worth fitting. The stated reason overstates it.
+**The requirement: 58.5 dB, from DC to the top of the selected band.** A
+common-mode disturbance anywhere inside the band reaches the jack as breath,
+and nothing after the in-amp removes it. Its derivation is not in the corpus;
+the 2026-09-21 pre-merge review reconstructs it to 0.1 dB as the `PWR_GND`
+drop at ADR 0003's 350 mA (58.9 mV) held to 1 LSB of 10 V at 16 bits,
+referred to the link's input `[calc, docs/review/2026-09-21-pre-merge-review/A1-breath-chain.md]`.
+The band is per bandwidth setting (`breath-bw-corners`), and **in the widest
+setting the owner set it at DC to 7 kHz** (2026-10-04, *"Keep 10 kHz,
+accept"*; ADR 0003 and ADR 0004 amendments) — a requirement the owner
+changed, not a bar moved to pass: above 7 kHz the figure is recorded. ADR 0032
+carries the requirement over unchanged, and `module/breath-receive` is held
+to it (`breath-link-cmrr`). Both parts are inside a body that is expensive to
+reopen (ADR 0009).
 
 ### Two things this drawing settles that no ADR does
 
@@ -572,61 +499,42 @@ The cost of getting it the other way `[calc]`, using ADR 0003's own cable figure
 ```
 REF5050 ~1 mA + OPA2197 2 × ~1 mA + MPXV4006DP 10 mA = ~13 mA   [repo] 0003
 13 mA × 0.168 Ω = 2.2 mV on the sense pair
-× the in-amp's G = 2.185 → 4.8 mV at the breath jack = 0.048 % of 10 V
+at the link's unity gain, 2.2 mV at `BR_N0`, ahead of the module's gain
 ```
 
-Survivable either way, because it is DC-constant and `TRIM-BREATH-ZERO` nulls it
-at commissioning `[repo] breath-receive-stage.md`. **`PWR_GND` anyway**, because
+Survivable either way, because it is DC-constant and the module's zero nulls
+it (`breath-zero-margin`). **`PWR_GND` anyway**, because
 it is free and it keeps the rule true instead of approximately true.
 
 **2. There is no band-limit capacitor at the instrument end of `BREATH`.**
 ADR 0003 says "band-limit at both ends, around 500 Hz" `[repo] 0003`;
-`breath-receive-stage.md` puts the whole filter (since #32 the panel toggle's) at the receive end, ahead
-of the in-amp, "because that is the only place it can stop RF rectification", and
+`breath-receive.md` puts the whole filter at the receive end, ahead
+of the in-amp, because that is the only place it can stop RF rectification, and
 `R-SER-BREATH-INST`'s note says the ADR is superseded `[repo] bom.csv`. **Drawn
 that way here. Do not add a cap at `R-SER-BREATH-INST`.**
 
 ---
 
-## From the module end — `breath-receive-stage.md`
+## At the module — `module/breath-receive`
 
-*Moved verbatim from
-[`breath-receive-stage.md`](../../module/breath-receive-stage/breath-receive-stage.md),
-2026-09-21. "This page" throughout means that page as it stood before the move;
-"see below" and "see above" inside the passage still point inside the passage.
-The drawing it names is still on that page, and so are the `REF` trimmer
-section, commissioning and the `CLR` section.*
+Everything from the module's etherCON to `BR_N0` is
+[`breath-receive.md`](../../module/breath-receive/breath-receive.md): the
+clamps, the series resistors and the filter ahead of the in-amp, the bias
+return, the in-amp, the zero and the bandwidth switch. Cited, not restated:
 
-## Component values
-
-| Ref | Value | Job |
-|---|---|---|
-| **R1** | 1 kΩ 1 %, **1206 ≥250 mW**, anti-surge (ERJ-P08, owner 2026-10-03) | Instrument-side series protection, on the driver's output. **Not 0805** — see below |
-| **R1b** | 1 kΩ 1 %, 1206, anti-surge (ERJ-P08) | **Its twin in the `AGND` leg.** Free, and it is what keeps CMRR from collapsing — see below |
-| **R2, R3** | 10 kΩ 0.1 % | Module-side series protection. **Matched** — but see below |
-| **R4, R5** | 1 MΩ | **Common-mode bias return.** Without these the in-amp's inputs float when the cable is unplugged and it saturates to a rail |
-| **C_diff** (`C-DIFF-BREATH`) | 680 pF C0G | **Fixed, always in**: the WIDE corner, **~10.1 kHz**, **ahead of the in-amp**: 2 × 11 kΩ against 680 pF plus the two `C_cm` in series across the pair, 34 pF `[calc: 1/(2π × 22 kΩ × 714 pF)]`. The RF filter in every mode, so never behind the switch |
-| **C_diff 1k5** (`C-DIFF-BW-1K5`) | 3.9 nF C0G, switched by `U-BW-SW` on BW1 | Added for 1.5 kHz and 500 Hz: **~1.57 kHz** `[calc: 22 kΩ against 4.61 nF]` |
-| **C_diff 500** (`C-DIFF-BW-500`) | 10 nF C0G, switched by `U-BW-SW` on BW0 | Added for 500 Hz only: **~495 Hz** `[calc: 22 kΩ against 14.61 nF]` |
-| **U-BW-SW** | TMUX6112, quad SPST | Switches each added `C_diff` at **both** ends, one channel per leg; set by `SW-BREATH-BW` on the panel (`module/breath-receive-stage`, *The bandwidth toggle*) |
-| **C_cm** | 68 pF C0G ×2, a matched pair (±0.5 % about its mean) | Common-mode poles at ~213 kHz, **fixed in every mode**, 1/10 of the fixed `C_diff` and smaller against the others |
-| **R_G** | 42.2 kΩ 0.1 % | INA828, `G = 1 + 50k/R_G` = **2.185** |
-| **REF** | buffered trimmer, **0 → +1.0 V** | Nulls the pedestal *ahead* of the gain pot, which is what makes the panel knobs independent. Range covers the sensor's whole 0.152–0.378 V spec band, not just its typical. From the DAC rail (`dac-rail`), never `VREFOUT`, and never a bare divider — see above |
-| **Output RC** | 1 kΩ + 10 nF C0G | 15.9 kHz at the jack, above every mode: it isolates the cable and does not band-limit |
-
-### The gain, derived
-
-| | |
-|---|---|
-| Sensor span, 0.265 → 4.86 V | 4.6 V |
-| Jack span wanted | 10 V |
-| Raw gain needed | 2.174 |
-| Loss in the 2 × 1 MΩ bias pair against 2 × 11 kΩ series | ×0.9891 |
-| Gain needed at the in-amp | 2.198 |
-| **R_G = 42.2 kΩ → G = 2.1848, effective 2.1611** | **jack span 9.94 V** |
-
-The 0.6 % shortfall is absorbed by the panel gain knob, which exists to fit the
-span to the patch. Do not chase it with a non-standard resistor.
+- **Gain:** `breath-link-gain`. The in-amp adds none; the span is fitted to
+  the patch by the panel's GAIN (`module/breath-shape`, `breath-gain-range`).
+- **Zero:** by firmware, through a DAC output, from the instrument's own
+  reading of the resting sensor: `breath-zero-margin`. There is no trimmer,
+  and the contract is in `firmware/README.md`.
+- **Bandwidth:** `breath-bw-corners`, chosen by a small switch on the board's
+  edge, set with the module out of the rack (owner, 2026-12-21: *"Keep panel,
+  switch on the board"*).
+- **Rejection:** `breath-link-cmrr`, against the requirement under *From the
+  instrument end*, above.
+- **The filter is ahead of the in-amp, not after it,** because a filter after
+  the amplifier cannot prevent RF rectification at its input stage, nor the
+  amplifier slewing on out-of-band energy.
 
 ### `R1` is a 1206, and it has a twin
 
@@ -642,17 +550,16 @@ against an 0805's ~125 mW. **The part fails in the fault the design calls
 survivable**, and it is instrument-side, on the main board, reached by
 opening the body (ADR 0031) and lifting the key plate off its columns
 (ADR 0025).
-`bom.csv` makes exactly this
-argument, in full, for the module-side `R-OUT-PROT` — and it was never carried
-across to the instrument-side twin.
+The module's jack resistors are sized on the same argument; it had never
+been carried across to this instrument-side part.
 
 **And the consequence of an open `R1` is that nothing happens.** Breath dies;
 pitch, the mods and the SPI link are untouched, and **no part of the system
 reports it**. That is a change of kind, not of degree: this paragraph used to
 say an open `R1` de-asserted the presence detect and took the whole SPI link
-with it, which was true while the LM311 existed. The comparator is deleted and
-`OE` is tied enabled (ADR 0004), so nothing at the module end watches the far
-end of the cable any more. An open `R1` is now **silent** rather than
+with it, which was true while the LM311 existed. The comparator is deleted
+(ADR 0004), so nothing at the module end watches the far end of the cable
+any more. An open `R1` is now **silent** rather than
 catastrophic — which ADR 0004 identifies as exactly the loss it accepted, and
 which is worse for diagnosis even though it is better for blast radius.
 
@@ -661,32 +568,21 @@ above: 139 mW in an 0805 in the fault the design calls survivable, and the
 common-mode term below.
 
 **Symmetry.** `R1` sits in the `BREATH` leg with nothing opposite it in the
-`AGND` leg, and against the 1 MΩ bias pair that asymmetry is a common-mode
+`AGND` leg, and against the receiver's 1 MΩ bias pair (behind its own 10 kΩ in each leg) that asymmetry is a common-mode
 error term on its own:
 
 ```
 |1M/1.011M − 1M/1.010M| = 9.79e-4  →  60.2 dB
 ```
 
-That is the **entire** 60 dB budget, spent by one unmatched resistor, with
-every other term still to come. What `R1b` buys back is about **13.5 dB** at the
-worst corner, not the 34 dB between this term and the 0.1 % parts' 94 dB: with
-it fitted the floor is the 1 MΩ bias pair's ~73 dB `[sim, breath-link-cmrr]`.
+That is the **entire** budget, spent by one unmatched resistor, with every
+other term still to come. With `R1b` fitted the floor is the receiver's own
+bias pair and in-amp: `breath-link-cmrr`.
 
 **`R1b` fixes it for nothing.** The `AGND` leg carries no signal current — the
 in-amp's input is gigaohms — so a matching 1 kΩ in it changes the differential
 gain not at all and restores the balance the 1 MΩ pair is measured against.
 One resistor, instrument-side, and therefore **unretrofittable**.
-
-**And `C_cm` needs a match, which a tolerance alone does not give.** At ±5 %
-the 1.5 kHz mode falls to about 62 dB at its top (`cmrr-ccm-5pct`), and every
-mode's top is set by this pair's mismatch together with the switch's pins. The
-±1 % C0G is the tightest catalogued, so **the two are a matched pair**: the
-±1 % C0G (Yageo CC0805FRNPO9BN680) from one reel, measured on one LCR meter,
-open-circuit compensated and at 100 kHz if the meter has it (68 pF is 2.3 MΩ at
-1 kHz), and fitted by hand only as a pair whose readings are each within 0.5 %
-of their mean — the `C-CM-BREATH` row and both parts' `Note` say how. Owner,
-2026-10-03: "Tighten cap matching"; the value is #32's.
 
 ### Why the bias resistors do not break the sense return
 
@@ -696,33 +592,3 @@ The rule survives in substance. **But the rule as written in ADR 0003 forbids
 the thing that makes the receiver work, and must be restated** to mean "no
 *power* current", which is what it always meant.
 
-### Why C_diff is ten times C_cm
-
-A single-ended capacitor to ground on one leg is a common-mode-to-differential
-converter, and the review found a proposal to do exactly that — it would cap
-effective CMRR at about 15 dB at 100 Hz, which is worse than every other term in
-the design combined. Making the differential capacitor dominant means a
-mismatch between the two common-mode capacitors is divided by the ratio before
-it reaches the difference signal — **above the differential corner**. Below
-it, inside the band, the conversion is the mismatch's alone, rising with
-frequency, which is why each mode's CMRR is set at its top. The fixed 680 pF is
-ten times `C_cm`, the textbook in-amp RFI filter, and the switched capacitors
-only raise the ratio.
-
-### Why the filter is ahead of the in-amp, not after it
-
-Two reasons, and one proposal in the review got this backwards. A filter after
-the amplifier cannot prevent **RF rectification** at the input stage — and there
-is a 2.4 GHz radio two metres away on the same cable bundle. It also cannot
-prevent the amplifier slewing on out-of-band energy.
-
----
-
-## Where the two ends disagree — closed 2026-09-30
-
-`carrier.md` §2 filed a correction against the receive page's case for `R1b` —
-"fifty times" against about 13 dB. **The breath-link CMRR simulation settled
-it**: `R1b` buys about 13.5 dB of worst case, so "about 13 dB" stands and "fifty
-times" is withdrawn (`breath-link-cmrr`,
-`hardware/module/breath-receive-stage/sim/README.md`). The quoted correction
-earlier on this page is kept as the record of the argument.

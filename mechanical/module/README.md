@@ -1,12 +1,16 @@
 # Eurorack module — parametric CAD
 
-The module's panel, its three boards and every part that sets their positions
+The module's panel, its two boards and every part that sets their positions
 and depths, as an OpenSCAD model: [`../cad/module.scad`](../cad/module.scad).
-The decisions it realises are [ADR 0023](../../docs/decisions/0023-module-ethercon-and-two-boards.md)
-(the NE8FAV; the boards - three since its amendment of 2026-10-03, the iso
-board behind the main board carrying `U-ISO` and its filter) and [ADR 0024](../../docs/decisions/0024-module-panel-layout-and-stack.md)
-(the panel layout and the stack). It goes as far as the line before board
-layout: outlines, positions, keep-outs and the cut file, not copper.
+The panel is [ADR 0024](../../docs/decisions/0024-module-panel-layout-and-stack.md)'s,
+kept as it is; the stack behind it is the module redesign's (issue #61,
+[`docs/log/2026-12-21-module-redesign/`](../../docs/log/2026-12-21-module-redesign/)):
+**the CV board** on the jacks' plane - jacks, pots, the DAC and every analog
+stage - and **the power board** on the NE8FAV's - the etherCON, the power
+header, `U-ISO`, the fuse and the SPI receiver - joined by one header,
+`J-LINK`, soldered through both where they overlap. The model goes as far as
+the line before board layout: outlines, positions, keep-outs and the cut
+file, not copper.
 
 **The etherCON is the panel's bottom row** (ADR 0024 point 11, the owner's
 instruction of 2026-09-30: *"Power switch should not be underneath the
@@ -15,13 +19,21 @@ plug and cable drop below every control. The panel drawing shades that drop
 zone, and `drc.echo` holds the rule that keeps controls out of it: *no panel
 control under the umbilical: clear of the NE8MX's grip and its cable's drop
 zone*, with *the umbilical's plug stands proud of every control* beside it.
-Behind the panel, the jack board is a plain rectangle that ends just below
+Behind the panel, the CV board is a plain rectangle that ends just below
 the bottom jack row (ADR 0024 point 15, the owner, 2026-10-01: *"Can we not
-rectangle it out up higher?"*), above the toggle's body and the NE8FAV. The
+rectangle it out up higher?"*), above the toggle's body and the NE8FAV; the
+power board is a plain rectangle from the bottom rail band up to just past
+`J-LINK` (`boards.power_y1`; *power board top edge*). **Nothing stands
+between the two boards but `J-LINK`**: the jack nuts hold the CV board, the
+NE8FAV's screws and the two panel standoffs hold the power board. Above the
+power board's top edge the CV board's rear face is open to the rear, and
+`SW-BW`, the breath bandwidth switch, stands there with its knob pointing
+back - set with the module out of the rack (*SW-BW on the CV board's rear
+face*). The
 LED is a panel-mount indicator on its own nut, its lead plugged into a
-header on the main board's front face (ADR 0024 point 16: the owner,
+header on the power board's front face (ADR 0024 point 16: the owner,
 2026-10-01, *"remove power led light pipe and do a panel mount led with
-connector to header"*), and the main board's two low mounting points are spacers from the panel's rear face,
+connector to header"*), and the power board's two low mounting points are spacers from the panel's rear face,
 on self-clinching studs.
 
 **The toggle throws left–right, ON to the right** (ADR 0024 point 12, the
@@ -29,7 +41,7 @@ owner, 2026-09-30: *"to avoid inadvertent triggering"*). One leaf,
 `layout.toggle_on`, turns everything that turns with the switch: the panel
 hole's D-flat (on the OFF side, the left — NKK's M2011 is ON with its lever
 away from the flat), the lever's sweep and the legends derived from it, the
-body's terminal field and lugs, and the main board's wiring keep-out. The panel drawing outlines the sweep and marks ON.
+body's terminal field and lugs, and the power board's wiring keep-out. The panel drawing outlines the sweep and marks ON.
 
 ![The module, three-quarter front](renders/hero.png)
 
@@ -67,14 +79,14 @@ body never marks a module picture stale, nor the reverse.
 
 | Path | What it is |
 |---|---|
-| [`../cad/module.scad`](../cad/module.scad) | The model. `part=` selects the assembly, a 2D cut (`panel`, `jack_board`, `main_board`, `iso_board`), the DRC or the PCB geometry |
-| `../cad/fig_module_*.scad` | The drawings: the panel, the three boards, the side section |
+| [`../cad/module.scad`](../cad/module.scad) | The model. `part=` selects the assembly, a 2D cut (`panel`, `cv_board`, `power_board`), the DRC or the PCB geometry |
+| `../cad/fig_module_*.scad` | The drawings: the panel, the two boards, the side section |
 | `../cad/generated/module-params.scad` | **Generated** from `config/module.yaml` |
 | [`drc.echo`](drc.echo) | **Generated.** Every design rule, `PASS`/`FAIL`/`NOTE`/`INFO` with its measured value. Pages cite rules by name |
 | [`clash.txt`](clash.txt) | **Generated.** Every named envelope against every other: overlaps, and every pair under its class's minimum gap ([`config/clearance.yaml`](../../config/clearance.yaml)) |
 | [`clash-allow.yaml`](clash-allow.yaml) | Interference the design intends (`allow:`) and near-misses it accepts (`near:`), each with its reason |
 | `export/panel.dxf` | **Generated.** The panel as it goes to the cutter |
-| `export/jack-board.dxf`, `export/main-board.dxf` | **Generated.** The boards' outlines, with the standoff holes |
+| `export/cv-board.dxf`, `export/power-board.dxf` | **Generated.** The boards' outlines; the power board's with its two panel-standoff holes |
 | [`export/pcb-geometry.echo`](export/pcb-geometry.echo) | **Generated.** Where every board-mounted part is, each face's keep-outs and height limits - the board layout's input, in the body's `pcb-geometry.echo` format |
 | [`export/panel-art.echo`](export/panel-art.echo) | **Generated.** Every legend and graphics zone's position, every keep-out on the face, where each part sits - the artwork's and the photographs' input (ADR 0026) |
 | `art/` | **Generated** by `tools/panel-art.py`: the print PDF and SVG, the proof, the placement report, the render textures |
@@ -141,13 +153,15 @@ something it shows moved.
 
 ![The panel drawing: cuts, centres, legend zones, the washers' reach along their slots](renders/panel.png)
 
-![The three boards seen from the panel: the jack board a plain rectangle above the toggle and the NE8FAV, the main board with its standoffs (two between the boards, two to the panel, two to the iso board), J-B2B-MOD, J-B2B-ISO, J-LED-PANEL with the LED's nut and its lead's run outlined above it; the iso board's rear face with U-ISO and its filter, its notch round J-PWR-EURO](renders/boards.png)
+![The two boards seen from the panel: the CV board a plain rectangle above the toggle and the NE8FAV, with J-LINK between the jack columns and SW-BW outlined on its rear face; the power board with its two panel standoffs, J-LINK, J-LED-PANEL with the LED's nut and its lead's run outlined above it, and on its rear face U-ISO, J-PWR-EURO and the tall parts](renders/boards.png)
 
 ![Side section through the panel's centre, with every depth and the Palette's limit read both ways](renders/section.png)
 
 | | |
 |---|---|
-| ![The stack pulled apart](renders/exploded.png) The stack pulled apart | ![From behind](renders/rear.png) From behind: the power header, its socket and the ribbon folded down, the iso board with `U-ISO` (RPA20-2412SAW, ADR 0027) and its filter parts, the trimmers and bulk caps (envelopes) |
+| ![The stack pulled apart](renders/exploded.png) The stack pulled apart | ![From behind](renders/rear.png) From behind: the power header, its socket and the ribbon folded down, `U-ISO` and the tall parts (envelopes, where the placement study put them), and above the power board's top edge the CV board's rear face with `SW-BW` |
+
+**The photographs (`renders/photo-*.png`) are of the module's front and do not show the boards; they are STALE until Blender rebuilds them** (`python3 tools/cad.py build`), because every module output is fingerprinted against `config/module.yaml`.
 
 ## Build order — the stack
 
@@ -155,45 +169,45 @@ The stack can only be soldered in one order, and its depth is set by more
 than one part, so neither is left to the builder to discover
 (ADR 0024; the depths are `drc.echo`'s, not restated here).
 
-1. **The jack board's own parts first** — jacks and pots. Their joints are
-   on the board's rear face, which ends up inside the gap between the boards.
-   On the main board, `J-LED-PANEL` is hand-soldered (through-hole).
+1. **Each board's own parts first.** On the CV board: jacks and pots (their
+   joints are on its rear face) and `SW-BW`. On the power board:
+   `J-LED-PANEL`, `J-PWR-EURO`, the NE8FAV, `U-ISO` - **cut `U-ISO`'s six
+   tails short after soldering**: uncut they stand out of the front face
+   (*U-ISO's tails, out of the power board's front face*; *U-ISO's tails
+   under the CV board*) - and **`J-LINK`, its insulator seated on the power
+   board's FRONT face, soldered on the rear.**
 2. **The panel's own hardware**: the two studs (`MECH-PANEL-STUD-MOD`,
    clinched by the panel vendor); **`LED-PANEL`** from the front, its nut and
    lock washer behind — **mark its anode lead (the dot on the housing's
    back) before cutting the leads** to `led.lead_cut`, then solder
    `CBL-LED-PANEL`'s red wire to the anode, the black to the cathode, and
-   sleeve both (*LED-PANEL behind the panel: in front of the main board*);
+   sleeve both (*LED-PANEL behind the panel: in front of the power board*);
    and **`SW-POWER`**, one nut on the front and none behind
-   (*toggle's lugs in front of the main board*), and its two wires soldered to
-   its lugs, long enough to reach the main board.
-3. **Offer both boards up to the panel** with every standoff loose and
-   `J-B2B-MOD` through both boards, **unsoldered**. Seat the jacks' bushings
-   and the NE8FAV's flange against the panel: three things set the gap
-   between the boards — the standoffs, the jacks' bodies against the panel
-   and the NE8FAV's setback — and each board's thickness tolerance adds to
-   it. **Face each standoff to the gap measured here**, not to the nominal
-   (*standoff length (derived)*, *standoff faced from stock*), as the key
-   boards' spacers are — and each panel spacer to the gap between the
-   panel's rear face and the main board with the NE8FAV seated (*panel
-   standoff length (derived), faced from stock*): the NE8FAV fixes that gap,
-   so a spacer that is off bends the board against the connector.
-4. **Take the panel off, stack the boards on the faced standoffs and solder
-   `J-B2B-MOD`** — on the jack board's front face first: those joints sit in
-   the slot between the jack bodies and cannot be reached once the panel is
-   on. Then on the main board's rear face. The header, once soldered, freezes
-   the gap.
-5. **The iso board** (`PCB-MODULE-ISO`, its parts already on its rear face):
-   offer it to the main board's rear on its two spacers
-   (`MECH-STANDOFF-ISO`, the stock length uncut: *iso board gap*) with
-   `J-B2B-ISO`'s insulator on the main board's rear face and its posts
-   through the iso board, screw it home, then solder `J-B2B-ISO` on the iso
-   board's rear and on the main board's front. Trim `U-ISO`'s tails and the
-   header's ends where a keep-out needs it (*J-B2B-ISO pin length
-   (derived)*).
-6. **Plug `CBL-LED-PANEL` into `J-LED-PANEL`** (pin 1, the red wire, the
-   anode) while the main board is still clear of the panel, and **feed
-   `SW-POWER`'s wires** below the jack board's bottom edge and solder
-   them to the main board from its rear; fold the LED's lead into the gap
-   (*CBL-LED-PANEL's run, LED to header*), then fit the panel (its two spacers
-   on their studs), the standoffs' screws and the toggle's nut.
+   (*toggle's lugs in front of the power board*), and its two wires soldered to
+   its lugs, long enough to reach the power board.
+3. **Offer both boards up to the panel, dry**: the CV board on its jack
+   nuts, the power board on the NE8FAV's screws and its two panel spacers,
+   `J-LINK`'s posts through the CV board, **unsoldered**. Two things set the
+   gap between the boards — the jacks' bodies against the panel and the
+   NE8FAV's setback — and each board's thickness tolerance adds to it
+   (*gap between the boards (derived)*). **Measure the gap at the power
+   board's two top corners and set a gauge to it** (two loose blocks or a
+   shim stack; nothing is left in), and face each panel spacer to the gap
+   between the panel's rear face and the power board with the NE8FAV seated
+   (*panel standoff length (derived), faced from stock*): the NE8FAV fixes
+   that gap, so a spacer that is off bends the board against the connector.
+4. **Take the panel off, clamp the two boards on the gauge and solder
+   `J-LINK` on the CV board's FRONT face**: those joints sit in the slot
+   between the jack bodies and cannot be reached once the panel is on, nor
+   from the gap. The header, once soldered, freezes the gap, and the two
+   boards are one assembly from here on. No spacer stands between them.
+5. **Plug `CBL-LED-PANEL` into `J-LED-PANEL`** (pin 1, the red wire, the
+   anode) while the power board is still clear of the panel, and **feed
+   `SW-POWER`'s wires** below the CV board's bottom edge to their two pads
+   (`W-SW-A`, `W-SW-B`, right of the toggle) and solder them from the power
+   board's rear; fold the LED's lead into the gap (*CBL-LED-PANEL's run, LED
+   to header*), then fit the panel (its two spacers on their studs), the
+   jack nuts, the NE8FAV's screws, the two screws from the power board's
+   rear and the toggle's nut.
+6. **`SW-BW`** is set from behind, with the module out of the rack: its knob
+   stands above the power board's top edge (*SW-BW on the CV board's rear face*).

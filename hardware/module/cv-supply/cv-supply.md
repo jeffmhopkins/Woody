@@ -50,7 +50,8 @@ tens of milliamps, so the resistor's price is a tenth of a volt.
   isolated converter and the rack's other modules put on the rail above the audio
   band. Below the corner the amplifiers' own supply rejection does the work.
 - Drop. At the board's own draw P12A is 11.39 V and N12A −11.42 V from ±11.5 V
-  at J-LINK `[sim rails-quiet]`.
+  at J-LINK `[sim rails-quiet]`, a round working point inside
+  `module-rail-window`, which `module/rail-entry` owns.
 
 ## Budget
 
@@ -59,19 +60,20 @@ Quiescent and signal current from each rail. `typ` is the working figure,
 
 | Load | P12A typ | P12A worst | N12A typ | N12A worst | Source |
 |---|---|---|---|---|---|
-| Three OPA4197 (12 amplifiers) | 12.0 mA | 15.6 mA | 12.0 mA | 15.6 mA | 1.0 mA typ, 1.3 mA max per amplifier `[ds OPA2197.pdf p.8]` |
+| Two OPA4197 and two OPA2192 (12 amplifiers) | 12.0 mA | 15.2 mA | 12.0 mA | 15.2 mA | 1.0 mA typ per amplifier; 1.3 mA max for the quads `[ds OPA2197.pdf p.8]`, 1.2 mA max for the duals `[ds TI-OPA2192.pdf, Electrical Characteristics, IQ]` |
 | DAC through U-REG-AVDD | 5.0 mA | 6.0 mA | — | — | `[ds TI-DAC80508.pdf p.9]`; the regulator's own 49 µA `[ds TI-TPS7A49.pdf p.6]` is inside the rounding |
 | Breath receiver and signal currents | 3.4 mA | 4.4 mA | 3.4 mA | 4.4 mA | allowance for `module/breath-receive` and `module/breath-shape`; their pages own the figure |
 | Mod and pitch feedback networks, jacks into 100 kΩ | 0.6 mA | 1.0 mA | 0.6 mA | 1.0 mA | `[calc]` 10 V / 120 kΩ + 10 V / 101 kΩ per mod |
 | Pitch jack shorted | — | 11 mA | — | 11 mA | `[sim short]` in `module/pitch-out` |
 | Four mod jacks shorted | — | 40 mA | — | 40 mA | 10 V / 1 kΩ each `[calc]` |
 | Breath jack shorted | — | 10 mA | — | 10 mA | allowance; `module/breath-shape` owns it |
-| **Total** | **21 mA** | **88 mA** | **16 mA** | **72 mA** | |
+| **Total** | **21 mA** | **88 mA** | **16 mA** | **82 mA** | |
 
 The simulations take 22 mA / 15 mA and 90 mA / 83 mA, which bound the table.
 
-- With every jack shorted P12A is 11.03 V and N12A −11.07 V; at the lowest bus
-  the simulation covers, 10.1 V `[sim rails-worst]`. The mods need 10 V plus the
+- With every jack shorted P12A is 11.03 V and N12A −11.07 V from the same
+  ±11.5 V; from the lowest P12 in `module-rail-window`, 10.0 V
+  `[sim rails-worst]`. The mods need 10 V plus the
   op-amp's output headroom, and a board with all six jacks shorted is not
   playing.
 - R-FILT-P12 then dissipates 38 mW of the 125 mW an 0805 is rated for
@@ -128,7 +130,7 @@ the bus static `[ds TI-DAC80508.pdf p.9]`, 0.3 mV across R-VIO.
 |---|---|---|---|---|
 | `P12` | in | `module/rail-entry` | — | +12 V after the module's protection, at J-LINK |
 | `N12` | in | `module/rail-entry` | — | −12 V, likewise |
-| `3V3` | in | `module/rail-entry` | — | logic 3.3 V; this circuit takes microamps from it |
+| `3V3` | in | `module/rail-entry` | — | logic 3.3 V, over J-LINK; this circuit takes microamps from it |
 | `GND` | ref | `module/rail-entry` | — | one plane on the CV board |
 | `P12A` | out | `module/pitch-out`, `module/mod-out`, `module/breath-receive`, `module/breath-shape` | `cv-board-current` | filtered +12 V for every op-amp on the board |
 | `N12A` | out | the same | `cv-board-current` | filtered −12 V |
@@ -150,9 +152,6 @@ the bus static `[ds TI-DAC80508.pdf p.9]`, 0.3 mV across R-VIO.
 
 ## Open
 
-- **What P12 and N12 are at J-LINK.** The simulations assume ±11.5 V behind
-  0.5 Ω. `module/rail-entry` decides it; if it is under 10.9 V at the low-bus
-  corner, the mods' full-scale headroom on `module/mod-out` is what to recheck.
 - **The 10 µF capacitor's value at 11.5 V.** Taken as half from memory. The
   part's DC-bias curve decides it, and only moves the filter corner.
 - **The breath circuits' draw.** The table's two allowances are replaced by the

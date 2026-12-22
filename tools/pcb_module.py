@@ -1,7 +1,7 @@
 """The EURORACK MODULE's boards for tools/pcb.py - `kind: module` in a board's layout.yaml.
 
-    hardware/boards/module-main   four layers: the etherCON, every IC, the trimmers, the power header
-    hardware/boards/module-jack   two layers: the jacks, the pots, J-B2B-MOD
+    hardware/boards/module-power  four layers: the etherCON, the power header, U-ISO, the fuse, the SPI receiver
+    hardware/boards/module-cv     four layers: the jacks, the pots, the DAC and every analog stage, J-LINK
 
 What they share with the controller's boards - the sheets' netlist, footprints, the
 design rules, the stackup, planes and islands, the router, the silkscreen, the checks
@@ -14,7 +14,7 @@ WHERE THINGS COME FROM (nothing is typed in twice):
   the outline                           mechanical/module/export/<main|jack>-board.dxf, less
                                         each standoff's hole (its footprint drills it)
   the panel-mounted parts - jacks,      mechanical/module/export/pcb-geometry.echo, the
-  pots, J-B2B-MOD, J-UMBILICAL,         board's own lines (the module CAD, config/module.yaml);
+  pots, J-LINK, J-UMBILICAL,         board's own lines (the module CAD, config/module.yaml);
   J-LED-PANEL, J-PWR-EURO, the          FIXED: `check` fails any that moves
   standoffs, U-ISO, keep-outs, thickness
   everything else's place               layout.yaml parts:
@@ -124,15 +124,20 @@ def fixed_pads(geo, lay, comps):
         c = geo["connectors"][name]
         ref = pcb.ref_of(comps, spec.get("row", name))
         x, y = c[0], c[1]
-        if name == "J-B2B-MOD":
+        if name == "J-LINK":
             # long axis along y, pin 1 at the top left, odd pins the left column
             rows, n, p = int(c[3]), int(c[4]), c[5]
             want = {str(2 * k + 1 + j): (x + (j - 0.5) * p, y + ((n - 1) / 2 - k) * p) for k in range(n) for j in range(rows)}
-        elif name == "J-B2B-ISO":
-            # long axis along x, pin 1 at the BOTTOM left (a 2 x n header turned a quarter; at the top
-            # left it would be mirrored): pair k (pin 2k+1 under 2k+2) k pitches right
-            rows, n, p = int(c[3]), int(c[4]), c[5]
-            want = {str(2 * k + 1 + j): (x + (k - (n - 1) / 2) * p, y + (j - 0.5) * p) for k in range(n) for j in range(rows)}
+        elif name == "U-ISO":
+            # the converter on the rear face: pins 1..6 at the offsets the module CAD lists, in
+            # the panel frame (config/module.yaml conv.pins)
+            want = {str(k + 1): (x + dx, y + dy) for k, (dx, dy) in enumerate(c[4])}
+        elif name in ("W-SW-A", "W-SW-B"):
+            want = {"1": (x, y)}
+        elif name == "SW-BW":
+            # one line of pins along x, by the netlist's pin names: the common, then the first
+            # throw 4 on, the others at 2 (SS-13D07VG4's PCB layout). The frame's lugs follow.
+            want = {"C": (x - 4.0, y), "T1": (x, y), "T2": (x + 2.0, y), "T3": (x + 4.0, y)}
         elif name == "J-PWR-EURO":
             # long axis along y, pin 1 at the bottom; layout.yaml says which column is odd
             p, n, s = 2.54, 8, spec["odd_column"]
@@ -149,14 +154,6 @@ def fixed_pads(geo, lay, comps):
         else:
             sys.exit(f"pcb: connectors: {name} - no rule for placing it")
         out.append((ref, want, spec.get("side") == "rear", name))
-    for name, spec in (lay.get("cad_tall") or {}).items():
-        # U-ISO: its pins at config/module.yaml iso.pins from iso.at, on the rear face
-        ref = pcb.ref_of(comps, spec["row"])
-        cfg = yaml.safe_load(open(os.path.join(ROOT, "config", "module.yaml")))
-        at = next((t[1], t[2]) for t in geo["tall"] if t[0] == name)
-        pins = cfg["iso"]["pins"]["value"]
-        want = {n: (at[0] + dx, at[1] + dy) for n, (dx, dy) in zip(spec["pins"], pins)}
-        out.append((ref, want, True, name))
     return out
 
 
@@ -504,7 +501,7 @@ def check_b2b(board, bdir, lay):
     (J-B2B-MOD), or a list of {row, other}."""
     spec = lay.get("b2b") or []
     if isinstance(spec, dict):
-        spec = [dict(spec, row=spec.get("row", "J-B2B-MOD"))]
+        spec = [dict(spec, row=spec.get("row", "J-LINK"))]
     bad = []
     comps = pcb.sheet_netlist(os.path.join(bdir, os.path.basename(bdir) + ".kicad_sch"))[0]
     for s in spec:

@@ -272,7 +272,7 @@ and its two `J-CHAIN`. The section number is kept because other pages cite `carr
               │ │ │                      J-UMB pin 8 ──┘ DIG_GND ── PWR_GND at J-UMB
               │ │ ├── [R-CS-PULL-INST 10k 1%] to 3V3 (J-MCU pin 15): CS held high while the ESP32 boots
               │ │ │
-        [U-TVS-SPI 4-ch array to PWR_GND]  on the PAD side of R-SPI-SER (cs-fall-reentry)
+        [U-TVS-SPI 4-ch array to PWR_GND]  on the PAD side of R-SPI-SER (owner, 2026-09-30)
   IO35 SCK  ──[R-ADC-SER 47R 1%]── MCP3202 CLK    one in each line, at the J-MCU end
   IO36 MOSI ──[R-ADC-SER 47R 1%]── MCP3202 DIN    of the branch (breath-adc.md)
   IO37 MISO ── MCP3202 DOUT only (never leaves the board)
@@ -484,11 +484,11 @@ this board's end of the umbilical's conductor N, as `umbilical-pinmap`
 numbers them; the etherCON carries it on contact 9 − N
 (`interfaces/spi-link`). The clamps and the reverse shunt drawn "at the connector" on
 these pages are at `J-UMB`, on this board. The +12 V and `PWR_GND` path must
-be rated above the module's current-limit trip (`R-ILIM`,
-[`umbilical-load-switch`](../module/umbilical-load-switch/umbilical-load-switch.md)),
-not only `umbilical-current`. The worst case is not a hard short — that folds
-the limit back to the floor the `R-ILIM` row gives — but an overload just under
-the trip, which the load switch carries indefinitely. The etherCON's contacts
+be rated above the module's current limit (`umbilical-fuse-limit`,
+[`umbilical-switch`](../module/umbilical-switch/umbilical-switch.md)),
+not only `umbilical-current`. The worst case is not a hard short — the fuse
+limits and then latches off — but an overload just under
+the limit, which it carries indefinitely. The etherCON's contacts
 are the limit, at `J-UMBILICAL-INST`'s rating; `J-UMB`'s header pins carry
 more.
 
@@ -529,7 +529,7 @@ page and have no BOM entry yet.
 | `R-SER-BREATH-INST` | 1 kΩ | Output protection. **No series cap here** | `[repo]` |
 | `D-TVS-BREATH` ×2 | PESD12VL1BA: 12 V standoff, 19 pF, bidirectional, SOD-323 (#32) | `BREATH` and `AGND` legs | `[repo]` |
 | `R-SPI-SER` ×3 | `spi-series-r` | Series at the driving end on `SCLK`, `MOSI`, `CS`, between the pads and `J-UMB` — see §4 and `interfaces/spi-link` | `[repo] bom.csv` |
-| `U-TVS-SPI` | SP0504BAHT, **SOT-23-5** | `IO35`, `IO36`, `IO34` + spare, to `PWR_GND`: on the **pad side** of `R-SPI-SER` (owner, 2026-09-30; `cs-fall-reentry`) | `[repo]` |
+| `U-TVS-SPI` | SP0504BAHT, **SOT-23-5** | `IO35`, `IO36`, `IO34` + spare, to `PWR_GND`: on the **pad side** of `R-SPI-SER` (owner, 2026-09-30; `spi-receive-margin`) | `[repo]` |
 | **`J-CHAIN`** ×2 here | **2×5 1.27 mm shrouded box header, vertical, through-hole** | **One per key-board ribbon (`CBL-CHAIN`), in the far band beside the LED row, straight under its key board's; the mates are on the key boards (`chain-connectors` in all). 4 signals, 5 alternating grounds, 3V3 (`chain-conductors`). `key-chain-loom.md`** | decided (ADR 0017, amended 2026-11-21) |
 | `PCB-CARRIER` | 4-layer (ADR 0017 amendment), outline derived by the body CAD | The main board (ADR 0017). See *Still open* | `[repo]` `mechanical/drc.echo` "main board (derived)" |
 | `TP-*`, `LK-*` | none | A review (`D2`) asked for test points, shunt links and an LA header. **Not fitted** (owner, 2026-09-29): this is a one-off build, probed by hand at the parts' own pins | decided |

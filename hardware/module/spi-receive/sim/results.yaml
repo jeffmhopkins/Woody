@@ -4,10 +4,10 @@
 
 inputs:
   tools/sim.py: 0312a1077b9afa80
-  hardware/module/spi-receive/sim/sims.yaml: fca2bdde980a0d1c
-  hardware/module/spi-receive/netlist.yaml: 6380ba81c401eafd
-  hardware/module/rail-entry/netlist.yaml: ae783f0449cb068c
-  hardware/carrier/netlist.yaml: f042d5527e6a9ded
+  hardware/module/spi-receive/sim/sims.yaml: ba9f1a940354ec15
+  hardware/module/spi-receive/netlist.yaml: 8555e84e3ff6b46d
+  hardware/module/rail-entry/netlist.yaml: b10bd9ffc0a5867d
+  hardware/carrier/netlist.yaml: 060c8ea2a84bb367
   hardware/module/spi-receive/sim/cs.cir: 8fd4bd8f372a2b53
   hardware/module/spi-receive/sim/pair.cir: 1a60cb3a29c15006
   hardware/module/spi-receive/sim/xtalk.cir: 31b15babd6c25ace
@@ -75,7 +75,7 @@ sims:
     - expr: min['in_min'] > -0.5 and max['in_max'] < p['vin_max'] and max['line_max'] < p['vin_max'] and min['line_min'] >
         -0.5
       why: the cable node stays inside U-ESD-SPI's working voltage and U-RX's input range, and no more than 0.5 V below GND
-        [ds ti_sn74lvc3g17.pdf p.4, VI min -0.5 V], so neither clamp conducts on an ordinary edge
+        [ds TI-SN74LVC3G17.pdf p.4, VI min -0.5 V], so neither clamp conducts on an ordinary edge
       pass: true
   cs-edges[v_goff=0.3]:
     corners: 129
@@ -137,7 +137,7 @@ sims:
     - expr: min['in_min'] > -0.5 and max['in_max'] < p['vin_max'] and max['line_max'] < p['vin_max'] and min['line_min'] >
         -0.5
       why: the cable node stays inside U-ESD-SPI's working voltage and U-RX's input range, and no more than 0.5 V below GND
-        [ds ti_sn74lvc3g17.pdf p.4, VI min -0.5 V], so neither clamp conducts on an ordinary edge
+        [ds TI-SN74LVC3G17.pdf p.4, VI min -0.5 V], so neither clamp conducts on an ordinary edge
       pass: true
   pair-mosi-low[z_cm=70,v_goff=0.0]:
     corners: 65
@@ -2039,7 +2039,7 @@ sims:
     - expr: max['i_back'] < 50e-6 and max['v33_back'] < 0.4 and max['cs_in'] < p['vin_max']
       why: a driven cable into an unpowered module puts under 50 uA into the dead 3V3, which rail-entry's R-3V3-BLEED holds
         under 0.4 V (through R-PU-CS only - U-ESD-SPI has no supply pin and U-RX's inputs do not conduct to VCC [Ioff, ds
-        ti_sn74lvc3g17.pdf p.5]) and stays inside U-RX's input range, which holds at VCC = 0
+        TI-SN74LVC3G17.pdf p.5]) and stays inside U-RX's input range, which holds at VCC = 0
       pass: true
   idle-module-off-cable-driven[v_goff=0.3]:
     corners: 3
@@ -2066,5 +2066,5 @@ sims:
     - expr: max['i_back'] < 50e-6 and max['v33_back'] < 0.4 and max['cs_in'] < p['vin_max']
       why: a driven cable into an unpowered module puts under 50 uA into the dead 3V3, which rail-entry's R-3V3-BLEED holds
         under 0.4 V (through R-PU-CS only - U-ESD-SPI has no supply pin and U-RX's inputs do not conduct to VCC [Ioff, ds
-        ti_sn74lvc3g17.pdf p.5]) and stays inside U-RX's input range, which holds at VCC = 0
+        TI-SN74LVC3G17.pdf p.5]) and stays inside U-RX's input range, which holds at VCC = 0
       pass: true

@@ -7,8 +7,7 @@ if the fault stays. The panel LED hangs on its fault flag, so the LED is lit
 exactly when the fuse is delivering. This page also owns the one point where
 the isolated return meets the module's ground.
 
-Provenance marks: `[ds FILE p.N]` is a datasheet page (`datasheets/…` banked,
-`/tmp/parts/ds/…` waiting to be banked — the hand-off lists them), `[calc]`
+Provenance marks: `[ds FILE p.N]` is a datasheet page (banked under `datasheets/`), `[calc]`
 shows its arithmetic, `[sim NAME]` is a simulation in `sim/sims.yaml`.
 
 ```
@@ -37,7 +36,7 @@ shows its arithmetic, `[sim NAME]` is a simulation in `sim/sims.yaml`.
 
 `U-FUSE` is a TPS26600: a 60 V, 2 A electronic fuse with back-to-back FETs,
 150 mΩ typical and 250 mΩ maximum from IN to OUT
-`[ds /tmp/parts/ds/tps2660.pdf p.1, p.8]`. It is used at a fifth of its voltage
+`[ds TI-TPS2660.pdf p.1, p.8]`. It is used at a fifth of its voltage
 and under half its current. What each pin does here:
 
 | Pin | Name | Net | What it sets |
@@ -193,7 +192,7 @@ fuse's open-drain FLT pin lands on the same node.
 
 - FLT open (the fuse delivering): the LED runs from the output through 2.2 kΩ.
 - FLT low: the pin shunts the node to `ISO_RTN` through 85 Ω (40 to 160)
-  `[ds tps2660.pdf p.8]`. The anode sits at 0.81 V at most `[calc: 12.27 × 160
+  `[ds TI-TPS2660.pdf p.8]`. The anode sits at 0.81 V at most `[calc: 12.27 × 160
   / 2360]`, under any green LED's forward voltage. The LED is dark and the pin
   sinks 5.5 mA `[calc: 12 / 2.2 kΩ]`.
 
@@ -296,8 +295,8 @@ is +12 V and conductor 7 is `CS_MOD`: **the module's 12 V arrives on the
 instrument's `CS_MOD` pin** through its 82 Ω series resistor and into its
 clamp, about 55 mA `[calc: (12 − 7.5 V clamp) / 82 Ω]`. The fuse does not see
 a fault: 55 mA is far under its limit. Nothing on this board can tell that
-lead from a correct one. It is raised in the hand-off for
-`interfaces/spi-link` and the instrument.
+lead from a correct one. It is open on `interfaces/spi-link`, *The wrong
+lead*, which names what decides it.
 
 ## Interfaces
 
@@ -353,9 +352,9 @@ with its pin map, by `interfaces/spi-link` as `J-UMB-MOD`.
   LED row is limited to 13.5 V (`carrier/power-entry-instrument`). A divider
   on OVP could cut the fuse off between 12.62 and 13.26 V `[calc: 100 kΩ over
   10.2 kΩ, both 0.1 %: 1.17 × (1 + 9.804 × 0.998); 1.225 × (1 + 9.804 ×
-  1.002); ds tps2660.pdf p.7]`. It is not fitted: its lowest trip point is
+  1.002); ds TI-TPS2660.pdf p.7]`. It is not fitted: its lowest trip point is
   2.8 % above the converter's highest steady output and the converter's
-  step response is 3 % typical `[ds /tmp/parts/ds/traco-thl15wi.pdf p.2]`, so
+  step response is 3 % typical `[ds TRACO-THL-15WI.pdf p.2]`, so
   a load step could trip it, and a trip restarts the ramp with the instrument
   running. Decided by the owner (the failure was accepted as out of scope for
   the instrument) and, if wanted, by measuring `ISO_12V` on a scope during

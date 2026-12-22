@@ -8,7 +8,7 @@ values:
   netlist: hardware/module/cv-supply/netlist.yaml
 
 params:
-  v_p12:    {value: 11.5,  source: "P12 at J-LINK: the module's +12 V after rail-entry's PTC and Schottky [assumption until module/rail-entry states it: about 11.5 V (the architecture brief)]"}
+  v_p12:    {value: 11.5,  source: "P12 at J-LINK: the module's +12 V after rail-entry's PTC and Schottky. 11.5 V is a round working point inside module-rail-window, 0.18 V under that figure's typical; the corners below cover the whole window"}
   v_n12:    {value: -11.5, source: "N12 at J-LINK, as v_p12"}
   r_src:    {value: 0.5,   source: "what stands behind P12 at audio frequencies: rail-entry's PTC and Schottky and J-LINK's pin [assumption: 0.5 ohm; the filter's attenuation is measured from P12, so this only loads the drop]"}
   c_bulk_f: {value: 0.5,   source: "what a 10 uF 25 V X7R 1206 keeps of its marked value at 11.5 V of DC bias [from memory: about half; cv-supply.md, Open]"}
@@ -40,7 +40,7 @@ vary:
   v_fb:     {tol: [-0.025, 0.025], source: "TPS7A49 overall accuracy, +-2.5 % of VOUT over line, load and -40 to 125 C [ds TI-TPS7A49.pdf p.6]. It contains the reference's 1.176 to 1.212 V at 25 C"}
   R-FB-TOP: {tol: from-value}
   R-FB-BOT: {tol: from-value}
-  v_p12:    {tol: [-0.08, 0.09], source: "10.6 to 12.5 V at J-LINK"}
+  v_p12:    {tol: [-0.09, 0.09], source: "10.47 to 12.5 V at J-LINK: from module-rail-window's lowest (every jack shorted on a low bus behind a just-tripped PTC) to above its highest"}
 
 sims:
   - name: rails-quiet

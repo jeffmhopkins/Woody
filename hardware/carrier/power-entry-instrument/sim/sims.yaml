@@ -1,71 +1,51 @@
-# The instrument's power entry, fed since ADR 0027 from the module's isolated converter
-# (U-ISO) through the load switch and the umbilical. Two questions the page answers by
-# arithmetic: is the input LC damped against the buck's negative input resistance
-# (its Q <= 1.8 claim, which rests on C-BUCK-IN's ESR), and does the whole chain -
-# U-ISO's soft start and current limit, the LT1641, the cable, Q-INRUSH's soft start,
-# C-STRIP-BULK, the LC and the buck - start cleanly, cold, hot-plugged and re-plugged,
-# without U-ISO reaching its over-current threshold. Values from every netlist the path
-# crosses; the LT1641 is umbilical-load-switch/sim's behavioural part, and its
-# datasheet parameters are imported from there (params_from), not restated. Since #12 it
-# also sweeps U-ISO's output over its tolerance (the supply-* sims: INST_POS12 against the
-# LED row's 13.5 V and J-UMB against the TVS's 15 V), and drives the input LC with the LED
-# row's PWM (pei-pwm.cir, the led-pwm sims). Since #39 it also runs the 5 V OR (pei-or.cir,
-# the or-* sims): U-USBOR and Q-USBOR against the Matrix's USB VBUS through its D1. Run:
+# The instrument's power entry, fed from the module's isolated converter (U-ISO,
+# module/instrument-supply) through its electronic fuse (U-FUSE, module/umbilical-switch)
+# and the umbilical. What this suite answers: is the input LC damped against the buck's
+# negative input resistance (the page's Q <= 1.8 claim, which rests on C-BUCK-IN's ESR);
+# what the LED row's PWM does on the input LC (pei-pwm.cir, the led-pwm sims, #12); and
+# the 5 V OR (pei-or.cir, the or-* sims, #39): U-USBOR and Q-USBOR against the Matrix's
+# USB VBUS through its D1.
+# THE START (cold, hot-plugged, pulled and put back) IS NOT HERE since ADR 0032: it is a
+# property of the module's fuse against this circuit's input, and module/umbilical-switch/sim
+# runs it (cold-start, hot-plug, quick-replug) on this circuit's netlisted input.
+# The module end in these decks is three numbers: U-ISO's output resistance (r_bus), its
+# output capacitor (C-ISO-OUT, read from module/instrument-supply's netlist) and the fuse's
+# on-resistance (r_fuse). Run:
 #   python3 tools/sim.py run hardware/carrier/power-entry-instrument/sim
-title: Instrument power entry - input LC damping and start-up behind the load switch
+title: Instrument power entry - input LC damping, the LED row's PWM, and the 5 V OR
 values:
   netlist:
     - hardware/carrier/power-entry-instrument/netlist.yaml
-    - hardware/module/umbilical-load-switch/netlist.yaml
-    - hardware/module/power-entry/netlist.yaml
+    # C-ISO-OUT, the capacitor behind the fuse
+    - hardware/module/instrument-supply/netlist.yaml
     # the LEDs' count (n:D-LED), for pei-pwm.cir
     - hardware/carrier/led-strip-drive/netlist.yaml
-params_from: [hardware/module/umbilical-load-switch/sim/sims.yaml]
-include: [hardware/module/umbilical-load-switch/sim/lt1641.inc]
 
 params:
-  # --- the parts umbilical-load-switch/sim assumed, now chosen
-  r_dson:  {value: 0.0035, source: "Q-LOADSW, PSMN2R0-30YLE: R_DS(on) 3.5 mohm max at V_GS 4.5 V, 25 C [datasheets/discrete-and-power/NEXPERIA-PSMN2R0-30YLE.pdf p.4]"}
-  v_th:    {value: 1.7, source: "its V_GS(th), 1.3/1.7/2.15 V [same, p.4]"}
-  c_iss:   {value: 5.2e-9, source: "its C_iss, 5217 pF typical [same, p.5]"}
-  # --- U-ISO
-  t_iso:   {value: 12.0e-3, source: "U-ISO's start-up time, 8 ms typical, 16 ms max [datasheets/discrete-and-power/RECOM-RPA20-AW.pdf PD-2]: the output ramp (vary)"}
-  i_ocp:   {value: 1.837, source: "U-ISO's over-current protection, 110-160 % of 1.67 A, hiccup [same, PD-5]: its lowest threshold, 1.84 A [calc: 1.1 x 1.67]. The source is clamped there; the run asks whether the start ever reaches it"}
-  esr_iso: {value: 0.1, source: "C-ISO-OUT's ESR [assumption: an electrolytic's, 0.05-0.3 ohm]"}
+  # --- the module end (ADR 0032): U-ISO behind its output capacitor, and the fuse, on
+  v_bus:   {value: 12.0, source: "U-ISO's output, 12 V nominal (figure iso-supply, module/instrument-supply) (vary)"}
+  r_bus:   {value: 0.02, source: "U-ISO's output resistance inside regulation, as module/instrument-supply/sim takes it [calc there: 0.2 % load regulation of 12 V over 1.25 A]. A resistance, not the converter's loop"}
+  r_fuse:  {value: 0.15, source: "U-FUSE (TPS26600) IN to OUT, on: 150 mohm typ, 250 mohm max [ds TI-TPS2660.pdf, as module/umbilical-switch/sim takes it] (vary)"}
+  esr_iso: {value: 0.26, source: "C-ISO-OUT's ESR (UCM1E101MCL1GS, the part C-BUCK-IN is): 0.26 ohm max at 100 kHz [datasheets/discrete-and-power/NICHICON-UCM-SERIES-UCM1E101MCL1GS.pdf p.2]; C-ISO-OUTC's 10 uF ceramic beside it is left out"}
   # --- the umbilical, one conductor each way
   r_cable: {value: 0.18, source: "2 m at Belden 1752A's 90 ohm/km max, 24 AWG [datasheets/connectors/BELDEN-1752A-CAT5E-PATCH-24AWG-STRANDED.pdf p.1]; CABLE-UMB's gauge is open, 26-28 AWG is 1.6-2.6x (vary)"}
   l_cable: {value: 0.95e-6, source: "2 m of pair 3/6: the pair's loop inductance Z_diff/v = 100 ohm / (0.70 c) = 0.48 uH/m [calc, same datasheet], half in each leg"}
   # --- the instrument
   esr_strip: {value: 0.028, source: "ONE C-STRIP-BULK can (MA25V220M6X8, two in parallel: r_strip, c_strip): 28 mohm max at 100 kHz; tan d 0.10 at 120 Hz is 0.60 ohm [calc: 0.10 / (2 pi 120 Hz x 220 uF)] [datasheets/discrete-and-power/JIERR-MA-SERIES-MA25V220M6X8.pdf p.3]; maxima only (vary)"}
   esr_buck: {value: 0.26, source: "C-BUCK-IN (UCM1E101MCL1GS): 0.26 ohm max at 100 kHz, 1.86 ohm (tan d 0.14) at 120 Hz [datasheets/discrete-and-power/NICHICON-UCM-SERIES-UCM1E101MCL1GS.pdf p.2, as the page reads it]. MAXIMA ONLY: a real part sits below them, so the low end is swept to a third of the 100 kHz figure [assumption] (vary)"}
-  r_lbin:  {value: 0.05, source: "L-BUCK-IN's DCR [assumption, as umbilical-load-switch/sim]"}
+  r_lbin:  {value: 0.05, source: "L-BUCK-IN's DCR [assumption]"}
   p_buck:  {value: 1.256, source: "the buck's input power at typical play: 226 mA x 5 V / 0.90 [calc from umbilical-current's derivation, ADR 0005]"}
   i_12:    {value: 0.248, source: "the 12 V loads at typical play, 248 mA (umbilical-current's derivation, ADR 0005; thirteen LEDs since the second ADR 0028 amendment of 2026-10-03): the LEDs' lit share and the analog block"}
   v_on:    {value: 8.0, source: "the R-78E5.0-1.0's input minimum, 8 V [datasheets/discrete-and-power/R-78E5.0-1.0.pdf p.1]: the buck modelled as drawing its power from there up (no UVLO hysteresis is published)"}
   v_nom:   {value: 11.4, source: "the buck's input at typical play, the page's 11.4 V"}
-  t_end:   {value: 0.6}
-  # --- the hot-plug inrush limiter (Q-INRUSH, AO3401A) and J-UMB's node
-  vto_q:   {value: -0.9, source: "Q-INRUSH's V_GS(th), -0.5/-0.9/-1.3 V [datasheets/discrete-and-power/AOS-AO3401A.pdf p.2] (vary)"}
-  r_on_q:  {value: 0.06, source: "its R_DS(on), 60 mohm max at V_GS -4.5 V [same, p.2]: the level-1 kp is fitted there"}
-  r_on_z:  {value: 0.041, source: "its R_DS(on) in input-z, on: 41 mohm typ at -10 V [same, p.2], the lowest the datasheet gives, so the least damping"}
-  c_iss_q: {value: 645.0e-12, source: "its C_iss, 645 pF typ [same, p.2], gate to source"}
-  c_rss_q: {value: 55.0e-12, source: "its C_rss, 55 pF typ [same, p.2], gate to drain"}
-  is_body_q: {value: 1.7e-12, source: "its body diode: V_SD 0.7 V typ at 1 A [same, p.2] with n = 1 [calc: 1 A / exp(0.7 / 0.02585)]"}
-  is_rst:  {value: 2.5e-9, source: "D-INRUSH-RST, 1N4148W: V_F 0.715 V max at 1 mA, 0.855 V max at 10 mA [datasheets/discrete-and-power/SEMTECH-1N4148W-SOD123.pdf p.1]; is 2.5 nA with n 1.9 gives 0.63 and 0.75 V [calc], under both"}
-  n_rst:   {value: 1.9, source: "its emission coefficient, with is_rst"}
-  c_tvs:   {value: 1.0e-9, source: "D-TVS-PWR's junction capacitance, SMAJ15A: ~1000 pF uni-directional at 0 V for a 17 V V_BR, ~300 pF at its standoff [datasheets/discrete-and-power/LITTELFUSE-SMAJ-SERIES-SMAJ15A.pdf p.4 Figure 5, read off the curve] (vary)"}
-  r_tvs:   {value: 0.5, source: "its leads and pads [assumption; a solver aid]"}
-  c_arc:   {value: 1.0e-9, source: "across the +12 V contact while it is open [assumption: only so the solver can open it with current flowing]"}
-  r_arc:   {value: 100.0, source: "in series with c_arc [assumption, as c_arc]"}
-  t_plug:  {value: 1.0e-4, source: "a hot-plug's contact, 100 us into the run"}
-  t_un:    {value: 10.0, source: "the plug pulled: after the run unless a sim sets it"}
-  t_re:    {value: 11.0, source: "the plug put back: after the run unless a sim sets it"}
+  # --- Q-INRUSH (AO3401A), on
+  r_on_z:  {value: 0.041, source: "its R_DS(on) in input-z, on: 41 mohm typ at -10 V [datasheets/discrete-and-power/AOS-AO3401A.pdf p.2], the lowest the datasheet gives, so the least damping"}
   # --- pei-pwm.cir: the LED row's PWM on the input LC, at the operating point (#12 item 4)
-  pw_i_swing: {value: 0.195, source: "the LEDs' swing, blanked to full white: 0.195 A, every WS2815B-V1 (n:D-LED, thirteen) at full white, the top of led-row-current (blocked on E6; a register range, so the top is written here and moves with it by hand); 0.367 A, ADR 0005's quiescent-to-clamp-legal-worst swing - the two module/power-entry/sim's led-pwm sweeps (sweep)"}
-  pw_i_q_led: {value: 2.0e-3, source: "one WS2815B-V1 blanked, 'Quiescent Current < 2mA' [datasheets/led/WS2815B-V1.pdf p.3]: its maximum, as module/power-entry/sim takes it"}
+  pw_i_swing: {value: 0.195, source: "the LEDs' swing, blanked to full white: 0.195 A, every WS2815B-V1 (n:D-LED, thirteen) at full white, the top of led-row-current (blocked on E6; a register range, so the top is written here and moves with it by hand); 0.367 A, ADR 0005's quiescent-to-clamp-legal-worst swing - the two that module/instrument-supply/sim's led-pwm sweeps (sweep)"}
+  pw_i_q_led: {value: 2.0e-3, source: "one WS2815B-V1 blanked, 'Quiescent Current < 2mA' [datasheets/led/WS2815B-V1.pdf p.3]: its maximum, as module/instrument-supply/sim takes it"}
   pw_f:   {value: 2000.0, source: "the WS2815B-V1's PWM: 'scan frequency is of 2KHz' and 'Refresh Frequency updates to 4KHz' [datasheets/led/WS2815B-V1.pdf p.1]; no tolerance is published, so the sims sweep 2-4 kHz and the input LC's 3.39 kHz inside it (sweep)"}
-  pw_duty:   {value: 0.5, source: "the pulse's duty; 0.5 puts the most current in the fundamental, as module/power-entry/sim's led-pwm takes it"}
-  pw_t_edge:  {value: 1.0e-6, source: "the pulse's edges [assumption, as module/power-entry/sim: the datasheet gives none for the 12 V current]"}
+  pw_duty:   {value: 0.5, source: "the pulse's duty; 0.5 puts the most current in the fundamental, as module/instrument-supply/sim's led-pwm takes it"}
+  pw_t_edge:  {value: 1.0e-6, source: "the pulse's edges [assumption: the datasheet gives none for the 12 V current]"}
   pw_p_mx:    {value: 0.0, source: "the buck's input power swinging in phase with the row: 0 (the row alone), or the Matrix and dev board from typical play to the 5 V rail's clamp-legal worst, (780 - 226) mA x 5 V / 0.90 = 3.08 W [calc: 780 mA the top of power-entry-instrument.md's 'one buck' row, 226 mA typical play, ADR 0005] - in phase at the row's frequency, which the Matrix's own LEDs need not be: an upper bound (sim led-pwm-matrix sets it)"}
   pw_t_start: {value: 5.0e-3, source: "the PWM starts 5 ms into the run, from the operating point"}
   pw_t_end: {value: 30.0e-3, source: "the run's end; the ripple is read over its last pw_t_win, 25 ms after the PWM starts (the LC rings down in under 1 ms at Q < 4; C-STRIP-BULK behind the cable in ~0.2 ms)"}
@@ -73,7 +53,7 @@ params:
 
   # --- pei-or.cir: the 5 V OR (#39), U-USBOR (LM74700-Q1) and Q-USBOR (DMN3404L) in place of
   # D-USBOR's SS14, against the Matrix's USB-C VBUS through its own D1. Prefixed or_ because
-  # module/power-entry/sim and interfaces/system/sim import this file's params.
+  # another suite may import this file's params.
   or_v_buck: {value: 5.0, source: "U-BUCK-A's output: R-78E5.0-1.0 output accuracy +/-5.0 % max and load regulation +/-1.5 % max (10-100 % load) [datasheets/discrete-and-power/R-78E5.0-1.0.pdf p.2], STACKED [assumption: the datasheet does not say whether the accuracy includes the load regulation]; its line regulation, +/-1 % over 8-28 V, is taken as nothing over this input's ~1 V [assumption] (vary)"}
   or_r_buck: {value: 0.01, source: "the converter's output resistance inside regulation [assumption]; its load regulation is in or_v_buck's range. A voltage source, so it SINKS: a FET conducting backwards shows as current into it"}
   or_t_bk0: {value: 1.0, source: "when the buck starts to fall (the rack unplugged): after the run unless a sim sets it"}
@@ -112,16 +92,10 @@ derived:
   # C-STRIP-BULK is two cans of one row in parallel (#19): every deck takes the pair
   c_strip: "v['C-STRIP-BULK'] * v['n:C-STRIP-BULK']"
   r_strip: "v['esr_strip'] / v['n:C-STRIP-BULK']"
-  v_set0: "0.0 if v['cold'] else v['v_bus']"
-  plug0: "1.0 if v['cold'] else 0.0"
-  t_plug1: "v['t_plug'] + 1e-9"
-  t_un1: "v['t_un'] + 1e-9"
-  t_re1: "v['t_re'] + 1e-9"
-  kp_q: "1.0 / (v['r_on_q'] * (4.5 + v['vto_q']))"
   r_neg: "v['v_nom']**2 / v['p_buck']"
-  # (the pw_ names are pei-pwm.cir's; prefixed because module/power-entry/sim and
-  # interfaces/system/sim import this file's params and derived, and have their own)
-  pw_r_sw: "v.get('R-ILIM', 0.0) + v['r_dson']"
+  # (the pw_ names are pei-pwm.cir's; prefixed because another suite may import
+  # this file's params and derived, and have its own)
+  pw_r_sw: "v['r_fuse']"
   pw_t_period: "1.0 / v['pw_f']"
   pw_t_high: "min(v['pw_duty'] / v['pw_f'] - v['pw_t_edge'], 1.0 / v['pw_f'] - 2.0 * v['pw_t_edge'])"
   pw_i_row_q: "v.get('n:D-LED', 0.0) * v['pw_i_q_led']"
@@ -134,25 +108,17 @@ derived:
   or_kp: "1.0 / (v['or_rds'] * (10.0 - v['or_vth']))"
   or_r_rib: "0.34 * v['or_len_rib'] * (1.0 / 3.0 + 1.0 / 4.0)"
 vary:
-  v_bus:  {tol: [-0.031, 0.031], source: "U-ISO's output: +/-3.1 %, as umbilical-load-switch/sim varies it (RECOM-RPA20-AW.pdf PD-5: accuracy 2.0 % + line 0.2 % + load 0.1 % + tempco 0.02 %/K x 40 K)"}
+  v_bus:  {tol: [-0.031, 0.031], source: "U-ISO's output: +/-3.1 %, wider than figure iso-supply's window (a bound)"}
+  r_fuse: {tol: [0.0, 0.67], source: "to its 250 mohm maximum"}
   esr_buck: {tol: [-0.667, 6.15], source: "0.087 ohm (a third of the 100 kHz maximum) to 1.86 ohm (the 120 Hz maximum)"}
   esr_strip: {tol: [-0.5, 20.5], source: "half the 100 kHz maximum [assumption, as for the part it replaced] to the 120 Hz maximum, 0.60 ohm"}
   r_cable: {tol: [0.0, 1.6]}
-  t_iso:  {tol: [-0.333, 0.333], source: "8 and 16 ms about 12"}
-  # the LT1641's datasheet spreads, as umbilical-load-switch/sim varies them (LT1641.pdf p.2)
-  igate:  {tol: [-0.5, 1.0], source: "I_GATEUP 5 and 20 uA about 10"}
-  itup:   {tol: [-0.7, 0.65], source: "I_TIMERUP 24 and 132 uA about 80"}
-  vhi:    {tol: [-0.1702, 0.1702], source: "V_SENSETRIP 39 and 55 mV about 47"}
-  vto_q:  {tol: [-0.4444, 0.4444], source: "Q-INRUSH's V_GS(th), -0.5 and -1.3 V about -0.9"}
-  C-INRUSH-GD: {tol: [-0.3, 0.1], source: "X7R 10 %, and down to 30 % under at 6-12 V of bias [assumption: an 0805 X7R's DC-bias loss]; less capacitance is a faster ramp"}
-  c_tvs:  {tol: [-0.7, 0.0], source: "300 pF at the standoff to 1000 pF at 0 V"}
-  R-ILIM: {tol: from-value, source: "its value field's 1 % (umbilical-load-switch netlist): the limit, V_SENSETRIP / R-ILIM, moves with it"}
-  dvg:    {tol: [0.0, 2.3333], source: "dV_GATE from its 4.5 V minimum [LT1641.pdf p.2] to 15 V, where D-GATE-CLAMP holds V_GS (the pump's 18 V maximum is above it): the load switch's V_GS before a plug, which its limit has to pull back from"}
+
 sims:
   - name: input-z
     # the impedance at C-BUCK-IN: its peak against the buck's negative input resistance
     deck: pei-z.cir
-    vary: [esr_buck, esr_strip, r_cable]
+    vary: [esr_buck, esr_strip, r_cable, r_fuse]
     measures: [z_peak, f_peak, z_edge, margin]
     # WINDOW EDGES (#5 minor): a maximum read on an AC sweep's first or last point is that
     # end of the curve, not a resonance - *_edge says which (1 = the maximum IS an end
@@ -165,122 +131,6 @@ sims:
     asserts:
       - expr: "min['margin'] > 20"
         why: "the input's impedance peak stays over 20x (26 dB) below the buck's -V^2/P = 103 ohm at every ESR and cable corner - the page's '120x, worst case' is on the page's own model; this one adds C-STRIP-BULK ahead of the LC and the cable behind it, and lets C-BUCK-IN's ESR fall below its datasheet maximum"
-  - name: cold-start
-    # the rack powers up with the instrument plugged in
-    deck: pei-start.cir
-    set: {cold: 1}
-    vary: [igate, itup, t_iso, r_cable, vto_q, R-ILIM]
-    measures: [latched, t_up, i_iso_peak, t_at_ocp, v_in_peak, v_buck_fallback, vcc_min, timer_peak]
-    post: &start_post
-      latched: "peak(w['latch'], 0, p['t_end'])"
-      t_up: "cross(w['vinst'], 0.9 * p['v_bus'], 0)"
-      i_iso_peak: "peak(w['iiso'], 0, p['t_end'])"
-      # how long U-ISO sits at its current limit: first entry to first exit (0 if never)
-      t_at_ocp: "(min(cross(w['iiso'], 0.99 * p['i_ocp'], cross(w['iiso'], 0.99 * p['i_ocp'], 0) + 1e-9), p['t_end']) - cross(w['iiso'], 0.99 * p['i_ocp'], 0)) if peak(w['iiso'], 0, p['t_end']) > 0.99 * p['i_ocp'] else 0.0"
-      vcc_min: "trough(w['vcc'], 0.05, p['t_end']) if p['cold'] else trough(w['vcc'], 1e-5, p['t_end'])"
-      v_in_peak: "peak(w['vin'], 0, p['t_end'])"
-      # once the buck is drawing (its input past v_on + 0.25 V, the load fully on), how far
-      # its input ever falls back below its own running maximum: 0 if it rises monotonically.
-      # (#12 item 7: the trough this replaced started its window at v_on + 1 V and so read
-      # 9.00 V at every corner - a sag from 11.4 V to 8.6 V would have passed)
-      v_buck_fallback: "backswing(w['vinst'], p['v_on'] + 0.25, True, 0, p['t_end'])"
-      v_pos12_peak: "peak(w['vpos12'], 0, p['t_end'])"
-      # the LT1641's fault timer: it ramps only while the current limit is active, and
-      # latches at 1.233 V [LT1641.pdf p.5] - the page's C-TIMER sizing, on this topology
-      timer_peak: "peak(w['timer'], 0, p['t_end'])"
-    asserts: &start_asserts
-      - expr: "max['latched'] < 0.5"
-        why: "the start completes without the LT1641's fault latch at every corner"
-      - expr: "max['i_iso_peak'] < 0.999 * p['i_ocp']"
-        why: "U-ISO's current never reaches its lowest over-current threshold (1.84 A, hiccup), so the converter's own limit never interrupts the start"
-      - expr: "max['v_buck_fallback'] < 0.25"
-        why: "once the buck is running its input never falls back towards its 8 V minimum: no start-stop chatter as the constant-power load comes on through the cable and the LC. It passed v_on + 0.25 V with the load fully on, so a fall-back under 0.25 V from any later maximum keeps it above v_on - strict: any sag at all after the start reads here"
-      - expr: "max['v_in_peak'] < 15.0"
-        why: "no overshoot at the instrument's input reaches D-TVS-PWR's 15 V standoff (SMAJ15A)"
-      - expr: "max['timer_peak'] < 0.5 * 1.233"
-        why: "C-TIMER-LOADSW's sizing (umbilical-load-switch.md, 'The two capacitors'): the fault TIMER rises under half its 1.233 V threshold at every corner, R-ILIM's 1 % and the fastest TIMER pull-up among them - the 2x the page asks of worst-case silicon, on the circuit as built (Q-INRUSH and the cable in)"
-  - name: hot-plug
-    # the module running, its FET enhanced with nothing on its output; the +12 V conductor
-    # makes contact at t_plug. Q-INRUSH's corners (threshold, Miller capacitor, the TVS's
-    # capacitance at J-UMB) on top of the LT1641's
-    deck: pei-start.cir
-    set: {cold: 0}
-    vary: [igate, vhi, r_cable, vto_q, C-INRUSH-GD, c_tvs, R-ILIM]
-    measures: [latched, t_up, i_iso_peak, t_at_ocp, v_in_peak, v_buck_fallback, vcc_min, p_q_peak, timer_peak]
-    post:
-      <<: *start_post
-      p_q_peak: "peak(w['pq'], 0, p['t_end'])"
-    asserts:
-      - expr: "max['latched'] < 0.5"
-        why: "the start completes without the LT1641's fault latch at every corner"
-      - expr: "max['i_iso_peak'] < 0.5 * p['i_ocp']"
-        why: "U-ISO stays under HALF its lowest over-current threshold (1.84 A, hiccup) on a hot-plug at every corner: Q-INRUSH keeps everything that holds charge behind a Miller ramp, so the already-enhanced load switch sees only J-UMB's node - the TVS's capacitance and the gate network - and then the ramp's current and the loads"
-      - expr: "min['vcc_min'] > 9.90"
-        why: "VCC at the load switch stays above the ON divider's worst-case turn-off, 9.90 V (umbilical-load-switch.md, 'The ON pin'), so the start is never interrupted by its own supply"
-      - expr: "max['v_buck_fallback'] < 0.25 and max['v_in_peak'] < 15.0"
-        why: "the buck's input never falls back towards its minimum once running, and the ring at J-UMB when the plug makes contact stays under D-TVS-PWR's 15 V standoff (R-INRUSH-GD damps it)"
-      - expr: "max['timer_peak'] < 0.5 * 1.233"
-        why: "the hot-plug sizing case: the fault TIMER rises under half its 1.233 V threshold at every corner, R-ILIM's 1 % among them"
-      - expr: "max['p_q_peak'] < 3.0"
-        why: "Q-INRUSH's dissipation during the ramp peaks under 3 W at every corner, a quarter of the AO3401A's single-pulse rating at 50 ms (~12 W, AOS-AO3401A.pdf p.4 Figure 10, read off the curve)"
-  - name: replug-late
-    # running, the plug pulled at 0.8 s and put back 200 ms later: the instrument's
-    # capacitors have drained and D-INRUSH-RST has reset the gate
-    deck: pei-start.cir
-    set: {cold: 0, t_un: 0.8, t_re: 1.0, t_end: 1.5}
-    vary: [r_cable, vto_q, R-ILIM]
-    measures: [latched, i_iso_peak, t_at_ocp, vcc_min, timer_peak]
-    post: *start_post
-    asserts:
-      - expr: "max['latched'] < 0.5 and max['i_iso_peak'] < 0.5 * p['i_ocp']"
-        why: "a replug once the instrument has drained starts from off, as a first plug-in does: U-ISO under half its over-current threshold, no fault latch"
-  - name: replug-early
-    # the plug pulled at 0.8 s and put back 30 ms later, with the bulk half drained
-    deck: pei-start.cir
-    set: {cold: 0, t_un: 0.8, t_re: 0.83, t_end: 1.3}
-    vary: [r_cable, vto_q, igate, vhi, dvg, R-ILIM]
-    measures: [latched, i_iso_peak, t_at_ocp, vcc_min, timer_peak]
-    post: *start_post
-    asserts:
-      - expr: "max['latched'] < 0.5 and min['vcc_min'] > 9.90"
-        why: "the restart completes without the fault latch and VCC stays above the ON pin's turn-off"
-      - expr: "min['i_iso_peak'] > 0.99 * p['i_ocp']"
-        why: "RECORDED HAZARD, not a requirement: put back within tens of milliseconds, while the bulk still holds a few volts, Q-INRUSH is still enhanced (C-INRUSH-GS holds its V_GS) and the replug reaches U-ISO's lowest over-current threshold for t_at_ocp, as every hot-plug did before Q-INRUSH. How long the window lasts depends on how fast the instrument drains, which the model's loads set: the bench at E6 decides. If this starts failing the window is gone"
-  # --- #12 item 1: U-ISO's output across its tolerance. The sims above run at its nominal
-  # 12.000 V; these move it +/-3.1 % on top of each start's own corners, and read the two
-  # nodes whose limits are absolute: INST_POS12, which is the LED row's VDD (WS2815B-V1
-  # 13.5 V absolute maximum), and J-UMB's +12 V pin against D-TVS-PWR's 15 V standoff.
-  - name: supply-cold-start
-    deck: pei-start.cir
-    set: {cold: 1}
-    vary: [v_bus, igate, itup, t_iso, r_cable, vto_q]
-    measures: [latched, i_iso_peak, v_in_peak, v_pos12_peak, v_buck_fallback]
-    post: *start_post
-    asserts: &supply_asserts
-      - expr: "max['v_pos12_peak'] < 13.5"
-        why: "INST_POS12 - every WS2815B-V1's VDD, on it directly - stays under their 13.5 V absolute maximum [datasheets/led/WS2815B-V1.pdf, Absolute Maximum Ratings: VDD +9.5~+13.5 V] at U-ISO's +3.1 % and every start corner"
-      - expr: "max['v_in_peak'] < 15.0"
-        why: "J-UMB's +12 V pin stays under D-TVS-PWR's 15 V standoff (SMAJ15A) at U-ISO's +3.1 % and every start corner"
-      - expr: "max['latched'] < 0.5 and max['i_iso_peak'] < 0.999 * p['i_ocp'] and max['v_buck_fallback'] < 0.25"
-        why: "and the start still completes at either end of U-ISO's tolerance: no fault latch, U-ISO under its over-current threshold, the buck's input never falling back"
-  - name: supply-hot-plug
-    deck: pei-start.cir
-    set: {cold: 0}
-    vary: [v_bus, igate, vhi, r_cable, vto_q, C-INRUSH-GD, c_tvs]
-    measures: [latched, i_iso_peak, v_in_peak, v_pos12_peak, v_buck_fallback]
-    post: *start_post
-    asserts: *supply_asserts
-  - name: supply-replug-late
-    deck: pei-start.cir
-    set: {cold: 0, t_un: 0.8, t_re: 1.0, t_end: 1.5}
-    vary: [v_bus, r_cable, vto_q]
-    measures: [latched, i_iso_peak, v_in_peak, v_pos12_peak]
-    post: *start_post
-    asserts:
-      - expr: "max['v_pos12_peak'] < 13.5 and max['v_in_peak'] < 15.0"
-        why: "a replug once drained, at either end of U-ISO's tolerance: INST_POS12 under the WS2815B-V1's 13.5 V absolute maximum and J-UMB under D-TVS-PWR's 15 V standoff"
-      - expr: "max['latched'] < 0.5 and max['i_iso_peak'] < 0.5 * p['i_ocp']"
-        why: "and it still starts from off as a first plug-in does"
   # --- #12 item 4: the LED row's PWM on the input LC (L-BUCK-IN/C-BUCK-IN, f0 = 3.39 kHz,
   # inside the WS2815B-V1's 2-4 kHz). input-z checks the LC's small-signal peak against the
   # buck's negative resistance; these drive it with the row's current, in phase at half

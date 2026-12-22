@@ -39,8 +39,8 @@ negotiable without revisiting those:
 - **Per-channel smoothing in software**, not in the analog filter. The
   instrument's analog filter (`C-AA-ADC`, the 1.5 kHz setting) is fixed;
   firmware knows what each channel carries. The module's breath band-limit is
-  a panel toggle (500 Hz / 1.5 kHz / wide, ADR 0003, *Amendment, 2026-10-04*)
-  that firmware neither sees nor sets: it acts on the jack, not on the ADC.
+  a switch on its board (`breath-bw-corners`, ADR 0032) that firmware neither
+  sees nor sets: it acts on the jack, not on the ADC.
 - **Nothing expressive touches the ESP32's internal ADC.** It is noisy and
   nonlinear, and breath drives a 0–10V output where that shows.
 - **The radio is off whenever the output loop runs.** Wi-Fi is started only in
@@ -59,42 +59,45 @@ negotiable without revisiting those:
 The design review found this by one route and two diagnostics findings arrived
 at it from the opposite direction, so it is worth stating the case once.
 
-The mod channels are `Vout = 4·Vdac − 3·V_ref`, with `V_ref` the shared
-**3.3333 V** from DAC channel 7 — **refreshed every pass, like the other five** (ADR 0006, corrected 2026-09-21). *(The
-value changed with the two-resistor redraw in `mod-channels.md`; writing the
-old 2.5 V into channel 7 against the current 10 k/30 k network gives a
-−7.5…+12.5 V window — wrong span, and it clips positive.)* When `CLR` is
-asserted, every DAC channel including channel 7 goes to zero scale. Firmware
-then rewrites the five signal channels, because those are the ones it thinks of
-as signals, and `Voffset` stays at 0. Every mod jack pins at `4 × Vdac`
-≈ +11.45 V and stays there.
+The module's DAC holds state firmware cannot see: its gain register, its
+configuration, and seven outputs, one of which is not a signal at all. A mod
+jack is the difference between its own channel and a shared offset channel
+(`mod-transfer`; which output is which is `dac-channel-map`). The DAC's
+power-on reset puts every register back to its default — on every rack
+power-up, and on any dip of its supply. Firmware that then rewrites only the
+channels it thinks of as signals leaves the gain, the configuration and the
+offset channel at whatever the reset left, and with no `MISO` it can never
+find out. What each jack does in that state is on
+`hardware/module/dac/dac.md`, *Power-on*.
 
-**`CLR` is asserted by two things, and neither of them is optional.** The
-DAC's own **power-on reset**, which fires on every rack power-up — so this is
-not a fault case, it is the boot path. And the **`LK-CLR` solder pad**
-(`bom.csv`), which asserts `CLR` by hand and exists precisely so that E7–E10
-can drive the module into this state deliberately. *(This paragraph said "when
-the module watchdog asserts `CLR`" until 2026-09-21. The 74HC123 frame watchdog
-is deleted — `digital-and-supervision.md` — and the rule below is the most
-load-bearing firmware constraint in the repo, so its stated cause had to be one
-that still exists. A reader who checks the old premise, finds the watchdog
-gone, and relaxes the rule reintroduces +11.45 V on four jacks.)*
+**So every pass writes every held output, and the start-up frames are
+re-sent on a slow period.** The frames, their order, the wait before the
+first, and the refresh period are on `hardware/module/dac/dac.md`, *Frames*
+and *Start-up writes*; this page does not restate them. The reset is not a
+fault case; it is the boot path, and the module can be powered after the
+instrument: firmware cannot tell whether the module is up (no line comes
+back) and must simply keep writing.
 
-With no `MISO` this is undetectable, and it survives until the next power
-cycle. The same shape of bug is latent in every other register the DAC holds
-that firmware writes once: the internal-reference enable, and the clear-code
-register itself.
+The cost is already paid: `loop-budget` books six DAC frames per pass —
+pitch, four mods and the breath zero. The offset channel and the start-up
+frames ride the slow refresh.
 
-The fix costs nothing. **The latency budget already books six DAC words per
-pass while five are written**, so the sixth channel fits inside a budget that
-was already paid — and refreshing the reference-enable and clear-code registers
-periodically costs a word every few thousand passes.
+**Breath's audio never passes through the DAC**: it goes down the umbilical
+as an analog pair and is shaped by analog parts. **Its zero does.** There is
+no trimmer on the module (ADR 0032): the receiver's reference is a DAC
+output, and firmware sets it from its own ADC reading of the sensor at rest.
+The rule, the margin it must leave and the direction it must never err in
+are on `hardware/module/breath-receive/breath-receive.md`, *Zero*
+(`breath-link-gain`, `breath-zero-margin`). Rewrite it only while no breath
+is present. The module's GAIN, CURVE and OFFSET are analog and invisible to
+firmware; the instrument's own ADC is the only measurement of breath it has.
 
-**Breath is outside all of this.** It never passes through the DAC, and since
-the in-amp's `REF` pin is grounded rather than driven by a firmware zero
-(ADR 0003), no DAC register touches the breath jack at all. Firmware's breath
-zero is a subtraction applied to its own ADC copy — the representation it can
-actually measure — and never leaves the instrument.
+**Calibration lives in firmware.** With no trimmers, the pitch jack's gain
+and offset and each mod jack's are corrected by a table measured once per
+module (`pitch-transfer`, `pitch-cents-budget`, `mod-transfer`: each page
+states what the uncalibrated output is and how many points the correction
+needs). The table belongs to the module, so an instrument moved to another
+module needs that module's table.
 
 ## What the hardware requires of firmware
 
@@ -116,26 +119,19 @@ hosts*). Pins: `SCLK` IO35, `MOSI` IO36, `CS_MOD` IO34, `MISO` IO37 (the ADC's
 - **Fix IO35 and IO36's drive strength in code**, at the default or below,
   never the maximum: the breath ADC hangs on a long branch of both lines
   behind `R-ADC-SER` (`hardware/carrier/breath-adc/breath-adc.md`).
-- **DAC8568 (`CS_MOD`): SPI mode 1** (CPOL 0, CPHA 1), **2 MHz**, one 32-bit
-  frame per transaction, six frames per pass. The DAC clocks `DIN` on `SCLK`'s
-  falling edge `[ds DAC8568CIPW.pdf p.6]`, so the host must launch on the
-  rising one; mode 0 would change `DIN` on the edge the DAC samples.
-- **`CS_MOD` timing at the pads** — the receiver's RC delays a falling edge
-  far more than a rising one, so `CS_MOD` needs margin the DAC's own table
-  does not show. `interfaces/spi-link/sim` `frame-timing` holds the DAC's
-  t1, t4, t5, t8 and its clock and data times at its pins, at every corner,
-  when firmware keeps all three of these:
-  - `CS_MOD` falls **no later than** `SCLK`'s first rising edge;
-  - `CS_MOD` stays low **at least 250 ns after `SCLK`'s last falling edge**;
-  - `CS_MOD` stays high **at least 250 ns** between two frames.
-
-  Released on the last falling edge, `SYNC` rises before that edge reaches
-  the DAC and the frame is lost (`frame-timing-cs-released-at-last-edge`).
-  In ESP-IDF terms `cs_ena_posttrans` ≥ 1 is one bit, 500 ns at 2 MHz
+- **The module's DAC (`CS_MOD`): `spi-frame-contract`**, owned by
+  `hardware/module/spi-receive/spi-receive.md`, *What firmware must hold*:
+  the mode, the clock, the frame length and three intervals on `CS_MOD`
+  against `SCLK`, which the receiver's filter makes tighter than the DAC's
+  own table shows. Six frames per pass. Released on the last falling edge,
+  `CS_MOD` reaches the DAC before that edge does and the frame is lost. In
+  ESP-IDF terms `cs_ena_posttrans` ≥ 1 is one bit time
   `[from memory: spi_device_interface_config_t]`; whatever the setting, **E11
-  confirms the three intervals with a logic analyser at the pads and at the
+  confirms the intervals with a logic analyser at the pads and at the
   DAC's pins**, because how the S3 places `CS` against the last edge in
   mode 1 is not in any banked document.
+- **Idle levels**: `SCLK` and `MOSI` low, `CS_MOD` high
+  (`spi-receive.md`, *At rest and off*).
 - **MCP3202 (`CS_ADC`): its own clock, 0.9 MHz** (`spi-link.md`, *The MCP3202
   cannot run at 2 MHz*: ESP-IDF sets the clock per device), **mode 0,0 or
   1,1** `[ds MCP3202-CI-SN.pdf p.1]`, a 24-clock (three-byte) transaction
@@ -152,9 +148,13 @@ hosts*). Pins: `SCLK` IO35, `MOSI` IO36, `CS_MOD` IO34, `MISO` IO37 (the ADC's
 - **Polling transactions on an acquired bus.** With interrupt-driven
   transactions the loop does not close at 4 kHz (`loop-budget`, owned by
   `docs/reference/latency-budget.md`).
-- **Refresh all six DAC words every pass**, and the DAC's control registers
-  periodically (*Why statelessness*, above). `MISO` is not on the umbilical;
-  nothing reads the DAC back.
+- **Refresh all six DAC outputs every pass**, and the DAC's start-up frames
+  and offset channel periodically (*Why statelessness*, above). `MISO` is not
+  on the umbilical; nothing reads the DAC back.
+- **Ramp large, slow LED brightness steps.** The row's PWM is filtered
+  before it reaches the rack; a slow pattern at full swing is not
+  (`hardware/module/instrument-supply/instrument-supply.md`, *What the
+  instrument's lights do to the rack*; `led-pwm-rail-ripple`).
 
 ### SPI3 — the key chain
 

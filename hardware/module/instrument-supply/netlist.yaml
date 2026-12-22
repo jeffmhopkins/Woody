@@ -24,7 +24,7 @@ components:
   L-CM-ISO:
     value: SRF0905-102Y
     pins: [1, 2, 3, 4]
-    note: "Windings 1-4 and 2-3, dots at 1 and 2 [ds bourns-srf0905.pdf p.1]: both dotted ends on the rack side"
+    note: "Windings 1-4 and 2-3, dots at 1 and 2 [ds BOURNS-SRF0905.pdf p.1]: both dotted ends on the rack side"
   L-ISO-DM:
     value: 22uH
     pins: [1, 2]
@@ -39,7 +39,7 @@ components:
   U-ISO:
     value: THL 15-2412WI
     pins: [VIN_P, VIN_N, VOUT_P, TRIM, VOUT_N, REMOTE]
-    note: "Pin 1 +Vin, 2 -Vin, 3 +Vout, 4 Trim, 5 -Vout, 6 Remote On/Off [ds traco-thl15wi.pdf p.4]. Trim is left open (12 V nominal). The metal case is on no pin; no copper under the body on the component side"
+    note: "Pin 1 +Vin, 2 -Vin, 3 +Vout, 4 Trim, 5 -Vout, 6 Remote On/Off [ds TRACO-THL-15WI.pdf p.4]. Trim is left open (12 V nominal). The metal case is on no pin; no copper under the body on the component side"
   C-ISO-OUT:
     value: 100uF
     pins: ['+', '-']
