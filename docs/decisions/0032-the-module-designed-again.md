@@ -76,8 +76,9 @@ rack; and there is no breath LED.
 2. **One header joins them: `J-LINK`**, 2 × 6 at 2.54 mm, soldered through
    both boards. It carries the buffered SPI, the 3V3, the two analog rails,
    the breath pair and ground; the allocation is on
-   [`module.md`](../../hardware/module/module.md) and may be re-ordered once
-   by the layout, then frozen.
+   [`module.md`](../../hardware/module/module.md). It was allowed one
+   re-ordering by the layout; the placement study used it on 2026-12-22, and
+   the allocation is frozen.
 
 3. **One ground.** Both boards have one net, `GND`, on one solid plane
    each, partitioned by placement and not by net ties. The only second
@@ -140,7 +141,7 @@ rack; and there is no breath LED.
     over unchanged from ADR 0003.
 
 12. **The breath bandwidth switch is on the board**, a three-position slide
-    switch at the CV board's edge (`SW-BW`), per the owner's card. It
+    switch on the CV board's rear face (`SW-BW`), per the owner's card. It
     replaces the panel toggle and the analog switch of the 2026-10-04
     amendments. There is no breath LED.
 
@@ -230,8 +231,11 @@ rack; and there is no breath LED.
    datasheet manifest). Decided by the first board: E6 and E11.
 6. **The squarer's diodes are a fitted model.** Decided by measuring the
    curve at three points on the first board (`module/breath-shape`, *Open*).
-7. **`SW-BW`'s pin order** is unverified against the part, and it needs its
-   own footprint. Decided on the part, before the CV board is laid out.
+7. **`SW-BW`'s pin order** is unverified against the part: its drawing
+   numbers no terminal. The part is the vertical SS-13D07VG4 since
+   2026-12-22 (the right-angle one first chosen would have put its knob past
+   the panel's edge), on its own footprint in `hardware/lib`. Decided on the
+   part, before the CV board is laid out (`module/breath-receive`, *Open*).
 8. **A whole-system deck** (instrument to jacks) on the new circuits. The
    retired one owned what the LED row's PWM puts on the pitch jack at a
    receiving module; `module/instrument-supply/sim` shows the mechanism

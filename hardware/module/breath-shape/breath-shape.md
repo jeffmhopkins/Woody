@@ -75,7 +75,7 @@ node `BR_N` carries `−x'`.
         │     [POT-OFFSET 10k linear]                ├─[C-OUT-FB 100pF]┘                 [D-ESD-BREATH PESD15VL1BA]
         │            │W ── OFF_W ──┬──(+)            │                                              │
         │            │CW    [C-OFF-W 100nF]  [U-QC OPA4197IDR]  section D                          GND (sleeve)
-        │           GND            │         ───┬── OFF ──[R-OUT-G 20k]──┘
+        │           GND            │         ───┬─OFF_OUT─[R-OUT-G 20k]──┘
         │                         GND  ┌──(−)   │
         └──[R-OFF-G 10k]───────────────┼─[R-OFF-FB 10k]──┤
                                        └─[C-OFF-FB 100nF]┘
@@ -286,7 +286,7 @@ Open, below.
 
 ## Offset
 
-`OFF = 2 × V(OFF_W) − REF5` `[calc: (1 + 10k/10k) × V(OFF_W) − (10k/10k) ×
+`OFF_OUT = 2 × V(OFF_W) − REF5` `[calc: (1 + 10k/10k) × V(OFF_W) − (10k/10k) ×
 REF5]`, and the output stage subtracts it. POT-OFFSET's **counter-clockwise
 end is on REF5 and its clockwise end on GND**, so clockwise is more positive.
 
@@ -312,7 +312,7 @@ is a guide and a patched meter or the next module is the reference.
 
 ## Output
 
-Section B of U-BR-OUT: `BREATH_AMP = 2 × y' − OFF`, R-OUT-BREATH outside the loop,
+Section B of U-BR-OUT: `BREATH_AMP = 2 × y' − OFF_OUT`, R-OUT-BREATH outside the loop,
 C-JACK-BREATH and D-ESD-BREATH at the jack — the same three parts and the
 same jack as the other CV outputs (BOM rows R-OUT-CV, C-JACK-CV, D-ESD-CV,
 J-CV; `module/pitch-out` derives them).

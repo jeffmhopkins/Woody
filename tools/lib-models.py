@@ -262,6 +262,55 @@ def hanxia_pz254_1x10p_tp_yq():
                          (-1.25, 24.111, -1.25, 1.25, -2.5, 0.0), -90, (0.0, 0.0, 3.2))
 
 
+def traco_thl15wi():
+    """U-ISO. Traco THL 15-xxxxWI (and, 0.3 lower, THN 15-xxxxWI), the Outline Dimensions
+    drawing on p.4 of each data sheet: case 25.4 square and 10.2 high (THN 9.9), six
+    1.0 pins 6.0 long (THN 5.6) in two rows 20.32 apart. In the footprint's frame pin 1
+    is the origin and the case runs x -10.2 to 15.2, y -2.58 to 22.82 [calc, from the
+    drawing's 2.5 margins]. The case's side clips and its base plate are not drawn."""
+    case = box(-10.2, 15.2, -2.58, 22.82, 0, 10.2)
+    pins = []
+    for x, y in ((0, 0), (5.08, 0), (12.70, 0), (-7.62, 20.32), (2.54, 20.32), (12.70, 20.32)):
+        pins.append(BRepPrimAPI_MakeCylinder(gp_Ax2(gp_Pnt(x, -y, -6.0), gp_Dir(0, 0, 1)), 0.5, 6.0).Shape())
+    return [("case", case, PBT), ("pins", fuse(*pins), TIN)]
+
+
+def shouhan_ss13d07vg4():
+    """SW-BW. SHOU HAN SS-13D07VG4, its drawing (datasheets/connectors/SHOUHAN-SS-13D07VG4.pdf
+    p.4): frame 12.8 x 4.4 and 4.7 high with the terminal row on its centre line; the
+    knob 2.0 x 2.0 standing 4.0 above the frame (8.7 above the board), drawn in its
+    middle position on the frame's centre [est: the drawing dimensions its travel, 2.0
+    a step, not its place]; four terminals 0.5 x 0.3, 3.1 below the seating plane (7.8
+    over all), the lone one at the origin; two frame lugs 0.4 x 1.2, 12.4 apart, drawn
+    as long as the terminals."""
+    frame = box(-2.4, 10.4, -2.2, 2.2, 0, 4.7)
+    knob = box(3.0, 5.0, -1.0, 1.0, 4.7, 8.7)
+    legs = [box(x - 0.25, x + 0.25, -0.15, 0.15, -3.1, 0) for x in (0.0, 4.0, 6.0, 8.0)]
+    legs += [box(x - 0.2, x + 0.2, -0.6, 0.6, -3.1, 0) for x in (-2.2, 10.2)]
+    return [("frame", frame, TIN), ("knob", knob, PBT), ("terminals", fuse(*legs), TIN)]
+
+
+def ptc_1812():
+    """PTC-RAIL and PTC-ISO. An 1812 polymer resettable fuse as a clearance box at the
+    middle of its body tolerance and the TALLER part's greatest height: body 4.37-4.73 x
+    3.07-3.41 (both sheets); 1.10 max high for Bourns MF-MSMF020/60
+    (datasheets/discrete-and-power/BOURNS-MF-MSMF.pdf, Product Dimensions), 1.30 max
+    for the 33 V 1.1 A part (its maker's SMD1812 sheet, Dimensions). End terminals 0.3
+    min wide (dimension D of both)."""
+    body = box(-1.975, 1.975, -1.62, 1.62, 0, 1.3)
+    ends = fuse(box(-2.275, -1.975, -1.62, 1.62, 0, 1.3), box(1.975, 2.275, -1.62, 1.62, 0, 1.3))
+    return [("body", body, PBT), ("terminals", ends, TIN)]
+
+
+def bourns_srf0905():
+    """L-CM-ISO. Bourns SRF0905, its sheet's Product Dimensions: 9.2 x 6.0 and 5.0 high
+    (each +-0.3), four terminals at the corners of the recommended layout (2.0 x 1.2
+    lands, 9.5 over all, rows 2.54 apart). The core and winding are not drawn: a box."""
+    body = box(-4.6, 4.6, -3.0, 3.0, 0.2, 5.0)
+    feet = fuse(*[box(sx * 4.6, sx * 3.0, sy * 1.27 - 0.5, sy * 1.27 + 0.5, 0, 0.2) for sx in (-1, 1) for sy in (-1, 1)])
+    return [("body", body, PBT), ("terminals", feet, TIN)]
+
+
 MODELS = {
     "XKB_X1270WV-2x12": xkb_x1270wv_2x12,
     "CNCTech_3220-10-0100-00": cnctech_3220_10_0100_00,
@@ -270,6 +319,10 @@ MODELS = {
     "Neutrik_NE8FAV": neutrik_ne8fav,
     "Hanxia_HX_PZ2.54-1x3P_TP-YQ": hanxia_pz254_1x3p_tp_yq,
     "Hanxia_HX_PZ2.54-1x10P_TP-YQ": hanxia_pz254_1x10p_tp_yq,
+    "Traco_THL15WI": traco_thl15wi,
+    "Shouhan_SS-13D07VG4": shouhan_ss13d07vg4,
+    "PTC_1812_4532Metric": ptc_1812,
+    "Bourns_SRF0905": bourns_srf0905,
 }
 
 

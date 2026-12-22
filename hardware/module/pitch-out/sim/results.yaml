@@ -5,7 +5,7 @@
 inputs:
   tools/sim.py: 0312a1077b9afa80
   hardware/module/pitch-out/sim/sims.yaml: a5836c99467dc2e3
-  hardware/module/pitch-out/netlist.yaml: 4820585bfc689bc9
+  hardware/module/pitch-out/netlist.yaml: db084b22510c2e8f
   hardware/module/pitch-out/sim/pitch-dc.cir: 6428da282616e178
   hardware/module/pitch-out/sim/pitch-step.cir: c77e26291a0ccd3e
   hardware/module/pitch-out/sim/pitch-loop.cir: 4a62c36489270d45

@@ -31,7 +31,7 @@ params:
   c_clamp:    {value: 2.0e-12, source: "BAV199 diode capacitance, 2 pF typ each [ds NEXPERIA-BAV199.pdf p.1]; two per leg"}
   c_par_n:    {value: 3.0e-12, source: "RX_N's copper to ground: pads, the trace to C-RX-BW's and their idle ends [assumption: 3 pF]"}
   c_par_p:    {value: 3.0e-12, source: "RX_P's copper to ground: pads and the run to SW-BW at the board edge [assumption: 3 pF]"}
-  r_contact:  {value: 0.05,  source: "SW-BW's contact, 50 mohm max new [ds SHOUHAN-SK13D07VG5.pdf p.2]; bw-film runs a tarnished one"}
+  r_contact:  {value: 0.05,  source: "SW-BW's contact: 30 mohm max new [ds SHOUHAN-SS-13D07VG4.pdf p.2]; 50 mohm is kept, the worse of the two; bw-film runs a tarnished one"}
   bw_pos:     {value: 3,     source: "SW-BW: 1 NARROW (T1, 15 nF), 2 MID (T2, 3.9 nF), 3 WIDE (T3, nothing)"}
   # U-INAMP, AD8226ARZ at G = 1 (A grade)
   ib_inamp:   {value: 20.0e-9, source: "input bias current, 20 nA typ, 27 nA max, out of the pins [ds ADI-AD8226.pdf p.3]"}

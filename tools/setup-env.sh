@@ -94,7 +94,8 @@ done
 # are the key boards'; the rest the main board's (2026-09-30); the 2x10 header the
 # module jack board's (2026-10-02); the 2x5 the iso board's (2026-10-03); the 1x10
 # header and the 1x4 (the wire pads) the right-hand key board's Matrix parts (2026-10-03);
-# the 1x8 SMD socket the umbilical adapter's J-UMB-SKT (2026-11-22).
+# the 1x8 SMD socket the umbilical adapter's J-UMB-SKT (2026-11-22);
+# the last nine the module's two boards' (2026-12-22, issue #61).
 models=/usr/share/kicad/3dmodels
 for m in Capacitor_SMD.3dshapes/C_0805_2012Metric.step \
          Resistor_SMD.3dshapes/R_0805_2012Metric.step \
@@ -124,7 +125,16 @@ for m in Capacitor_SMD.3dshapes/C_0805_2012Metric.step \
          Connector_PinHeader_2.54mm.3dshapes/PinHeader_1x04_P2.54mm_Vertical.step \
          Connector_PinHeader_2.54mm.3dshapes/PinHeader_1x03_P2.54mm_Vertical.step \
          Connector_PinSocket_2.54mm.3dshapes/PinSocket_1x08_P2.54mm_Vertical_SMD_Pin1Right.step \
-         Converter_DCDC.3dshapes/Converter_DCDC_RECOM_R-78E-0.5_THT.step; do
+         Converter_DCDC.3dshapes/Converter_DCDC_RECOM_R-78E-0.5_THT.step \
+         Package_SO.3dshapes/VSSOP-8_2.3x2mm_P0.5mm.step \
+         Package_TO_SOT_SMD.3dshapes/TSOT-23-8.step \
+         Package_SO.3dshapes/MSOP-8-1EP_3x3mm_P0.65mm_EP1.68x1.88mm.step \
+         Package_SO.3dshapes/TSSOP-16-1EP_4.4x5mm_P0.65mm.step \
+         Package_DFN_QFN.3dshapes/WQFN-16-1EP_3x3mm_P0.5mm_EP1.6x1.6mm.step \
+         Capacitor_SMD.3dshapes/C_0603_1608Metric.step \
+         Connector_PinHeader_2.54mm.3dshapes/PinHeader_2x06_P2.54mm_Vertical.step \
+         Connector_IDC.3dshapes/IDC-Header_2x08_P2.54mm_Vertical.step \
+         Connector_JST.3dshapes/JST_XH_B2B-XH-A_1x02_P2.50mm_Vertical.step; do
   if [ ! -s "$models/$m" ]; then
     mkdir -p "$models/$(dirname "$m")"
     curl -fsSL -o "$models/$m.part" "https://gitlab.com/kicad/libraries/kicad-packages3D/-/raw/9.0.0/$m"

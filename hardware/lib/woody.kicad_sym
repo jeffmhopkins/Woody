@@ -2218,7 +2218,7 @@
             (font
               (size 1.27 1.27))))))
     (embedded_fonts no))
-  (symbol "SW_SP3T_SK13D07VG5"
+  (symbol "SW_SP3T_SS13D07VG4"
     (pin_names
       (offset 0)
       (hide yes))
@@ -2230,24 +2230,24 @@
       (effects
         (font
           (size 1.27 1.27))))
-    (property "Value" "SW_SP3T_SK13D07VG5"
+    (property "Value" "SW_SP3T_SS13D07VG4"
       (at 0 -8.89 0)
       (effects
         (font
           (size 1.27 1.27))))
-    (property "Footprint" "woody:SW_Slide_SP3T_Angled_Shouhan_SK13D07VG5"
+    (property "Footprint" "woody:SW_Slide_SP3T_Vertical_Shouhan_SS-13D07VG4"
       (at 0 0 0)
       (effects
         (font
           (size 1.27 1.27))
         (hide yes)))
-    (property "Datasheet" "~"
+    (property "Datasheet" "datasheets/connectors/SHOUHAN-SS-13D07VG4.pdf"
       (at 0 0 0)
       (effects
         (font
           (size 1.27 1.27))
         (hide yes)))
-    (property "Description" "SHOU HAN SK13D07VG5, slide switch, 1 pole 3 positions, right-angle through-hole. Pin numbers are the footprint's, by position: 1 the LONE terminal (4 mm from the others), 2-3-4 the three at 2 mm pitch in order away from it, 5 the frame (both lugs). Drawn with pin 1 as the common, which is how this family is built and what the BOM row assumes; THE DRAWING DOES NOT NUMBER THE TERMINALS OR NAME THE COMMON (p.4, schematic): check a part with a meter before the board is released. Graphics from KiCad's Switch:SW_SP3T"
+    (property "Description" "SHOU HAN SS-13D07VG4, slide switch, 1 pole 3 positions, vertical through-hole, the knob standing away from the board. Pin numbers are the footprint's, by position: 1 the LONE terminal (4 mm from the others), 2-3-4 the three at 2 mm pitch in order away from it, 5 the frame (both lugs). Drawn with pin 1 as the common, which is how this family is built and what the BOM row assumes; THE DRAWING DOES NOT NUMBER THE TERMINALS OR NAME THE COMMON (p.4, schematic): check a part with a meter before the board is released. Graphics from KiCad's Switch:SW_SP3T"
       (at 0 0 0)
       (effects
         (font
@@ -2259,13 +2259,13 @@
         (font
           (size 1.27 1.27))
         (hide yes)))
-    (property "ki_fp_filters" "SW*Slide*SP3T*SK13D07*"
+    (property "ki_fp_filters" "SW*Slide*SP3T*SS-13D07*"
       (at 0 0 0)
       (effects
         (font
           (size 1.27 1.27))
         (hide yes)))
-    (symbol "SW_SP3T_SK13D07VG5_0_1"
+    (symbol "SW_SP3T_SS13D07VG4_0_1"
       (rectangle
         (start -3.175 3.81)
         (end 3.175 -3.81)
@@ -2315,7 +2315,7 @@
           (type default))
         (fill
           (type none))))
-    (symbol "SW_SP3T_SK13D07VG5_1_1"
+    (symbol "SW_SP3T_SS13D07VG4_1_1"
       (pin passive line
         (at -5.08 0 0)
         (length 2.54)

@@ -55,7 +55,7 @@ RPCC w lg {{r_pc_ccw}}
 RCW w sq {{R-CURVE-CW}}
 RCC w lg {{R-CURVE-CCW}}
 CCWW w 0 {{C-CURVE-W}}
-* POT-OFFSET between REF5 (CCW) and GND (CW), OFF = 2 x wiper - REF5
+* POT-OFFSET between REF5 (CCW) and GND (CW), OFF_OUT = 2 x wiper - REF5
 RPOC ref5 ow {{r_po_ccw}}
 RPOW ow 0 {{r_po_cw}}
 COW ow 0 {{C-OFF-W}}
@@ -63,7 +63,7 @@ ROG ref5 os {{R-OFF-G}}
 ROF os off {{R-OFF-FB}}
 COF os off {{C-OFF-FB}}
 XO ow os pos neg off OPA
-* output: 2 x wiper - OFF, R-OUT-BREATH to the jack
+* output: 2 x wiper - OFF_OUT, R-OUT-BREATH to the jack
 RUG off us {{R-OUT-G}}
 RUF us amp {{R-OUT-FB}}
 CUF us amp {{C-OUT-FB}}

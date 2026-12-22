@@ -1,0 +1,364 @@
+(footprint "SW_Slide_SP3T_Vertical_Shouhan_SS-13D07VG4"
+	(version 20241229)
+	(generator "pcbnew")
+	(generator_version "9.0")
+	(layer "F.Cu")
+	(descr "SHOU HAN SS-13D07VG4 vertical slide switch, 1 pole 3 positions, through-hole, from its drawing (datasheets/connectors/SHOUHAN-SS-13D07VG4.pdf p.4): four terminals in one row, the lone one 4.0 from the nearest of three at 2.0 pitch (8.0 over all), two frame lugs 12.4 apart, the lone terminal 2.2 from its lug. PCB LAYOUT on the drawing: 4 holes dia 0.8, 2 slots 1.5 x 0.7. Body 12.8 x 4.4, 4.7 high, the row on its centre line. THE KNOB STANDS UP, away from the board: 2.0 x 2.0, 4.0 above the body (8.7 above the board), 2.0 travel a step, three positions; drawn at the body's centre and one step either side (x 2, 4, 6 here) [est: the drawing dimensions the travel, not the knob's place along the body]. Pin 1 is the LONE terminal, 2-3-4 the three in order away from it. The drawing does not number the terminals or say which is common: CHECK WITH A METER. Pad 5 (twice) is the frame. Holes 0.90 for the 0.5 x 0.3 terminals (the drawing's 0.8 plus plating allowance), slots 0.80 x 1.60 for the 0.4 x 1.2 lugs")
+	(tags "slide switch SP3T vertical SS-13D07 SS13D07VG4 THT")
+	(property "Reference" "REF**"
+		(at 4 -3.6 0)
+		(layer "F.SilkS")
+		(uuid "8fbd5d69-9a6e-55dd-8433-75070ac531eb")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Value" "SS-13D07VG4"
+		(at 4 3.7 0)
+		(layer "F.Fab")
+		(uuid "44877b38-1aa1-52b0-b521-186345b036d4")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Datasheet" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "71eb65f0-2572-5100-a28b-0bf1e30b557e")
+		(effects
+			(font
+				(size 1.27 1.27)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Description" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "2b08c852-3814-5f1d-bd19-d8b926c06c38")
+		(effects
+			(font
+				(size 1.27 1.27)
+				(thickness 0.15)
+			)
+		)
+	)
+	(attr through_hole)
+	(fp_line
+		(start -2.52 -2.32)
+		(end 10.52 -2.32)
+		(stroke
+			(width 0.12)
+			(type default)
+		)
+		(layer "F.SilkS")
+		(uuid "8f466cf4-6d82-5251-845f-97d5c9730834")
+	)
+	(fp_line
+		(start -2.52 2.32)
+		(end 10.52 2.32)
+		(stroke
+			(width 0.12)
+			(type default)
+		)
+		(layer "F.SilkS")
+		(uuid "f0a34df8-c143-528e-9d02-7f79714c4e8a")
+	)
+	(fp_line
+		(start -2.52 -2.32)
+		(end -2.52 -1.6)
+		(stroke
+			(width 0.12)
+			(type default)
+		)
+		(layer "F.SilkS")
+		(uuid "7bf5b789-41c5-5f33-ba5d-7a84597ee996")
+	)
+	(fp_line
+		(start -2.52 1.6)
+		(end -2.52 2.32)
+		(stroke
+			(width 0.12)
+			(type default)
+		)
+		(layer "F.SilkS")
+		(uuid "332d1d43-b76c-5cbe-b2fd-58b0614344cf")
+	)
+	(fp_line
+		(start 10.52 -2.32)
+		(end 10.52 -1.6)
+		(stroke
+			(width 0.12)
+			(type default)
+		)
+		(layer "F.SilkS")
+		(uuid "e36bd33c-2672-5be2-bd88-9a3544235908")
+	)
+	(fp_line
+		(start 10.52 1.6)
+		(end 10.52 2.32)
+		(stroke
+			(width 0.12)
+			(type default)
+		)
+		(layer "F.SilkS")
+		(uuid "25203f3d-11fe-5307-b616-80a45f984a57")
+	)
+	(fp_poly
+		(pts
+			(xy 0 -2.6) (xy -0.5 -3.3) (xy 0.5 -3.3)
+		)
+		(stroke
+			(width 0.12)
+			(type default)
+		)
+		(fill yes)
+		(layer "F.SilkS")
+		(uuid "89ca2196-2d13-5715-b9de-46ed8452ba2e")
+	)
+	(fp_line
+		(start -3.2 -2.45)
+		(end 11.2 -2.45)
+		(stroke
+			(width 0.05)
+			(type default)
+		)
+		(layer "F.CrtYd")
+		(uuid "6a70313a-e727-568c-b98c-ebb3a1a0448e")
+	)
+	(fp_line
+		(start 11.2 -2.45)
+		(end 11.2 2.45)
+		(stroke
+			(width 0.05)
+			(type default)
+		)
+		(layer "F.CrtYd")
+		(uuid "4110925e-3aeb-5bf0-8f34-d5eca1ffdff7")
+	)
+	(fp_line
+		(start 11.2 2.45)
+		(end -3.2 2.45)
+		(stroke
+			(width 0.05)
+			(type default)
+		)
+		(layer "F.CrtYd")
+		(uuid "def54846-ee95-5ef5-b045-0a0e32de3da1")
+	)
+	(fp_line
+		(start -3.2 2.45)
+		(end -3.2 -2.45)
+		(stroke
+			(width 0.05)
+			(type default)
+		)
+		(layer "F.CrtYd")
+		(uuid "d356ba77-41c4-54ef-90ed-27194c210e09")
+	)
+	(fp_line
+		(start -2.4 -2.2)
+		(end 10.4 -2.2)
+		(stroke
+			(width 0.1)
+			(type default)
+		)
+		(layer "F.Fab")
+		(uuid "e8047810-acda-5be5-bddc-8910bf67cd7b")
+	)
+	(fp_line
+		(start 10.4 -2.2)
+		(end 10.4 2.2)
+		(stroke
+			(width 0.1)
+			(type default)
+		)
+		(layer "F.Fab")
+		(uuid "a9306e3a-46ae-55dc-a9f0-0c651847e96f")
+	)
+	(fp_line
+		(start 10.4 2.2)
+		(end -2.4 2.2)
+		(stroke
+			(width 0.1)
+			(type default)
+		)
+		(layer "F.Fab")
+		(uuid "7145ad6e-3121-5986-9f11-e533a9e5de4d")
+	)
+	(fp_line
+		(start -2.4 2.2)
+		(end -2.4 -2.2)
+		(stroke
+			(width 0.1)
+			(type default)
+		)
+		(layer "F.Fab")
+		(uuid "69cd15f3-5735-55bb-bd97-24c57d065774")
+	)
+	(fp_line
+		(start 1.0 -1.1)
+		(end 7.0 -1.1)
+		(stroke
+			(width 0.1)
+			(type default)
+		)
+		(layer "F.Fab")
+		(uuid "0ceb59b7-0eae-555a-b276-5d40c30d1faf")
+	)
+	(fp_line
+		(start 7.0 -1.1)
+		(end 7.0 1.1)
+		(stroke
+			(width 0.1)
+			(type default)
+		)
+		(layer "F.Fab")
+		(uuid "56aaa8ba-bb9e-5be2-8bb3-58dfb4c1af67")
+	)
+	(fp_line
+		(start 7.0 1.1)
+		(end 1.0 1.1)
+		(stroke
+			(width 0.1)
+			(type default)
+		)
+		(layer "F.Fab")
+		(uuid "5b7975bd-968e-5347-a279-686d49677a18")
+	)
+	(fp_line
+		(start 1.0 1.1)
+		(end 1.0 -1.1)
+		(stroke
+			(width 0.1)
+			(type default)
+		)
+		(layer "F.Fab")
+		(uuid "8d0351c0-0379-5d0d-bd66-dffb251316bd")
+	)
+	(fp_line
+		(start 3.0 -1.0)
+		(end 5.0 -1.0)
+		(stroke
+			(width 0.1)
+			(type default)
+		)
+		(layer "F.Fab")
+		(uuid "c1427252-ef08-5898-a2b5-0330697ee473")
+	)
+	(fp_line
+		(start 5.0 -1.0)
+		(end 5.0 1.0)
+		(stroke
+			(width 0.1)
+			(type default)
+		)
+		(layer "F.Fab")
+		(uuid "e970ff56-d23b-5a39-8cb1-d14b740ce4bf")
+	)
+	(fp_line
+		(start 5.0 1.0)
+		(end 3.0 1.0)
+		(stroke
+			(width 0.1)
+			(type default)
+		)
+		(layer "F.Fab")
+		(uuid "06a40366-5d35-5862-9340-fad712db47a0")
+	)
+	(fp_line
+		(start 3.0 1.0)
+		(end 3.0 -1.0)
+		(stroke
+			(width 0.1)
+			(type default)
+		)
+		(layer "F.Fab")
+		(uuid "8bed7fac-b156-5d6d-b907-e2b5ef0e3c1d")
+	)
+	(fp_text user "${REFERENCE}"
+		(at 8.6 -1.4 0)
+		(layer "F.Fab")
+		(uuid "4b704f88-4a18-5b4b-853a-0b3fdb7eaee7")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.12)
+			)
+		)
+	)
+	(pad "1" thru_hole rect
+		(at 0 0)
+		(size 1.4 1.9)
+		(drill 0.9)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(thermal_bridge_angle 45)
+		(uuid "55f905dd-dfa9-5b4d-a9b9-105f9de90909")
+	)
+	(pad "2" thru_hole oval
+		(at 4 0)
+		(size 1.4 1.9)
+		(drill 0.9)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(thermal_bridge_angle 45)
+		(uuid "a9240800-8572-54e3-b4a9-a798b8cf55a4")
+	)
+	(pad "3" thru_hole oval
+		(at 6 0)
+		(size 1.4 1.9)
+		(drill 0.9)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(thermal_bridge_angle 45)
+		(uuid "e2c8fe52-57b3-5125-b6b3-674d7ffeb054")
+	)
+	(pad "4" thru_hole oval
+		(at 8 0)
+		(size 1.4 1.9)
+		(drill 0.9)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(thermal_bridge_angle 45)
+		(uuid "2f6e8fa0-91fd-56f1-be7b-91a9e97cf8aa")
+	)
+	(pad "5" thru_hole oval
+		(at -2.2 0)
+		(size 1.5 2.5)
+		(drill oval 0.8 1.6)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(thermal_bridge_angle 45)
+		(uuid "16b5c5ab-fd6c-58f7-8c6c-48c680deb0e6")
+	)
+	(pad "5" thru_hole oval
+		(at 10.2 0)
+		(size 1.5 2.5)
+		(drill oval 0.8 1.6)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(thermal_bridge_angle 45)
+		(uuid "f0eba1b0-1943-5b00-a7b6-ab34ebd69b51")
+	)
+	(embedded_fonts no)
+	(model "${KIPRJMOD}/../../lib/woody.3dshapes/Shouhan_SS-13D07VG4.step"
+		(offset
+			(xyz 0 0 0)
+		)
+		(scale
+			(xyz 1 1 1)
+		)
+		(rotate
+			(xyz 0 0 0)
+		)
+	)
+)

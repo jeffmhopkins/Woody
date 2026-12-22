@@ -5,9 +5,9 @@
 inputs:
   tools/sim.py: 0312a1077b9afa80
   hardware/module/mod-out/sim/sims.yaml: 65a150f02b333a7c
-  hardware/module/mod-out/netlist.yaml: f5f3a04e6523ece1
-  hardware/module/pitch-out/netlist.yaml: 4820585bfc689bc9
-  hardware/module/cv-supply/netlist.yaml: 1dcb074e26a47b84
+  hardware/module/mod-out/netlist.yaml: 7f938b9e09b00c41
+  hardware/module/pitch-out/netlist.yaml: db084b22510c2e8f
+  hardware/module/cv-supply/netlist.yaml: 860ba3c185a014a4
   hardware/module/mod-out/sim/mod.cir: 8ed58345f44d609b
   hardware/module/mod-out/sim/mod-ac.cir: 27e6fd1a96348b02
   hardware/module/mod-out/sim/mod-loop.cir: acdcf142ed91f694

@@ -4,8 +4,8 @@
 
 inputs:
   tools/sim.py: 0312a1077b9afa80
-  hardware/module/breath-receive/sim/sims.yaml: 1755ebc8a8de7719
-  hardware/module/breath-receive/netlist.yaml: 9be2b3d3913ca60d
+  hardware/module/breath-receive/sim/sims.yaml: b475d28663d3d161
+  hardware/module/breath-receive/netlist.yaml: 707946e75eed809f
   hardware/module/breath-receive/sim/inamp.cir: 66110a72cecca869
   hardware/module/breath-receive/sim/rx-ac.cir: 3f600e268a8b3166
   hardware/module/breath-receive/sim/rx-dc.cir: 9f4b8a5ee0148c89

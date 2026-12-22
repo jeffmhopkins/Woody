@@ -338,7 +338,8 @@ class Sheet:
             eff = "(effects (font (size 1.27 1.27))" + j + (" hide" if hide else "") + ")"
             # KiCad stores a field's angle as the symbol's rotation plus the field's own;
             # keep every field reading horizontally whatever the symbol's rotation
-            ang = r if pname in spots else 0
+            # (a symbol turned 180 is the exception: 180 written here plots the text upside down)
+            ang = r if pname in spots and r % 360 != 180 else 0
             out.append(f"    (property {q(pname)} {q(pval)} (at {px} {py} {ang}) {eff})")
         for k, v in (fields or {}).items():
             out.append(f"    (property {q(k)} {q(v)} (at {X} {Y} 0) (effects (font (size 1.27 1.27)) hide))")

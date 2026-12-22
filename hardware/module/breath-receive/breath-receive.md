@@ -4,7 +4,7 @@ Takes the breath sensor's voltage off the umbilical's first pair, rejects what
 the two grounds do to it over 2 m of cable, subtracts the sensor's resting
 pedestal, and hands the breath shaper one node: `BR_N0`, zero at rest and
 **negative-going with breath**. One instrumentation amplifier at unity gain, a
-passive input network, and a slide switch at the board edge that sets how fast
+passive input network, and a slide switch on the board that sets how fast
 the breath output may move.
 
 Provenance marks: `[ds FILE p.N]` is a datasheet page, `[calc]` shows its
@@ -30,7 +30,7 @@ arithmetic, `[sim NAME]` is a simulation in `sim/sims.yaml`, `[assumption]` and
                      │              ├─[R-RX-BLEED-MID 10M]──┐  │          GND
                      │              │                  ├─[R-RX-BLEED-NARROW 10M]──┐
                      │             T2                 T1        │                 │
-                     │              └──[SW-BW SK13D07VG5]──┘  T3 open (WIDE)      │
+                     │              └──[SW-BW SS-13D07VG4]─┘  T3 open (WIDE)      │
                      │                       │C                 │                 │
               RX_P ──┴───────────────────────┴──────────────────┼─────────────────┘
                                                                 │
@@ -183,9 +183,13 @@ gain for moving breath is 0.2 % (NARROW, MID) to 0.44 % (WIDE) under `g`
 `[sim bw: g_pass 0.9861, 0.9869, 0.9849]`. At DC the gain is `g` in every
 position.
 
-SW-BW is make-before-break `[ds SHOUHAN-SK13D07VG5.pdf p.1]`: between
-positions two capacitors are briefly in parallel, which lowers the corner for
-that instant and steps nothing.
+Whether SW-BW shorts between positions is not on its sheet `[ds
+SHOUHAN-SS-13D07VG4.pdf p.4: the SCHEMATIC draws the contact bar and says no
+more]`. Neither case steps the output. If it makes before it breaks, two
+capacitors are briefly in parallel, which lowers the corner for that instant.
+If it breaks first, neither is in for that instant, which is WIDE, and the
+bleed resistors hold both at the signal's voltage as they do when idle. *Open*,
+below.
 
 ## Common-mode rejection
 
@@ -252,7 +256,8 @@ which is the instrument's figure and is not simulated here.
   C-RX-CM; the simulation allows 1.5 pF.
 - The two BAV199s, the two C-RX-CM and the two 1 MΩ placed as mirror images
   about the pair.
-- SW-BW is at the board edge and `RX_P` runs to it. Keep that run short and
+- SW-BW stands on the board's rear face (`config/module.yaml` `sw_bw.at`)
+  and `RX_P` runs to it. Keep that run short and
   give `RX_N` a matching stub: the run is the largest stray on either node.
   C-RX-BW-MID, C-RX-BW-NARROW and the two bleed resistors sit at the switch.
 - `BW_MID` and `BW_NARROW` are 10 MΩ nodes when idle: no flux residue, no
@@ -261,9 +266,11 @@ which is the instrument's figure and is not simulated here.
   vias in series if it can be avoided, C-RX-REF at pin 6.
 - RG pins 2 and 3: no copper beyond the pads.
 - C-DEC-RX-P and C-DEC-RX-N at pins 8 and 5.
-- SW-BW must be reachable with the module in a case: its slider faces the
-  board edge that the builder can get a fingernail to. Slider toward the
-  common terminal is NARROW.
+- SW-BW is set with the module out of the case, from behind: its knob
+  stands away from the board, toward the rear, above the power board's top
+  edge (`docs/decisions/0032-the-module-designed-again.md` point 12). Knob
+  toward the common terminal is NARROW. It is through-hole and its pins come
+  out of the front face, so it cannot stand behind a jack's or a pot's body.
 
 ## Interfaces
 
@@ -289,8 +296,17 @@ which is the instrument's figure and is not simulated here.
 - **WIDE at 10 kHz is 1.2 dB under the requirement at the worst corner.**
   *Decided by:* the owner, as the old design's WIDE band was (taken to 7 kHz);
   0.5 % C-RX-CM parts would close it.
-- **SW-BW's terminal order** is read off a drawing. *Decided by:* a meter on
-  the bought part before the footprint is released.
+- **SW-BW's terminal order** is assumed, not read: the drawing `[ds
+  SHOUHAN-SS-13D07VG4.pdf p.4]` numbers no terminal and names no common. The
+  sheet takes the lone terminal (pin 1) as the common and the three at 2 mm
+  pitch as the throws, NARROW nearest the common; which knob position closes
+  which throw is equally unverified. *Decided by:* a meter on the bought part
+  before the CV board is laid out. A wrong guess moves which position is
+  which and, if the common is not the lone terminal, needs the sheet's pin
+  map changed.
+- **Whether SW-BW shorts between positions** is not on its sheet either.
+  *Decided by:* the same meter; nothing in the circuit depends on the answer
+  (*Bandwidth*, above).
 - **Stray mismatch between `RX_N` and `RX_P`** is assumed at 1.5 pF. *Decided
   by:* the routed board's extracted capacitances.
 - **The cable unbalance figure** is from memory. *Decided by:* the cable's
