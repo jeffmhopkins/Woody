@@ -433,11 +433,79 @@ def build(lay):
 
 
 def silk(board, lay, comps):
-    """The rear face says what the board is and how it is wired."""
+    """The rear face says what the board is and how it is wired: the title, the rack
+    header's -12 V end (a bold bar and RED STRIPE across the end the cable's stripe
+    goes to, -12V and +12V beside their rows), then tools/pcb_silk.py's references,
+    connector names and pin 1 dots, the wire pads' names on both faces (layout.yaml
+    silk: wires:),
+    and last the isolation barrier as a dashed line down the middle of the moat on
+    both faces, broken wherever a pad, a part or a legend already stands."""
+    import pcb_silk
+    from shapely.geometry import LineString, Polygon, box
     at = lambda x, y: pcb.to_pcb(x, y)
     pcb._TWB[0] = board
     pcb.silk_text(board, lay["silk"]["title"], *at(30.5, 17.6))
     pcb.silk_text(board, f"rev {lay['silk']['rev']}  {lay['silk']['date']}", *at(30.5, 15.9))
+    rear = pcb_silk.Face(board, lay, False)
+
+    def seg(face, a, b, w):
+        s = pcbnew.PCB_SHAPE(board)
+        s.SetShape(pcbnew.SHAPE_T_SEGMENT)
+        s.SetLayer(pcbnew.F_SilkS if face.top else pcbnew.B_SilkS)
+        s.SetStart(pcb.V(*a))
+        s.SetEnd(pcb.V(*b))
+        s.SetWidth(pcb.MM(w))
+        board.Add(s)
+        face.added.append(LineString([a, b]).buffer(w / 2))
+
+    # the rack header: which end is -12 V
+    j3 = board.FindFootprintByReference("J3")
+    x0, y0, x1, y1 = rear.body(j3).bounds                      # PCB mm: y1 is the pin 1 end
+    bar = (x0 + 0.3, y1 + 0.75), (x1 - 0.3, y1 + 0.75)
+    if not rear.free(LineString(bar).buffer(0.3), margin=0.2):
+        sys.exit("module_power_layout: no room for the -12 V bar at J3's pin 1 end")
+    seg(rear, *bar, 0.6)
+    pin = {p.GetNumber(): pcbnew.ToMM(p.GetPosition().y) for p in j3.Pads()}
+    for text, target in (("RED STRIPE", box(x0, y1 + 0.4, x1, y1 + 1.1)),
+                         ("-12V", box(x0, pin["1"] - 0.5, x1, pin["1"] + 0.5)),
+                         ("+12V", box(x0, pin["9"] - 0.5, x1, pin["9"] + 0.5))):
+        got = rear.place(text, j3, reach=2.5, own=None, target=target, angles=(0,))
+        if got is None:
+            sys.exit(f"module_power_layout: no clear place for {text!r} at J3")
+        rear.text(text, *got)
+
+    # the wire pads, on both faces: the wires come from the panel side and are
+    # soldered on the rear. layout.yaml silk: wires:
+    front = pcb_silk.Face(board, lay, True)
+    for ref, legend in sorted(lay["silk"]["wires"].items()):
+        fp = board.FindFootprintByReference(ref)
+        for num, text in sorted(legend.items()):
+            b = next(p for p in fp.Pads() if p.GetNumber() == str(num)).GetBoundingBox()
+            pad = box(*(pcbnew.ToMM(v) for v in (b.GetLeft(), b.GetTop(), b.GetRight(), b.GetBottom())))
+            for f in (rear, front):
+                got = next((g for g in (f.place(text, fp, reach=r, own=None, target=pad) for r in (1.5, 2.5, 4.0)) if g), None)
+                if got is None:
+                    sys.exit(f"module_power_layout: no clear place for {text!r} at {ref} on the {'front' if f.top else 'rear'}")
+                f.text(text, *got)
+
+    left = pcb_silk.complete(board, lay, comps)
+    if left:        # not fatal: the fab layer carries every reference, and README.md lists these
+        print(f"module_power_layout: NOT on the silkscreen for want of room - {', '.join(left)}")
+
+    # the barrier: the middle of the moat round the ISO_RTN island, dashed
+    isl = next(i for i in lay["islands"] if i["net"] == "/ISO_RTN")
+    ring = Polygon([at(*q) for q in isl["outline"]]).buffer(isl["moat"] / 2, join_style=2).exterior
+    for top in (False, True):
+        f = pcb_silk.Face(board, lay, top)
+        d, n = 0.0, 0
+        while d + 1.2 <= ring.length:
+            a, b = ring.interpolate(d), ring.interpolate(d + 1.2)
+            g = LineString([a, b])
+            if f.free(g.buffer(0.1), margin=0.2):
+                seg(f, (a.x, a.y), (b.x, b.y), 0.2)
+                n += 1
+            d += 2.0
+        print(f"module_power_layout: isolation barrier, {n} dash(es) on the {'front' if top else 'rear'} silkscreen")
 
 
 def finish(board, lay, comps):

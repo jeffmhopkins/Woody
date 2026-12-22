@@ -66,7 +66,8 @@ stackup:
 #            and its parts, the reservoir and the LED header;
 #   ISO_INN  the converter's input return (-Vin), top left: under U-ISO's input row and the
 #            filter's converter side.
-# Nothing is poured under U-ISO between its two pin rows (`cut:`), on either inner layer.
+# Under U-ISO between its two pin rows the inner layers are bare (`cut:`) but for the
+# ISO_INN tab named below, on the input side.
 planes:
   - {layer: In1.Cu, net: /GND, cut: [[[0, 44.5], [27.5, 44.5], [27.5, 56.5], [20.1, 56.5], [20.1, 64.0], [0, 64.0]]]}
   - {layer: In2.Cu, net: /GND, cut: [[[0, 44.5], [27.5, 44.5], [27.5, 56.5], [20.1, 56.5], [20.1, 64.0], [0, 64.0]]]}
@@ -84,7 +85,8 @@ islands:
     moat: 1.5
     tie_window: 7.5
     outline: [[1.0, 13.0], [18.7, 13.0], [18.7, 37.0], [26.0, 37.0], [26.0, 44.5], [1.0, 44.5]]
-    # the etherCON's contact 3 and the tie's own pad stand among the GND contacts, off the island
+    # the etherCON's contact 3 and the tie's own pad stand among the GND contacts, off the
+    # island; C-ISO-Y's (C9) output-side pad stands in the bare strip under U-ISO
     off_island: [J1.3, NT1.1, C9.1]
   - <<: *iso_rtn
     layer: In2.Cu
@@ -94,11 +96,13 @@ islands:
     strip: true             # no tie: it is the converter's own input return, joined to nothing
     moat: 1.5
     tie_window: 0.0
-    # the corner cut out at the top right is the filter's RACK side (C-ISO-PRE and L-CM-ISO's
-    # pins 1 and 2): the rack's nets stand over GND, not over the converter's return
+    # the corner cut out at the top right is the filter's RACK side (L-CM-ISO's rack pins
+    # and C5): the rack's nets stand over GND, not over the converter's return. The tab
+    # that reaches down under U-ISO's body (x 5.0 to 9.6) carries the return under
+    # C-ISO-Y's and the toggle's lines on the front face; it ends 7.5 mm short of ISO_RTN.
     outline: [[1.0, 58.0], [5.0, 58.0], [5.0, 52.0], [9.6, 52.0], [9.6, 58.0], [18.6, 58.0], [18.6, 72.3], [14.8, 72.3], [14.8, 80.0], [1.0, 80.0]]
     # where lines cross from the GND region into this one, each a disc [x, y, r]:
-    # the converter's feed pair and the toggle's two lines, under J-LINK's bottom row
+    # the toggle's two lines (REM_G and SW_RTN) on the front face, right of U-ISO's pin 1
     windows: [[19.35, 58.9, 1.3]]
   - <<: *iso_inn
     layer: In2.Cu
@@ -198,6 +202,10 @@ silk:
   rev: "A"
   date: "2026-12-22"
   names: {J1: "UMBILICAL", J2: "J-LINK", J3: "EURO PWR", J4: "LED"}
+  # the wire pads, named on both faces by module_power_layout.py: the panel LED's
+  # polarity, and TOGGLE once for the pair TP1/TP2 (a switch: either way round) -
+  # a second TOGGLE takes the only room U4's reference has
+  wires: {J4: {1: "LED+", 2: "LED-"}, TP1: {1: "TOGGLE"}}
   no_ref: {NT1: "the tie is copper under the etherCON's body: nothing to fit, and its face is never seen",
            H1: "a mounting hole", H2: "a mounting hole"}
 
