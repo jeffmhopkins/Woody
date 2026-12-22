@@ -1,0 +1,50 @@
+* Pitch output, noise at the jack. BEHAVIOURAL AMPLIFIERS, not TI's model: its bookkeeping
+* resistors are noisy in ngspice 42 (docs/reference/tooling.md, section 5), so each section
+* of U-PITCH is BOPA - one pole at gbw, 375 ohm of open-loop output resistance, and its input
+* voltage noise as a white generator at the datasheet's density. The DAC's output and its
+* reference are white generators too, at their datasheet densities, taken as independent
+* (the DAC's figure is for an external reference). A white generator is a 1 kohm resistor's
+* thermal noise, n_1k, times a gain. The resistors of the stage make their own noise.
+* No 1/f corner is modelled: the 0.1-10 Hz figures on the page are the datasheets', by sum.
+VIN dacq 0 DC 0 AC 1
+RNDAC nd 0 1k
+EDAC dac dacq nd 0 {{g_dac}}
+RNREF nr 0 1k
+EREF vref 0 nr 0 {{g_ref}}
+RVI vref vp {{R-VREF-IN}}
+CVI vp 0 {{C-VREF-IN}}
+XBUF vp vbuf vbuf BOPA
+RAA dac pp {{R-AA-PITCH}}
+CAA pp 0 {{C-AA-PITCH}}
+R1 vbuf m {{r_1x}}
+R2 m jack {{r_2}}
+CF amp m {{C-FB-PITCH}}
+XAMP pp m amp BOPA
+RISO amp jack {{R-ISO-PITCH}}
+CJ jack 0 {{C-JACK-PITCH}}
+CESD jack 0 {{c_esd}}
+RL jack 0 {{r_load}}
+.subckt BOPA inp inn out
+RN n 0 1k
+EN inpx inp n 0 {{g_amp}}
+EA a 0 inpx inn {{a_ol}}
+RP a b 1k
+CP b 0 {{c_pole}}
+EO o 0 b 0 1
+RO o out 375
+.ends
+.control
+noise v(jack) VIN dec 20 10 100k
+setplot noise2
+let n_wide_uv = 1e6 * onoise_total
+print n_wide_uv
+noise v(jack) VIN dec 20 20 20k
+setplot noise4
+let n_audio_uv = 1e6 * onoise_total
+print n_audio_uv
+ac dec 50 10 1meg
+let g = db(v(jack))
+wrdata g.dat g
+quit
+.endc
+.end

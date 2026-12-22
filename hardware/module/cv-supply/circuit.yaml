@@ -1,0 +1,23 @@
+# The rules for depends_on edges are in hardware/README.md,
+# "circuit.yaml and its depends_on edges".
+
+id: module/cv-supply
+title: CV board supplies — rail filters, AVDD regulator, VIO
+last_reviewed: '2026-12-21'
+depends_on:
+- adr:0032
+- fig:avdd-rail
+- fig:cv-board-current
+- fig:module-rail-window
+- refdes:R-RAIL-FILT
+- refdes:C-BULK-10U
+- refdes:U-REG-AVDD
+- refdes:R-FB-TOP
+- refdes:R-FB-BOT
+- refdes:C-REG-10N
+- refdes:R-VIO
+- refdes:C-DEC-100N
+- circuit:module/rail-entry
+- circuit:module/dac
+- circuit:module/pitch-out
+- circuit:module/mod-out

@@ -1,0 +1,319 @@
+# The module's end of the SPI link: SCLK, MOSI and CS_MOD arriving on the umbilical, each
+# pulled at the cable node, clamped by U-ESD-SPI, filtered by R-RX and C-RX and squared by
+# one Schmitt buffer of U-RX (SN74LVC3G17 on 3V3), then R-OUT to the DAC on the CV board.
+# The instrument's end (pads, U-TVS-SPI, R-SPI-SER, R-CS-PULL-INST) and the cable are
+# modelled from the carrier's netlist and the cable's datasheet. Run:
+#   python3 tools/sim.py run hardware/module/spi-receive/sim
+#
+# THE CABLE IS TWO DIFFERENT LINES.
+#  - CS_MOD shares pair 7/8 with DIG_GND, its own return: one 100-ohm line [ds].
+#  - SCLK and MOSI share pair 4/5 with EACH OTHER and return on other pairs: two coupled
+#    lines. The odd mode is half the pair's differential impedance [ds]; the even mode
+#    (twice the pair's common-mode impedance) is in no datasheet and is SWEPT (z_cm).
+#
+# THE INSTRUMENT'S GROUND IS NOT THE MODULE'S. The umbilical's supply current returns on
+# PWR_GND and DIG_GND in parallel, so the instrument's logic ground sits v_goff above GND
+# and every level it sends is shifted by that much. Swept, 0 and its worst.
+#
+# THE RECEIVER IS A SCHMITT INPUT, tested the way tools/sim.py's backswing() describes:
+# its thresholds can sit anywhere in the datasheet's spread, so an edge must (1) swing
+# back less than the smallest hysteresis while it is inside the threshold band and (2)
+# once past the band's far end never come back to its near end. A static line must stay
+# on its own side of the band's near end.
+title: SPI receiver - SCLK, MOSI and CS_MOD over the umbilical, into U-RX
+values:
+  netlist:
+    - hardware/module/spi-receive/netlist.yaml
+    - hardware/module/rail-entry/netlist.yaml
+    - hardware/carrier/netlist.yaml
+
+params:
+  vdd:     {value: 3.3, source: "the ESP32-S3's IO supply, the Matrix's 3V3 [datasheets/logic/ESP32-S3-datasheet-v2.2.pdf p.65]; +-5 % (vary) [assumption: the dev board's regulator]"}
+  v33:     {value: 3.3, source: "the module's 3V3, U-REG-3V3 (TPS70933), +-2 % over line, load and temperature [ds TI-TPS709.pdf p.5] (vary)"}
+  v_goff:  {value: 0.0, source: "the instrument's logic ground above the module's GND. 0 with nothing drawn; each sim sweeps it to 0.3 V, the architecture's allowance. What the cable can make [calc]: the fuse's highest limit, 0.957 A, through two 28 AWG conductors in parallel (PWR_GND and DIG_GND), 0.957 x (0.18 x 2.6 / 2) = 0.22 V, plus contacts; at a typical 0.25 A on 24 AWG it is 22 mV"}
+  r_drv:   {value: 35.0, source: "the ESP32-S3's GPIO at its default 20 mA setting; 17 ohm at PAD_DRIVER 3 [calc: (3.3 - 2.64) V / 40 mA and 0.495 V / 28 mA, ESP32-S3-datasheet-v2.2.pdf p.65]. Espressif publishes no IBIS (vary)"}
+  tr_drv:  {value: 3.0e-9, source: "the GPIO's own edge, unpublished; 1-3 ns swept (vary) [UNVERIFIED]"}
+  c_tvs:   {value: 30.0e-12, source: "the instrument's U-TVS-SPI (SP0504BAHT) per channel, typical [datasheets/discrete-and-power/SP0504BAHT.pdf p.2] (vary)"}
+  c_inst:  {value: 5.0e-12, source: "the instrument's trace from R-SPI-SER to its etherCON [assumption]"}
+  c_esd:   {value: 0.8e-12, source: "U-ESD-SPI (TPD4E1U06) line capacitance, 0.8 pF typical, 1 pF max [ds TI-TPD4E1U06.pdf p.5]"}
+  c_mod:   {value: 6.0e-12, source: "the power board's trace from the etherCON to R-RX [assumption: 30 mm over a plane] plus c_esd"}
+  c_rx:    {value: 4.0e-12, source: "U-RX's input capacitance, 4 pF typical at 3.3 V [ds TI-SN74LVC3G17.pdf p.5]; no maximum is given, swept to 10 pF (vary)"}
+  len:     {value: 2.0, source: "the umbilical, 2 m (ADR 0004)"}
+  z_diff:  {value: 100.0, source: "Belden 1752A input impedance 100 +/- 12 ohm, 1-20 MHz [datasheets/connectors/BELDEN-1752A-CAT5E-PATCH-24AWG-STRANDED.pdf p.1] (vary)"}
+  nvp:     {value: 0.70, source: "Belden 1752A nominal velocity of propagation 70 % [same]"}
+  r_per_m: {value: 0.09, source: "Belden 1752A max conductor DCR, 90 ohm/km at 24 AWG [same]; 26-28 AWG is 1.6-2.6x, immaterial against 100 ohm"}
+  z_cm:    {value: 100.0, source: "pair 4/5's common-mode impedance against the other pairs. IN NO DATASHEET: estimated 70-140 ohm [calc: a two-wire line of the pair's equivalent radius sqrt(0.25 x 0.9) = 0.47 mm against one 0.25 mm return 1.8 mm away in epsilon_r = 1/0.70^2 is (60/1.43) ln(1.8^2/(0.47 x 0.25)) = 139 ohm, lower with more returns in parallel]; swept 70, 100, 140"}
+  c_unb:   {value: 6.6e-12, source: "pair-to-pair capacitance unbalance from pair 4/5 onto CS_MOD's conductor: Cat5e's limit is 330 pF per 100 m pair to ground [TIA-568 figure, from memory - UNVERIFIED], so 6.6 pF over 2 m, lumped at the module end (the worst place)"}
+  f_clk:   {value: 2.0e6, source: "SPI2's clock for the DAC, 2 MHz (interfaces/spi-link)"}
+  mosi_hi: {value: 0, source: "MOSI's level while SCLK toggles: 0 low, 1 high (each sim sets it)"}
+  opp:     {value: 0, source: "1: MOSI changes on SCLK's rising edge (a mode-1 host launches data there; the DAC80508 latches on the falling edge [ds TI-DAC80508.pdf p.28])"}
+  cs_hi:   {value: 1, source: "xtalk.cir: CS_MOD's static level while SCLK and MOSI toggle, 1 deselected, 0 selected"}
+  t_end:   {value: 1.4e-6}
+  # U-RX's thresholds, on a 3V3 that is 3.234 to 3.366 V
+  vtp_min: {value: 1.5, source: "U-RX V_T+ min at VCC 3 V, -40 to 125 C [ds TI-SN74LVC3G17.pdf p.5]: below the least it can be on this rail"}
+  vtp_max: {value: 2.10, source: "V_T+ max at VCC 3.366 V [calc: between the 3 V row's 1.87 V and the 4.5 V row's 2.74 V, 1.87 + (0.366/1.5) x 0.87 = 2.08 V. AN INTERPOLATION, not a datasheet row]"}
+  vtm_min: {value: 0.84, source: "V_T- min at VCC 3 V [same page]"}
+  vtm_max: {value: 1.31, source: "V_T- max at VCC 3.366 V [calc: 1.14 + (0.366/1.5) x (1.79 - 1.14) = 1.30 V, interpolated as vtp_max]"}
+  hyst_min: {value: 0.56, source: "V_T+ - V_T-, least, at VCC 3 V (0.71 V at 4.5 V) [same page]"}
+  vin_max: {value: 5.5, source: "U-RX's input range, 0 to 5.5 V whatever VCC is, 0 V included [ds TI-SN74LVC3G17.pdf p.4]; U-ESD-SPI's working voltage is the same 5.5 V [ds TI-TPD4E1U06.pdf p.5]"}
+  # --- one DAC frame's edges (frame.cir): what firmware holds at the pads, and the DAC's timing at its pins
+  t_css:   {value: 0.0, source: "FIRMWARE CONTRACT: CS_MOD falls no later than SCLK's first rising edge, at the pads. Zero is the worst case it allows"}
+  t_csh:   {value: 250.0e-9, source: "FIRMWARE CONTRACT: CS_MOD stays low at least 250 ns (half a 2 MHz clock) after SCLK's last falling edge, at the pads. Each sim may set it"}
+  t_csw:   {value: 250.0e-9, source: "FIRMWARE CONTRACT: CS_MOD stays high at least 250 ns between two frames, at the pads"}
+  tpd_min: {value: 1.2e-9, source: "U-RX A to Y, min, VCC 3.3 V +/- 0.3 V [ds TI-SN74LVC3G17.pdf p.6]"}
+  tpd_max: {value: 6.4e-9, source: "the same, max, -40 to 125 C (5.4 ns to 85 C) [same]"}
+  c_dac_lo: {value: 8.0e-12, source: "the least R-OUT drives: J-LINK, a short trace and one DAC80508 input [assumption]"}
+  c_dac_hi: {value: 30.0e-12, source: "the most [assumption: 60 mm of trace and J-LINK]"}
+  dac_tcss: {value: 13.0e-9, source: "DAC80508 tCSS, CS to SCLK falling edge setup, min, VIO 2.7-5.5 V [ds TI-DAC80508.pdf p.28]"}
+  dac_tcsh: {value: 10.0e-9, source: "tCSH, SCLK falling edge to CS rising edge, min [same]"}
+  dac_tcshigh: {value: 15.0e-9, source: "tCSHIGH, CS high time, min [same]"}
+  dac_tcsign: {value: 7.0e-9, source: "tCSIGNORE, SCLK falling edge to CS ignore, min [same]"}
+  dac_tclk: {value: 9.0e-9, source: "tSCLKHIGH and tSCLKLOW, min [same]"}
+  dac_tsu: {value: 5.0e-9, source: "tSDIS, SDI setup, min [same]"}
+  dac_th:  {value: 10.0e-9, source: "tSDIH, SDI hold, min [same]"}
+  # --- idle.cir: the static states
+  i_in:    {value: 5.0e-6, source: "U-RX input leakage, +-5 uA max at VI 0 to 5.5 V [ds TI-SN74LVC3G17.pdf p.5], taken in the direction that hurts; U-ESD-SPI adds 10 nA max [ds TI-TPD4E1U06.pdf p.5]"}
+  inst_on: {value: 1, source: "idle.cir: 1 the instrument is powered and its pads hold the idle levels; 0 it is plugged in and unpowered, its 3V3 at 0 V"}
+  plugged: {value: 1, source: "idle.cir: 0 nothing in the etherCON"}
+  mod_on:  {value: 1, source: "idle.cir: 0 the module's 3V3 is at 0 V (the rack is off) while the instrument, on its USB, still drives the cable"}
+
+derived:
+  v_c: "299792458.0 * v['nvp']"
+  z_o: "v['z_diff'] / 2"
+  z_e: "2 * v['z_cm']"
+  l_s: "(v['z_e'] + v['z_o']) / v['v_c'] / 2"
+  l_m: "(v['z_e'] - v['z_o']) / v['v_c'] / 2"
+  c_s: "(1/(v['z_e']*v['v_c']) + 1/(v['z_o']*v['v_c'])) / 2"
+  c_m: "-(1/(v['z_o']*v['v_c']) - 1/(v['z_e']*v['v_c'])) / 2"
+  l_1: "v['z_diff'] / v['v_c']"
+  c_1: "1 / (v['z_diff'] * v['v_c'])"
+  t_r1: "50e-9"
+  t_f1: "50e-9 + 0.5 / v['f_clk']"
+  t_r2: "50e-9 + 1.0 / v['f_clk']"
+  t_f2: "50e-9 + 1.5 / v['f_clk']"
+  t_per: "1.0 / v['f_clk']"
+  t_hi: "0.5 / v['f_clk'] - v['tr_drv']"
+  t_r2_e: "v['t_r2'] + v['tr_drv']"
+  t_fall_e: "50e-9 + v['tr_drv']"
+  t_rise_e: "700e-9 + v['tr_drv']"
+  mosi0: "v['vdd'] * v['mosi_hi']"
+  mosi1: "v['vdd'] * (1 - v['mosi_hi']) if v['opp'] else v['vdd'] * v['mosi_hi']"
+  cs_lvl: "v['vdd'] * v['cs_hi']"
+  fr_cs0: "50e-9"
+  fr_cs0e: "50e-9 + v['tr_drv']"
+  fr_r1: "50e-9 + v['t_css']"
+  fr_r1e: "v['fr_r1'] + v['tr_drv']"
+  fr_f1: "v['fr_r1'] + 0.5 / v['f_clk']"
+  fr_f1e: "v['fr_f1'] + v['tr_drv']"
+  fr_r2: "v['fr_r1'] + 1.0 / v['f_clk']"
+  fr_r2e: "v['fr_r2'] + v['tr_drv']"
+  fr_f2: "v['fr_r1'] + 1.5 / v['f_clk']"
+  fr_f2e: "v['fr_f2'] + v['tr_drv']"
+  fr_csr: "v['fr_f2'] + v['t_csh']"
+  fr_csre: "v['fr_csr'] + v['tr_drv']"
+  fr_csf: "v['fr_csr'] + v['t_csw']"
+  fr_csfe: "v['fr_csf'] + v['tr_drv']"
+  fr_r3: "v['fr_csf'] + v['t_css']"
+  fr_r3e: "v['fr_r3'] + v['tr_drv']"
+  fr_f3: "v['fr_r3'] + 0.5 / v['f_clk']"
+  fr_f3e: "v['fr_f3'] + v['tr_drv']"
+  fr_frame_end: "v['fr_f3'] + 400e-9"
+  # two lines' paths from U-RX's inputs to the DAC's pins can differ by one gate at its
+  # max against one at its min, and by R-OUT into the most against the least capacitance
+  # (a 50 % delay of 0.69 RC each)
+  chain_spread: "(v['tpd_max'] - v['tpd_min']) + 0.69 * v['R-OUT'] * (v['c_dac_hi'] - v['c_dac_lo'])"
+  # idle.cir's sources
+  i_vdd: "v['vdd'] * v['inst_on']"
+  i_v33: "v['v33'] * v['mod_on']"
+  r_plug: "1e-3 if v['plugged'] else 1e12"
+  r_33src: "1e-3 if v['mod_on'] else v['R-3V3-BLEED']"
+  i_leak_cs: "v['i_in'] * v['mod_on'] * (-1 if (v['plugged'] and not v['inst_on']) else 1)"
+
+vary:
+  r_drv:  {tol: [-0.5, 0.0]}
+  tr_drv: {tol: [-0.67, 0.0]}
+  c_tvs:  {tol: [-0.33, 0.33]}
+  c_rx:   {tol: [0.0, 1.5]}
+  z_diff: {tol: [-0.12, 0.12]}
+  C-RX:   {tol: [-0.05, 0.05]}
+  vdd:    {tol: [-0.05, 0.05]}
+  v33:    {tol: [-0.02, 0.02]}
+
+sims:
+  - name: cs-edges
+    # CS_MOD falls (a frame starts) and rises (it ends)
+    deck: cs.cir
+    vary: [r_drv, tr_drv, c_tvs, c_rx, z_diff, C-RX, vdd]
+    sweep: {v_goff: [0.0, 0.3]}
+    measures: [fall_peak_margin, fall_band_bs, rise_trough_margin, rise_band_bs, in_min, in_max, line_max, line_min]
+    post:
+      fall_peak_margin: "p['vtp_min'] - peak(w['cin'], cross(w['cin'], p['vtm_min'], 40e-9), 640e-9)"
+      fall_band_bs: "backswing(w['cin'], p['vtm_max'], False, 40e-9, cross(w['cin'], p['vtm_min'], 40e-9))"
+      rise_trough_margin: "trough(w['cin'], cross(w['cin'], p['vtp_max'], 690e-9), p['t_end']) - p['vtm_max']"
+      rise_band_bs: "backswing(w['cin'], p['vtp_min'], True, 690e-9, cross(w['cin'], p['vtp_max'], 690e-9))"
+      in_min: "trough(w['cin'], 0, p['t_end'])"
+      in_max: "peak(w['cin'], 0, p['t_end'])"
+      line_max: "peak(w['rx'], 0, p['t_end'])"
+      line_min: "trough(w['rx'], 0, p['t_end'])"
+    asserts:
+      - expr: "min['fall_peak_margin'] > 0 and max['fall_band_bs'] < p['hyst_min'] and min['rise_trough_margin'] > 0 and max['rise_band_bs'] < p['hyst_min']"
+        why: "neither CS_MOD edge can make a second one at U-RX's input, for any threshold pair in the SN74LVC3G17's spread, at every corner and with the instrument's ground up to 0.3 V above the module's"
+      - expr: "min['in_min'] > -0.5 and max['in_max'] < p['vin_max'] and max['line_max'] < p['vin_max'] and min['line_min'] > -0.5"
+        why: "the cable node stays inside U-ESD-SPI's working voltage and U-RX's input range, and no more than 0.5 V below GND [ds TI-SN74LVC3G17.pdf p.4, VI min -0.5 V], so neither clamp conducts on an ordinary edge"
+  - name: pair-mosi-low
+    # SCLK toggles at 2 MHz; MOSI is held low by its own driver
+    deck: pair.cir
+    vary: &pv [r_drv, tr_drv, c_rx, z_diff, C-RX, vdd]
+    set: {mosi_hi: 0}
+    sweep: {z_cm: [70, 100, 140], v_goff: [0.0, 0.3]}
+    measures: &pair_meas [mosi_margin, s_rise_trough, s_rise_bs, s_fall_peak, s_fall_bs, s_low_margin, in_min, in_max]
+    post: &pair_post
+      mosi_margin: "(p['vtp_min'] - peak(w['min'], 40e-9, p['t_end'])) if p['mosi_hi'] < 0.5 else (trough(w['min'], 40e-9, p['t_end']) - p['vtm_max'])"
+      s_rise_trough: "trough(w['sin'], cross(w['sin'], p['vtp_max'], p['t_r1']), p['t_f1']) - p['vtm_max']"
+      s_rise_bs: "backswing(w['sin'], p['vtp_min'], True, p['t_r1'], cross(w['sin'], p['vtp_max'], p['t_r1']))"
+      s_fall_peak: "p['vtp_min'] - peak(w['sin'], cross(w['sin'], p['vtm_min'], p['t_f1']), p['t_r2'])"
+      s_fall_bs: "backswing(w['sin'], p['vtm_max'], False, p['t_f1'], cross(w['sin'], p['vtm_min'], p['t_f1']))"
+      # the clock's low level, settled, under the lowest V_T-: with the grounds apart a low is v_goff, not 0
+      s_low_margin: "p['vtm_min'] - at(w['sin'], p['t_r2'] - 5e-9)"
+      in_min: "min(trough(w['sin'], 0, p['t_end']), trough(w['min'], 0, p['t_end']))"
+      in_max: "max(peak(w['sin'], 0, p['t_end']), peak(w['min'], 0, p['t_end']))"
+    asserts: &pair_asserts
+      - expr: "min['mosi_margin'] > 0"
+        why: "a static MOSI at U-RX's input stays on its own side of the Schmitt band - under the lowest V_T+ held low, over the highest V_T- held high - through every SCLK edge, at every common-mode impedance swept, every corner and both ground offsets"
+      - expr: "min['s_rise_trough'] > 0 and max['s_rise_bs'] < p['hyst_min'] and min['s_fall_peak'] > 0 and max['s_fall_bs'] < p['hyst_min'] and min['s_low_margin'] > 0"
+        why: "SCLK makes one edge per edge at U-RX's input for any threshold pair in its spread, and its low level reaches under the lowest V_T- even lifted by the ground offset: no false clock"
+      - expr: "min['in_min'] > -0.5 and max['in_max'] < p['vin_max']"
+        why: "inside U-RX's input range"
+  - name: pair-mosi-high
+    deck: pair.cir
+    vary: *pv
+    set: {mosi_hi: 1}
+    sweep: {z_cm: [70, 100, 140], v_goff: [0.0, 0.3]}
+    measures: *pair_meas
+    post: *pair_post
+    asserts: *pair_asserts
+  - name: pair-opposite-mosi-falls
+    # MOSI falls as SCLK rises (a mode-1 host launches data on the rising edge): the odd mode
+    deck: pair.cir
+    vary: *pv
+    set: {opp: 1, mosi_hi: 1}
+    sweep: {z_cm: [70, 100, 140], v_goff: [0.0, 0.3]}
+    measures: [s_rise2_trough, s_rise2_bs, m_fall_peak, m_fall_bs]
+    post:
+      s_rise2_trough: "trough(w['sin'], cross(w['sin'], p['vtp_max'], p['t_r2']), p['t_f2']) - p['vtm_max']"
+      s_rise2_bs: "backswing(w['sin'], p['vtp_min'], True, p['t_r2'], cross(w['sin'], p['vtp_max'], p['t_r2']))"
+      m_fall_peak: "p['vtp_min'] - peak(w['min'], cross(w['min'], p['vtm_min'], p['t_r2']), p['t_end'])"
+      m_fall_bs: "backswing(w['min'], p['vtm_max'], False, p['t_r2'], cross(w['min'], p['vtm_min'], p['t_r2']))"
+    asserts:
+      - expr: "min['s_rise2_trough'] > 0 and max['s_rise2_bs'] < p['hyst_min'] and min['m_fall_peak'] > 0 and max['m_fall_bs'] < p['hyst_min']"
+        why: "when MOSI falls as SCLK rises, both make exactly one edge at U-RX's inputs, for any threshold pair in its spread"
+  - name: pair-opposite-mosi-rises
+    deck: pair.cir
+    vary: *pv
+    set: {opp: 1, mosi_hi: 0}
+    sweep: {z_cm: [70, 100, 140], v_goff: [0.0, 0.3]}
+    measures: [s_rise2_trough, s_rise2_bs, m_rise_trough, m_rise_bs]
+    post:
+      s_rise2_trough: "trough(w['sin'], cross(w['sin'], p['vtp_max'], p['t_r2']), p['t_f2']) - p['vtm_max']"
+      s_rise2_bs: "backswing(w['sin'], p['vtp_min'], True, p['t_r2'], cross(w['sin'], p['vtp_max'], p['t_r2']))"
+      m_rise_trough: "trough(w['min'], cross(w['min'], p['vtp_max'], p['t_r2']), p['t_end']) - p['vtm_max']"
+      m_rise_bs: "backswing(w['min'], p['vtp_min'], True, p['t_r2'], cross(w['min'], p['vtp_max'], p['t_r2']))"
+    asserts:
+      - expr: "min['s_rise2_trough'] > 0 and max['s_rise2_bs'] < p['hyst_min'] and min['m_rise_trough'] > 0 and max['m_rise_bs'] < p['hyst_min']"
+        why: "and when both rise together, likewise"
+  - name: cs-static-under-clock
+    # CS_MOD held by its pad while SCLK and MOSI toggle next to it in the cable: what the
+    # other pair couples onto it through the cable's capacitance unbalance. Deselected
+    # (high) is the case that matters when the bus clocks for another device
+    deck: xtalk.cir
+    vary: [r_drv, tr_drv, C-RX, vdd]
+    sweep: {cs_hi: [0, 1], v_goff: [0.0, 0.3]}
+    measures: [cs_margin, cs_swing]
+    post:
+      cs_margin: "(p['vtp_min'] - peak(w['cin'], 20e-9, p['t_end'])) if p['cs_hi'] < 0.5 else (trough(w['cin'], 20e-9, p['t_end']) - p['vtm_max'])"
+      cs_swing: "peak(w['cin'], 20e-9, p['t_end']) - trough(w['cin'], 20e-9, p['t_end'])"
+    asserts:
+      - expr: "min['cs_margin'] > 0.5"
+        why: "a static CS_MOD stays at least 0.5 V on its own side of U-RX's band while the other pair clocks, with both lines of that pair switching the same way (the worst): the DAC is not selected, or deselected, by a clock meant for something else"
+  - name: frame-timing
+    # The DAC80508's frame timing at its own pins, through the receiver, with the pads held
+    # to the firmware contract (t_css, t_csh, t_csw). The RC delays an edge to a far
+    # threshold longer than to a near one, so a threshold corner moves one line's edge
+    # against another's; every measure takes the worst pair of thresholds for its own
+    # inequality and then subtracts the whole gate-and-trace spread (chain_spread).
+    deck: frame.cir
+    vary: *pv
+    sweep: {z_cm: [70, 100, 140], v_goff: [0.0, 0.3]}
+    measures: &frame_meas [tcss, tcsh, tcshigh, tcsign, t_low, t_high, tsu_rise, tsu_fall, th, need_csh, need_csw]
+    post: &frame_post
+      # CS falls (latest, at V_T- min) to the first SCLK fall (earliest, V_T- max)
+      tcss: "cross(w['sin'], p['vtm_max'], p['fr_f1']) - cross(w['cin'], p['vtm_min'], p['fr_cs0']) - p['chain_spread']"
+      t_high: "cross(w['sin'], p['vtm_max'], p['fr_f1']) - cross(w['sin'], p['vtp_max'], p['fr_r1']) - p['chain_spread']"
+      t_low: "cross(w['sin'], p['vtp_min'], p['fr_r2']) - cross(w['sin'], p['vtm_min'], p['fr_f1']) - p['chain_spread']"
+      # SDI setup before SCLK falls: SDI rising (latest at V_T+ max) before fall 1; falling (latest at V_T- min) before fall 2
+      tsu_rise: "cross(w['sin'], p['vtm_max'], p['fr_f1']) - cross(w['min'], p['vtp_max'], p['fr_r1']) - p['chain_spread']"
+      tsu_fall: "cross(w['sin'], p['vtm_max'], p['fr_f2']) - cross(w['min'], p['vtm_min'], p['fr_r2']) - p['chain_spread']"
+      # SDI hold after fall 1: its next change, at rise 2, at its earliest (falling, V_T- max)
+      th: "cross(w['min'], p['vtm_max'], p['fr_r2']) - cross(w['sin'], p['vtm_min'], p['fr_f1']) - p['chain_spread']"
+      # the frame's last SCLK fall (latest, V_T- min) to CS rising (earliest, V_T+ min)
+      tcsh: "cross(w['cin'], p['vtp_min'], p['fr_csr']) - cross(w['sin'], p['vtm_min'], p['fr_f2']) - p['chain_spread']"
+      # CS high: rising at its latest (V_T+ max), falling for the next frame at its earliest (V_T- max)
+      tcshigh: "cross(w['cin'], p['vtm_max'], p['fr_csf']) - cross(w['cin'], p['vtp_max'], p['fr_csr']) - p['chain_spread']"
+      # the last SCLK fall (latest) to the next frame's CS fall (earliest)
+      tcsign: "cross(w['cin'], p['vtm_max'], p['fr_csf']) - cross(w['sin'], p['vtm_min'], p['fr_f2']) - p['chain_spread']"
+      # the least each pad interval could be and still meet the DAC
+      need_csh: "p['t_csh'] - ((cross(w['cin'], p['vtp_min'], p['fr_csr']) - cross(w['sin'], p['vtm_min'], p['fr_f2']) - p['chain_spread']) - p['dac_tcsh'])"
+      need_csw: "p['t_csw'] - ((cross(w['cin'], p['vtm_max'], p['fr_csf']) - cross(w['cin'], p['vtp_max'], p['fr_csr']) - p['chain_spread']) - p['dac_tcshigh'])"
+    asserts:
+      - expr: "min['tcss'] > p['dac_tcss'] and min['tcsh'] > p['dac_tcsh'] and min['tcshigh'] > p['dac_tcshigh'] and min['tcsign'] > p['dac_tcsign']"
+        why: "with the pads held to the firmware contract (CS_MOD falls by SCLK's first rising edge, stays low 250 ns past its last falling edge and high 250 ns between frames), the DAC80508 sees tCSS, tCSH, tCSHIGH and tCSIGNORE at its pins at every corner, for the worst pair of receiver thresholds and the whole gate-and-trace spread"
+      - expr: "min['t_low'] > p['dac_tclk'] and min['t_high'] > p['dac_tclk'] and min['tsu_rise'] > p['dac_tsu'] and min['tsu_fall'] > p['dac_tsu'] and min['th'] > p['dac_th']"
+        why: "and SCLK's high and low times and SDI's setup and hold, mode 1 at 2 MHz, likewise"
+  - name: frame-timing-cs-released-at-last-edge
+    # A WHAT-IF, recorded: CS_MOD released on SCLK's last falling edge at the pads (t_csh 0),
+    # the shortest hold a host might give. Why the contract states one
+    deck: frame.cir
+    vary: *pv
+    set: {t_csh: 0.0}
+    measures: [tcsh, need_csh]
+    post: *frame_post
+  - name: idle-playing
+    # the instrument powered, between frames: CS_MOD high, SCLK and MOSI low at the pads
+    deck: idle.cir
+    vary: [vdd, v33]
+    sweep: {v_goff: [0.0, 0.3]}
+    measures: [cs_in, sclk_in, mosi_in, i_cs]
+    asserts:
+      - expr: "min['cs_in'] > p['vtp_max'] and max['sclk_in'] < p['vtm_min'] and max['mosi_in'] < p['vtm_min']"
+        why: "idle, U-RX reads CS_MOD high and SCLK and MOSI low with its leakage at its worst"
+  - name: idle-unplugged
+    deck: idle.cir
+    vary: [v33]
+    set: {plugged: 0}
+    measures: [cs_in, sclk_in, mosi_in]
+    asserts:
+      - expr: "min['cs_in'] > p['vtp_max'] + 0.5 and max['sclk_in'] < p['vtm_min'] - 0.5 and max['mosi_in'] < p['vtm_min'] - 0.5"
+        why: "with nothing in the etherCON the pulls alone hold the DAC deselected and its clock and data low, each by more than 0.5 V past U-RX's band with 5 uA of leakage against it"
+  - name: idle-instrument-off
+    # plugged in, the toggle off (or the fuse latched): the instrument's 3V3 is at 0 V and
+    # its R-CS-PULL-INST pulls CS_MOD DOWN against R-PU-CS
+    deck: idle.cir
+    vary: [v33]
+    set: {inst_on: 0}
+    measures: [cs_in, cs_pad, i_cs, sclk_in, mosi_in]
+    asserts:
+      - expr: "max['cs_in'] < p['vtm_min'] and max['cs_pad'] < 0.4 and max['i_cs'] < 50e-6"
+        why: "with the instrument plugged in and off, CS_MOD is a solid LOW at U-RX (the DAC is selected and unclocked, which writes nothing): it is not left inside the band. The module puts under 50 uA into the instrument's dead rail and under 0.4 V on its pad, below any clamp"
+      - expr: "max['sclk_in'] < p['vtm_min'] - 0.5 and max['mosi_in'] < p['vtm_min'] - 0.5"
+        why: "and no clock: SCLK and MOSI stay low"
+  - name: idle-module-off-cable-driven
+    # the rack off, the instrument alive on its USB and holding CS_MOD high: what flows
+    # into the module's dead 3V3 through R-PU-CS
+    deck: idle.cir
+    vary: [vdd]
+    set: {mod_on: 0}
+    sweep: {v_goff: [0.0, 0.3]}
+    measures: [i_back, v33_back, cs_in]
+    asserts:
+      - expr: "max['i_back'] < 50e-6 and max['v33_back'] < 0.4 and max['cs_in'] < p['vin_max']"
+        why: "a driven cable into an unpowered module puts under 50 uA into the dead 3V3, which rail-entry's R-3V3-BLEED holds under 0.4 V (through R-PU-CS only - U-ESD-SPI has no supply pin and U-RX's inputs do not conduct to VCC [Ioff, ds TI-SN74LVC3G17.pdf p.5]) and stays inside U-RX's input range, which holds at VCC = 0"

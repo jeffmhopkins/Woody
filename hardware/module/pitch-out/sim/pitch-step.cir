@@ -1,0 +1,17 @@
+* Pitch output, a note step: the DAC source steps v_dac0 to v_dac1 in t_edge at t_step; the
+* jack drives r_load and c_load (cable, a destination's input filter, a passive mult).
+VPOS pos 0 {{v_pos}}
+VNEG neg 0 {{v_neg}}
+VREF vref 0 {{v_ref}}
+VD dac 0 PWL(0 {{v_dac0}} {{t_step}} {{v_dac0}} {{t_step_e}} {{v_dac1}})
+XA vref dac pos neg jack amp vbuf PITCHOUT
+RL jack 0 {{r_load}}
+CL jack 0 {{c_load_f}}
+.options method=gear rshunt=1e10
+.control
+tran {{t_stepsize}} {{t_end}} 0 {{t_stepsize}}
+wrdata jack.dat v(jack)
+wrdata amp.dat v(amp)
+quit
+.endc
+.end

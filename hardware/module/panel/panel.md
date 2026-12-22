@@ -27,47 +27,23 @@ The `Dir` and `Peer` columns are defined once in
 
 | Node | Dir | Peer | Figure | Note |
 |---|---|---|---|---|
-| `POT-GAIN`, `POT-OFFSET` | — | `module/breath-output-stage` | `panel-width`, `panel-height-budget` | Two of the three pots. What they do electrically is on that page; the row they sit in and the knob envelope are here |
-| `POT-RESP` | — | `module/breath-response-shaper` | `panel-width`, `panel-height-budget` | The third pot — the one that made three-across a single row instead of two |
-| `PITCH` jack | — | `module/pitch-stage` | `panel-height-budget` | A panel cutout. The net is that circuit's |
-| `BREATH_OUT` jack | — | `module/breath-output-stage` | `panel-height-budget` | A panel cutout. The net is that circuit's |
-| `MOD 1`–`MOD 4` jacks | — | `module/mod-channels` | `panel-height-budget` | Four cutouts in the jack rows. The nets are that circuit's |
-| `LED-PANEL` hole | — | `module/panel-led` | `panel-height-budget` | In the toggle's row, left of the toggle (ADR 0024 point 11); the figure's `toggle_row` note is what establishes that the row fits. The panel-mount LED's own hole (`led.hole_d`), its head on the face and its nut behind; its lead goes to `J-LED-PANEL` on the main board (ADR 0024 point 16) |
-| panel studs | — | — | — | Two self-clinching studs (`MECH-PANEL-STUD-MOD`) holding the main board's low spacers (ADR 0024 point 15): two holes in the cut file, and two flush heads that show on the face, inside island C (`panel_standoff.*`) |
-| `SW-POWER` toggle | — | `module/umbilical-load-switch` | `panel-toggle-hole`, `panel-height-budget` | The shaped hole this page owns — it has to be in the DXF because it cannot be cut afterwards. The switch's net is that circuit's |
+| `POT-GAIN`, `POT-OFFSET` | — | `module/breath-shape` | `panel-width`, `panel-height-budget` | Two of the three pots. What they do electrically is on that page; the row they sit in and the knob envelope are here |
+| `POT-RESP` | — | `module/breath-shape` | `panel-width`, `panel-height-budget` | The third pot — the one that made three-across a single row instead of two |
+| `PITCH` jack | — | `module/pitch-out` | `panel-height-budget` | A panel cutout. The net is that circuit's |
+| `BREATH_OUT` jack | — | `module/breath-shape` | `panel-height-budget` | A panel cutout. The net is that circuit's |
+| `MOD 1`–`MOD 4` jacks | — | `module/mod-out` | `panel-height-budget` | Four cutouts in the jack rows. The nets are that circuit's |
+| `LED-PANEL` hole | — | `module/umbilical-switch` | `panel-height-budget` | In the toggle's row, left of the toggle (ADR 0024 point 11); the figure's `toggle_row` note is what establishes that the row fits. The panel-mount LED's own hole (`led.hole_d`), its head on the face and its nut behind; its lead goes to `J-LED-PANEL` on the power board (ADR 0024 point 16) |
+| panel studs | — | — | — | Two self-clinching studs (`MECH-PANEL-STUD-MOD`) holding the power board's spacers (ADR 0024 point 15; ADR 0032): two holes in the cut file, and two flush heads that show on the face, inside island C (`panel_standoff.*`) |
+| `SW-POWER` toggle | — | `module/instrument-supply` | `panel-toggle-hole`, `panel-height-budget` | The shaped hole this page owns — it has to be in the DXF because it cannot be cut afterwards. The switch's net is that circuit's |
 | etherCON flange | — | — | `panel-width` | The umbilical connector's panel cutout |
-| `SW-BREATH-BW` toggle | — | `module/breath-receive-stage` | `panel-toggle-hole`, `panel-height-budget` | **Added 2026-10-04 (#32), not yet in the layout.** The breath bandwidth toggle (owner: "Panel 3-way toggle", "500 Hz / 1.5 kHz / wide"): an NKK M2024, the same body, bushing and shaped hole as `SW-POWER`, its lugs wired to the main board. Its position, throw and legend are the module re-layout's (*Two parts waiting for the layout*, below) |
-| `LED-BREATH` hole | — | `module/breath-receive-stage` | `panel-height-budget` | **Added 2026-10-04 (#32), not yet in the layout.** The breath indicator, the same part and hole as `LED-PANEL` (`led.hole_d`), on the far side of `SW-POWER` from it (owner); its lead goes to `J-LED-BREATH` on the main board |
 
-## Two parts waiting for the layout (#32, 2026-10-04)
+## What the panel does not carry
 
-**`SW-BREATH-BW` and `LED-BREATH` are on the receive stage's sheet and in the
-BOM, and on no drawing of the panel yet.** The module's boards and panel are
-being re-laid out separately; this is what that work needs, and nothing in
-`config/module.yaml` has moved for it.
-
-- **`LED-BREATH`**: the owner placed it — *in the toggle row, on the other side
-  of `SW-POWER` from `LED-PANEL`*. The same envelope as `LED-PANEL`
-  (`led.*`: hole, nut, lead), its lead to `J-LED-BREATH`, a second B2B-XH-A
-  on the main board's front face below it, like `J-LED-PANEL`. Legend:
-  **BREATH**.
-- **`SW-BREATH-BW`**: the same hole as `SW-POWER` (`panel-toggle-hole`, D-flat)
-  and one front nut, but a **double-pole body**, 12.7 mm across against
-  `SW-POWER`'s 7.9, the same 9.4 mm behind the bushing, two rows of solder lugs
-  4.8 mm apart `[ds NKK-SERIES-M-TOGGLE.pdf p.11]`; three wires (the jumpered
-  commons, lug 4, lug 1) to solder pads on the main board beside `U-BW-SW`,
-  which sits beside the INA828. Its body is deeper than the gap to the jack
-  board, so it must sit **below the jack board's bottom edge**, as `SW-POWER`
-  does. **It throws left–right, like `SW-POWER`, and is mounted the same way,
-  D-flat on the left** (owner, 2026-10-04: *"full left being 500 full right
-  being wide is the intuitive placement because it matches the on off of the
-  power switch"*; ADR 0024 point 18): lever left is 500 Hz, centre 1.5 kHz,
-  right WIDE, and the wiring on `breath-receive-stage.md`, *The bandwidth
-  toggle*, is what makes it so. The panel carries no position words. Where in
-  the toggle row it sits is the re-layout's.
-- **`J-B2B-MOD` is not used by either**: it has one spare pin (19), not the two
-  a jack-board toggle would need, so both parts wire straight to the main
-  board, as `SW-POWER` and `LED-PANEL` do.
+**The breath bandwidth is chosen by a switch on the board, and there is no
+breath LED** (the owner's card, 2026-12-21: *"Keep panel, switch on the
+board"*; ADR 0032 point 12). The panel is the one drawn: the toggle row holds
+`LED-PANEL` and `SW-POWER` and nothing else. The switch, `SW-BW`, is
+`module/breath-receive`'s.
 
 ## The layout
 
@@ -88,7 +64,7 @@ footprint is longer than the column pitch; `SW-POWER` centred on a row of its
 own, in the shaped hole `panel-toggle-hole` gives, with `LED-PANEL`, a
 panel-mount LED on its own nut, in the strip to its left; and the NE8FAV centred, latch up, **on the
 bottom row**. Low on the left and right, beside the NE8FAV, two self-clinching
-studs hold the main board's low spacers (ADR 0024 point 15); their flush heads
+studs hold the power board's spacers (ADR 0024 point 15); their flush heads
 show.
 
 - **The toggle throws left–right, ON to the right** (ADR 0024 point 12, the
@@ -125,8 +101,7 @@ panel cuts them.
   words. The words are `config/module.yaml` `art.text.*`; the print file is
   `mechanical/module/art/panel-art.pdf`, generated by `tools/panel-art.py`
   from the CAD's zones and failed on any placement rule
-  (`mechanical/module/art/panel-art-check.txt`). Open: curve's end marks,
-  until `breath-response-shaper` says which end is linear.
+  (`mechanical/module/art/panel-art-check.txt`). Which end of *curve* is which is on `breath-shape.md`.
 - **The knob is sized by `KNOB-BREATH`'s 14 mm budget** for spacing, and by
   the chosen Thonk 1900h for the picture; both are checked.
 - `panel-height-budget` is unchanged and holds: the rows are the ones it
@@ -137,7 +112,7 @@ panel cuts them.
 ## Where the panel width came from
 
 *The block below moved verbatim from
-`hardware/module/breath-output-stage/breath-output-stage.md`, 2026-09-21,
+the breath output stage's page of that date (since deleted, ADR 0032), 2026-09-21,
 where it sat inside the response control's cost section — a cold review called
 it the single most misfiled range in the corpus. Only the blockquote prefixes
 were stripped.*
@@ -169,9 +144,6 @@ needs **≤14 mm knobs**; 15 mm already gives 51 mm and does not fit. So
 have bought. Three controls at 14 mm beats two at 16 mm — but ADR 0004's
 claim of "16–20 mm knobs" is withdrawn rather than quietly left standing.
 
-It also makes room for the op-amp package the *other* review finding
-needs: `A5` showed `POT-OFFSET`'s wiper is unbuffered, which is why its
-"zero at centre" is not at centre — where it is, and which way of centre,
-is on [`breath-output-stage.md`](../breath-output-stage/breath-output-stage.md),
-which owns both numbers. That fix
-wants a half, and this stage takes the last two.
+It also made room, on the board of that date, for the op-amp package
+`POT-OFFSET`'s wiper needed. What OFFSET does now, and where its zero is,
+is on [`breath-shape.md`](../breath-shape/breath-shape.md).

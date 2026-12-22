@@ -17,7 +17,6 @@ depends_on:
 - refdes:C-LED
 - refdes:J-MCU
 - refdes:R-LED-SER
-- refdes:R-SPI-PULL
 - refdes:U-LVLSHIFT
 - circuit:carrier/power-entry-instrument
 - circuit:carrier/midi-out

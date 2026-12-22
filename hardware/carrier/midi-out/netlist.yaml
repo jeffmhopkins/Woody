@@ -16,8 +16,8 @@ ports:
     from: carrier/led-strip-drive
   PWR_GND:
     dir: ref
-    from: module/power-entry
-    figure: dig-gnd-topology
+    from: module/umbilical-switch
+    figure: ground-tie
 components:
   FB-MIDI-R:
     of: FB-MIDI

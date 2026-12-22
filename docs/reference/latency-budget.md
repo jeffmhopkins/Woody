@@ -45,15 +45,15 @@ copy — thresholds, note gating, mod routing, MIDI — is sampled, and pays for
 | **Pneumatic restrictor** | **? — sized at E2** | A deliberate low-pass, added to damp the tube's pipe mode (ADR 0003). **Not previously in this budget at all**, and the term most able to break it |
 | Pressure transducer | **~1 ms** | A property of the sensor, not the design |
 | Buffer and cable propagation | < 10 µs | |
-| Receive filter, **a panel toggle**: 495 Hz / 1.57 kHz / ~10 kHz | **322 / 102 / 16 µs** | `1/(2πf)`: 2 × 11 kΩ against the `C_diff` the toggle switches in and the two `C_cm` in series (`breath-sense-link.md`, *Component values*; owner, 2026-10-04, ADR 0003 *Amendment, 2026-10-04*). One pole |
-| Output RC at the jack, 15.9 kHz | **10 µs** | `R-OUT-PROT` against `C-OUT-BREATH`, above every mode (#32) |
-| **Total** | **~1.55 / 1.33 / 1.25 ms + the external tube + restrictor** | 500 Hz / 1.5 kHz / WIDE |
+| Receive filter, **a switch on the board**, three corners (`breath-bw-corners`) | **342 / 100 / 15 µs** | `1/(2πf)` `[calc]` at each of the figure's nominal corners: `SW-BW` on `hardware/module/breath-receive` switches a capacitor across the receiver's inputs (ADR 0032; the panel carries no bandwidth toggle). One pole. What the whole path from sensor to jack does at each setting, measured on its deck, is `breath-chain-bw` |
+| Filter ahead of the shaper, 27 kHz | **6 µs** | `R-BR-FILT` against `C-BR-FILT` (`hardware/module/breath-receive`), above every setting `[calc: 1/(2π × 392 Ω × 15 nF) = 27.1 kHz]` |
+| **Total** | **~1.57 / 1.33 / 1.24 ms + the external tube + restrictor** | NARROW / MID / WIDE |
 
 **The filter line used to read "< 0.2 ms" and it was the design's own
 specified corners that broke it.** Three reviewers found the same thing: a
 500 Hz pole has 318 µs of group delay by definition, and this path had two of
-them. Since 2026-10-04 (#32) it has one: the jack's RC moved above every mode,
-and the receive filter is the player's choice on the panel.
+them. It has one now: the filter ahead of the shaper is above every setting, and
+the receive filter is a three-position switch on the board (ADR 0032).
 
 ### Breath digital copy (sampled)
 
@@ -61,13 +61,13 @@ Everything above as far as the sensor output — **~1.21 ms plus the external tu
 
 | Stage | Time | Notes |
 |---|---|---|
-| **Anti-alias filter, 1.47 kHz** | **108 µs** | `C-AA-ADC` against the divider's 6 kΩ: the module's 1.5 kHz setting, not switched (#32). **Omitted entirely before**, like the restrictor |
+| **Anti-alias filter, 1.47 kHz** | **108 µs** | `C-AA-ADC` against the divider's 6 kΩ: fixed, near the module's MID setting. **Omitted entirely before**, like the restrictor |
 | Sampling period | **0–250 µs** | At a 4 kHz loop, a change waits up to one period to be seen. Mean 125 µs |
 | SAR ADC read | **~27 µs** | One 24-clock (three-byte) transaction at the MCP3202's 0.9 MHz ceiling on 3.3 V, as `interfaces/spi-link` books it; the conversion itself is 18 of those clocks. **This row said 50–200 µs**, a generic SAR allowance and not this part, and then "~24 µs, 18 clocks", which costed the conversion and not the transaction the bus actually carries (2026-10-01, A5-13). See the warning below |
 | SPI to MCU + firmware | < 20 µs | |
-| SPI to DAC over umbilical | ~96 µs | Six 32-bit words at 2 MHz. The loop refreshes all of them every pass (`firmware/README.md`), so the whole burst is the latency, not one word |
+| SPI to DAC over umbilical | ~75 µs | Six 24-bit frames at 2 MHz, each with one bit time of chip-select hold (`spi-frame-contract`). The loop refreshes all of them every pass (`firmware/README.md`), so the whole burst is the latency, not one frame |
 | DAC settling | ~10 µs | |
-| Reconstruction filter | ~82 µs | Mod channels, 1.94 kHz. Pitch is 15.9 kHz and costs ~10 µs |
+| Reconstruction filter | ~82 µs | Mod channels, 1.95 kHz (`hardware/module/mod-out`, *The corner*). Pitch is one pole at 3.2 kHz and costs ~50 µs (`hardware/module/pitch-out`) |
 | **Total** | **~1.5–1.8 ms + the external tube + restrictor** | |
 
 The sampling period was previously omitted from this table entirely, which
@@ -111,14 +111,14 @@ bottom of this page is the one that settles it.
 | **Note-on gate — two consecutive agreeing samples** | **+250 µs** | One whole loop period, **required by ADR 0001**. This row read "Debounce (press) — 0, fire immediately", which contradicted the ADR that specifies it |
 | Debounce (release) | filtered | Off the attack path by construction, which is the point of the asymmetry |
 | Firmware note resolution | < 20 µs | |
-| DAC update + settle | ~106 µs | The six-word burst (~96 µs) and settling (~10 µs), booked as the breath table books it: firmware is not required to send the pitch word first. **This row said ~60 µs** against the breath table's ~106 µs for the same burst (2026-10-01, A5-13) |
-| Pitch filter (~10–20 kHz corner) | ~10 µs | |
-| **Total** | **~0.42–0.67 ms** | |
+| DAC update + settle | ~85 µs | The six-frame burst (~75 µs) and settling (~10 µs), booked as the breath table books it: firmware is not required to send the pitch frame first |
+| Pitch filter, one pole at 3.2 kHz | ~50 µs | `hardware/module/pitch-out` |
+| **Total** | **~0.44–0.69 ms** | |
 
 `[calc]` worst case `0.25 (sampling) + 0.032 (chain) + 0.25 (note-on gate) +
-0.02 (firmware) + 0.106 (DAC) + 0.01 (filter) = 0.668 ms`, plus the RC press
-time; best case is the same sum with the sampling period at zero, 0.418 ms.
-**Against the 5 ms target that is roughly 7.5× — nearly five times the breath
+0.02 (firmware) + 0.085 (DAC) + 0.05 (filter) = 0.687 ms`, plus the RC press
+time; best case is the same sum with the sampling period at zero, 0.437 ms.
+**Against the 5 ms target that is roughly 7× — nearly five times the breath
 path's margin.** The key path is not the one at risk, and now the table says so
 instead of leaving the reader to add it up.
 
@@ -185,24 +185,25 @@ a hypothesis; a budget made of measurements is a constraint.
    thresholds, note gating, mod routing and MIDI, not for the breath jack.
 
    **The 8 kHz end of the old "4–8 kHz" range does not close.** Serialised,
-   the bus time alone is ADC 26.7 µs + key chain 32 µs + six DAC channels at
-   2 MHz 96 µs = 154.7 µs — already over the 125 µs period at 8 kHz before any
-   driver overhead. At 4 kHz one pass is **186–227 µs of 250 µs**, which is
+   the bus time alone is ADC 26.7 µs + key chain 32 µs + six DAC frames at
+   2 MHz 75 µs = 133.7 µs — already over the 125 µs period at 8 kHz before any
+   driver overhead. At 4 kHz one pass is **165–206 µs of 250 µs**, which is
    this page's tracked figure `loop-budget`. Three documents used to disagree
    about this; 4 kHz is the number, and it is not comfortable.
 
-   **What the range is** `[calc]` (re-derived 2026-10-01, A5-13: the range this
-   paragraph carried until then did not reproduce from any transaction count).
-   Per pass: SPI2 carries seven transactions, six DAC frames (`6 × 32 bits at
-   2 MHz = 96 µs`) and one ADC read (`24 clocks at 0.9 MHz = 26.7 µs`); SPI3
+   **What the range is** `[calc]` (re-derived 2026-12-21 for the module's
+   DAC of ADR 0032, whose frame is 24 bits). Per pass: SPI2 carries seven
+   transactions, six DAC frames (`6 × (24 + 1) bit times at 2 MHz = 75 µs`,
+   the one extra bit time being the chip-select hold `spi-frame-contract`
+   asks for) and one ADC read (`24 clocks at 0.9 MHz = 26.7 µs`); SPI3
    carries one, the key chain (`32 bits at 1 MHz = 32 µs`). ESP-IDF's
    per-transaction overhead is 9 µs polling and 24 µs interrupt-driven.
 
    ```
-   polling, key chain concurrent on SPI3:  7 × 9 + 96 + 26.7           = 185.7 µs
-   polling, key chain serialised:          8 × 9 + 96 + 26.7 + 32      = 226.7 µs
-   interrupt, key chain concurrent:        7 × 24 + 96 + 26.7          = 290.7 µs
-   interrupt, key chain serialised:        8 × 24 + 96 + 26.7 + 32     = 346.7 µs
+   polling, key chain concurrent on SPI3:  7 × 9 + 75 + 26.7           = 164.7 µs
+   polling, key chain serialised:          8 × 9 + 75 + 26.7 + 32      = 205.7 µs
+   interrupt, key chain concurrent:        7 × 24 + 75 + 26.7          = 269.7 µs
+   interrupt, key chain serialised:        8 × 24 + 75 + 26.7 + 32     = 325.7 µs
    ```
 
    The figure is the two polling rows: the low end needs the chain's

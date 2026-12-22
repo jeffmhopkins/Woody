@@ -1,0 +1,30 @@
+* Noise at BR_N0, electronics only: U-INAMP's two generators and its four 50 kohm
+* resistors (ad8226.lib), the network's resistors, the instrument's two 1 kohm, and the
+* DAC's output noise on REF as a white generator at its datasheet density. The sensor and
+* its buffer are the instrument's and are not in it. No 1/f corner anywhere.
+VPOS pos 0 {{v_pos}}
+VNEG neg 0 {{v_neg}}
+VZ zq 0 {{v_zero}}
+RND nd 0 1k
+EZ z zq nd 0 {{g_dac}}
+RZ z ref {{r_ref}}
+CZ ref 0 {{C-RX-REF}}
+VS src 0 DC {{v_sensor}} AC 1
+XN src 0 ref out pos neg rxn rxp cb ca RXNET
+RL out 0 {{r_load_rx}}
+.options rshunt=1e12
+.control
+noise v(out) VS dec 20 10 10k
+setplot noise1
+let d_1k_nv = 1e9 * onoise_spectrum[40]
+print d_1k_nv
+setplot noise2
+let n_10k_uv = 1e6 * onoise_total
+print n_10k_uv
+noise v(out) VS dec 20 10 1meg
+setplot noise4
+let n_1meg_uv = 1e6 * onoise_total
+print n_1meg_uv
+quit
+.endc
+.end

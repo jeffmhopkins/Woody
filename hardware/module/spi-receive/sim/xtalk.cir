@@ -1,0 +1,42 @@
+* A static CS_MOD beside a clocking pair 4/5. SCLK and MOSI as pair.cir, here switching
+* TOGETHER, the same way, at f_clk (the even mode: what the pair presents to its
+* neighbours); CS_MOD as cs.cir, its pad holding cs_lvl. The coupling is the cable's
+* pair-to-pair capacitance unbalance, c_unb from EACH conductor of pair 4/5 onto CS_MOD's
+* conductor, lumped at the module end, where the node's impedance to its driver is
+* highest.
+VGO ig 0 {{v_goff}}
+VS spad ig PULSE(0 {{vdd}} {{t_r1}} {{tr_drv}} {{tr_drv}} {{t_hi}} {{t_per}})
+RDS spad sa {{r_drv}}
+RSS sa sj {{R-SPI-SER}}
+VM mpad ig PULSE(0 {{vdd}} {{t_r1}} {{tr_drv}} {{tr_drv}} {{t_hi}} {{t_per}})
+RDM mpad ma {{r_drv}}
+RSM ma mj {{R-SPI-SER}}
+P1 sj mj ig srx mrx 0 PAIR
+.model PAIR CPL length={{len}} R={{r_per_m}} 0 {{r_per_m}} L={{l_s}} {{l_m}} {{l_s}} G=0 0 0 C={{c_s}} {{c_m}} {{c_s}}
+CMS srx 0 {{c_mod}}
+RPS srx 0 {{R-SPI-PD}}
+CMM mrx 0 {{c_mod}}
+RPM mrx 0 {{R-SPI-PD}}
+CU1 srx rx {{c_unb}}
+CU2 mrx rx {{c_unb}}
+VPAD pad ig {{cs_lvl}}
+RDRV pad a {{r_drv}}
+RPUI a iv33 {{R-CS-PULL-INST}}
+VI33 iv33 ig {{vdd}}
+CTVSP a ig {{c_tvs}}
+RSER a j {{R-SPI-SER}}
+CINST j ig {{c_inst}}
+P2 j ig rx 0 UMB
+.model UMB CPL length={{len}} R={{r_per_m}} L={{l_1}} G=0 C={{c_1}}
+CMOD rx 0 {{c_mod}}
+RPUM rx v33 {{R-PU-CS}}
+V33 v33 0 {{v33}}
+RRX rx cin {{R-RX}}
+CRXF cin 0 {{C-RX}}
+CRX cin 0 {{c_rx}}
+.control
+tran 50p {{t_end}}
+wrdata cin.dat v(cin)
+quit
+.endc
+.end

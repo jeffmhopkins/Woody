@@ -1,0 +1,36 @@
+* Channel 1's loop gain, as netlisted: U-QB section A with R-IN-MOD1 from the DAC,
+* R-FB-MOD1 and C-FB-MOD1 from its output, R-OUT-MOD1 to the jack and the jack's load,
+* MOD_TAP on its (+) input. The loop is broken at the (-) input by THE STATED BREAK (a)
+* (tools/sim.py): LBRK carries the DC operating point, CINJ brings in the test signal,
+* T = -V(m1)/V(inm).
+VPOS pos 0 {{v_pos}}
+VNEG neg 0 {{v_neg}}
+VMR dacr 0 {{v_modref}}
+RTT dacr tap {{R-TAP-TOP}}
+RTB tap 0 {{R-TAP-BOT}}
+CT tap 0 {{C-TAP}}
+VA daca 0 {{v_a0}}
+RDA daca d1 {{r_dac}}
+RI1 d1 m1 {{R-IN-MOD1}}
+RF1 m1 o1 {{R-FB-MOD1}}
+CF1 m1 o1 {{C-FB-MOD1}}
+X1 tap inm pos neg o1 OPAx197
+RO1 o1 j1 {{R-OUT-MOD1}}
+CJ1 j1 0 {{C-JACK-MOD1}}
+CE1 j1 0 {{c_esd}}
+RL1 j1 0 {{r_j1}}
+CL1 j1 0 {{c_load_f}}
+LBRK m1 inm 1G
+CINJ inm inj 1G
+VINJ inj 0 DC 0 AC 1
+.options method=gear rshunt=1e10
+.control
+ac dec 100 1 100meg
+let t = -v(m1)/v(inm)
+let tdb = db(t)
+let tph = 180/pi*cph(t)
+wrdata tdb.dat tdb
+wrdata tph.dat tph
+quit
+.endc
+.end

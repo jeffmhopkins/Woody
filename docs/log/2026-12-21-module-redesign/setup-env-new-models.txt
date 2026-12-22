@@ -1,0 +1,9 @@
+Package_SO.3dshapes/VSSOP-8_2.3x2mm_P0.5mm.step
+Package_TO_SOT_SMD.3dshapes/TSOT-23-8.step
+Package_SO.3dshapes/MSOP-8-1EP_3x3mm_P0.65mm_EP1.68x1.88mm.step
+Package_SO.3dshapes/TSSOP-16-1EP_4.4x5mm_P0.65mm.step
+Package_DFN_QFN.3dshapes/WQFN-16-1EP_3x3mm_P0.5mm_EP1.6x1.6mm.step
+Capacitor_SMD.3dshapes/C_0603_1608Metric.step
+Connector_PinHeader_2.54mm.3dshapes/PinHeader_2x06_P2.54mm_Vertical.step
+Connector_IDC.3dshapes/IDC-Header_2x08_P2.54mm_Vertical.step
+Connector_JST.3dshapes/JST_XH_B2B-XH-A_1x02_P2.50mm_Vertical.step

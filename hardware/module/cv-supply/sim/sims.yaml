@@ -1,0 +1,84 @@
+# The CV board's supplies: the P12A/N12A rail filter at the board's own draw and at its
+# worst, its attenuation of what comes down J-LINK, and AVDD's set point across the
+# regulator's and the divider's tolerance, with the time AVDD spends rising.
+# Values from this circuit's netlist. Run:
+#   python3 tools/sim.py run hardware/module/cv-supply/sim
+title: CV supplies - rail filter drop and attenuation, AVDD tolerance stack and start
+values:
+  netlist: hardware/module/cv-supply/netlist.yaml
+
+params:
+  v_p12:    {value: 11.5,  source: "P12 at J-LINK: the module's +12 V after rail-entry's PTC and Schottky. 11.5 V is a round working point inside module-rail-window, 0.18 V under that figure's typical; the corners below cover the whole window"}
+  v_n12:    {value: -11.5, source: "N12 at J-LINK, as v_p12"}
+  r_src:    {value: 0.5,   source: "what stands behind P12 at audio frequencies: rail-entry's PTC and Schottky and J-LINK's pin [assumption: 0.5 ohm; the filter's attenuation is measured from P12, so this only loads the drop]"}
+  c_bulk_f: {value: 0.5,   source: "what a 10 uF 25 V X7R 1206 keeps of its marked value at 11.5 V of DC bias [from memory: about half; cv-supply.md, Open]"}
+  c_out_f:  {value: 0.75,  source: "the same part at AVDD's 5.2 V of bias [from memory: about three quarters]"}
+  r_esr:    {value: 0.005, source: "a 1206 ceramic's ESR above 100 kHz [from memory: milliohms]"}
+  i_pos:    {value: 0.022, source: "the CV board's own draw from P12A, nothing shorted: cv-supply.md, Budget (typical column)"}
+  i_neg:    {value: 0.015, source: "the same from N12A"}
+  i_pos_worst: {value: 0.090, source: "cv-supply.md, Budget: maximum quiescent currents and all six jacks shorted at full positive output"}
+  i_neg_worst: {value: 0.083, source: "the same, full negative output"}
+  v_fb:     {value: 1.185, source: "TPS7A49 feedback voltage, 1.185 V typ [ds TI-TPS7A49.pdf p.6]"}
+  v_do:     {value: 0.6,   source: "TPS7A49 dropout, 600 mV max at 150 mA [ds TI-TPS7A49.pdf p.6]: far more than this load needs, and still 5 V clear"}
+  v_en:     {value: 2.1,   source: "TPS7A49 enable high level, 2.1 V max threshold [ds TI-TPS7A49.pdf p.6]"}
+  ss_ms_per_nf: {value: 1.4, source: "TPS7A49 soft start, tSS(ms) = 1.4 x CNR/SS(nF) [ds TI-TPS7A49.pdf p.12]"}
+  i_dac:    {value: 0.006, source: "DAC80508 supply current, 6 mA max with the internal reference on [ds TI-DAC80508.pdf p.9]; its output loads here are under 0.5 mA more (dac.md, Loads)"}
+  v_p12a:   {value: 11.4,  source: "P12A at the board's own draw (the rails-quiet sim)"}
+  t_rise:   {value: 5.0e-3, source: "how fast the rack's +12 V arrives [assumption: milliseconds; a slower bus only stretches the start]"}
+  t_end:    {value: 40.0e-3}
+  v_por:    {value: 2.2,   source: "DAC80508: above 2.2 V on VDD there is no power-on reset, i.e. the part is running [ds TI-DAC80508.pdf p.24 Figure 62]"}
+  v_refmax: {value: 2.505, source: "DAC80508 reference, 2.505 V max at 25 C [ds TI-DAC80508.pdf p.9]"}
+
+derived:
+  c_bulk_e: "v['C-BULK-P12A-1'] * v['c_bulk_f']"
+  c_out_e: "v['C-REG-OUT'] * v['c_out_f']"
+  ss_rate: "1.0 / (v['ss_ms_per_nf'] * 1e-3 * v['C-NR'] * 1e9)"
+  r_dacload: "v['v_fb'] * (1 + v['R-FB-TOP'] / v['R-FB-BOT']) / v['i_dac']"
+  v_alarm: "2 * v['v_refmax']"
+
+vary:
+  v_fb:     {tol: [-0.025, 0.025], source: "TPS7A49 overall accuracy, +-2.5 % of VOUT over line, load and -40 to 125 C [ds TI-TPS7A49.pdf p.6]. It contains the reference's 1.176 to 1.212 V at 25 C"}
+  R-FB-TOP: {tol: from-value}
+  R-FB-BOT: {tol: from-value}
+  v_p12:    {tol: [-0.09, 0.09], source: "10.47 to 12.5 V at J-LINK: from module-rail-window's lowest (every jack shorted on a low bus behind a just-tripped PTC) to above its highest"}
+
+sims:
+  - name: rails-quiet
+    deck: rails.cir
+    vary: [v_p12]
+    measures: [p12a, n12a, att_1k, att_10k, att_300k]
+    post:
+      att_1k: "at(w['att'], 1e3)"
+      att_10k: "at(w['att'], 1e4)"
+      att_300k: "at(w['att'], 3e5)"
+    asserts:
+      - expr: "nom['p12a'] > 11.35 and nom['n12a'] < -11.4"
+        why: "at the board's own draw the filter costs about 0.1 V: P12A and N12A are within 0.15 V of what J-LINK delivers"
+      - expr: "nom['att_300k'] < -30 and nom['att_1k'] > -1"
+        why: "what arrives on P12 at the isolated converter's switching frequency and above reaches P12A at least 30 dB down with the capacitors at half their marked value; the corner is in the kilohertz, so audio-band rail noise is left to the amplifiers' own supply rejection"
+  - name: rails-worst
+    # maximum quiescent currents and every jack shorted at full output of one sign
+    deck: rails.cir
+    set: {i_pos: 0.090, i_neg: 0.083}
+    vary: [v_p12]
+    measures: [p12a, n12a, p_filt]
+    asserts:
+      - expr: "nom['p12a'] > 11.0 and nom['n12a'] < -11.0"
+        why: "with every jack shorted at full output the rails are still 11 V: one volt over the mods' 10 V"
+      - expr: "max['p_filt'] < 0.0625"
+        why: "R-FILT-P12 then dissipates under half of an 0805's 125 mW"
+  - name: avdd
+    deck: avdd.cir
+    vary: [v_fb, R-FB-TOP, R-FB-BOT]
+    measures: [avdd, p_reg, t_window]
+    post:
+      avdd: "at(w['avdd'], 0.99 * p['t_end'])"
+      p_reg: "at(w['preg'], 0.99 * p['t_end'])"
+      t_window: "cross(w['avdd'], p['v_alarm'], 0) - cross(w['avdd'], p['v_por'], 0)"
+    asserts:
+      - expr: "min['avdd'] >= 5.05 and max['avdd'] <= 5.45"
+        why: "AVDD stays between 5.05 V and 5.45 V at every corner of the regulator's +-2.5 % and the divider's 0.1 % resistors: over the DAC's 2 x VREF floor (5.01 V at the reference's maximum) and under its 5.5 V ceiling [ds TI-DAC80508.pdf p.6]"
+      - expr: "max['p_reg'] < 0.05"
+        why: "the regulator dissipates under 50 mW at the DAC's maximum supply current: about 3 C of rise at 63.4 C/W [ds TI-TPS7A49.pdf p.6]"
+      - expr: "min['t_window'] > 1e-3"
+        why: "RECORDED, not a requirement: on every power-on AVDD spends milliseconds between the DAC's reset release and 2 x VREF, where the DAC's reference alarm holds every output at 0 V (dac.md, Power-on). It is why the mods' offset is a DAC channel and not VREF_BUF (mod-out.md, The tap)"

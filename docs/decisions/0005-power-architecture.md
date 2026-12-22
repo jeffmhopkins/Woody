@@ -5,7 +5,7 @@ specification widened to the part's guaranteed envelope, in place; the
 instrument's supply is isolated, ADR 0027, and the lights are LEDs on the main
 board, ADR 0028 — the two *Amendment* sections) **and 2026-10-01** (the 12 V
 row, the DAC rail, and the pre-layout review A3-1 and A3-11, each at a dated
-note).
+note). **Amended 2026-12-21**: superseded for the module by [ADR 0032](0032-the-module-designed-again.md) (the module-side load switch), the *Amendment* section of that date.
 
 ## Context
 
@@ -538,3 +538,15 @@ its thirteen-LED values: the typical-play rows' 12 V column is 248 mA,
 the WiFi row is 414 mA, 15 mA under the fourteen-LED table's.
 The sims that read the count from the LED drive's netlist were re-run, not
 scaled.
+
+## Amendment, 2026-12-21 — superseded for the module by ADR 0032
+
+The owner had the module designed again on 2026-12-21. For the module,
+[ADR 0032](0032-the-module-designed-again.md) supersedes this record's load switch — the hot-swap controller, its
+FET, sense resistor, timer, ramp and feedback divider — with an electronic
+fuse (`umbilical-fuse-limit`, `umbilical-fuse-ramp`, `umbilical-fuse-uvlo`),
+and the converter of the 2026-09-30 amendment with another (`iso-supply`).
+**What stands:** the power architecture — the rack as the source, the
+isolated 12 V down the umbilical, the instrument's own buck and its load
+table, and `umbilical-current`, which this record still owns. What the
+module takes from the rack is `rack-draw`.

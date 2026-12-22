@@ -1,0 +1,260 @@
+# The pitch output as netlisted: its DC transfer into three loads, a note step and the loop
+# into 0 to 22 nF on the jack (and past it, to where the bound stops), a plug going in, a
+# shorted jack, another module's output patched onto it, and the noise at the jack.
+# Values from this circuit's netlist; the stage is pitch-out.lib, one subcircuit.
+# Run:
+#   python3 tools/sim.py run hardware/module/pitch-out/sim
+title: Pitch output - DC transfer and load, note step and loop into cable capacitance, plug-in, short, patch, noise
+values:
+  netlist: hardware/module/pitch-out/netlist.yaml
+models:
+  - datasheets/analog/OPAx197-ti-pspice-sboma34d.lib
+include: [pitch-out.lib]
+spiceinit: [set ngbehavior=psa]
+
+params:
+  v_pos:    {value: 11.4,  source: "P12A: the module's +12 V after rail-entry's PTC and Schottky and cv-supply's R-FILT-P12 at the CV board's own draw (cv-supply/sim, rails-quiet); the *-supply sims and the abuse sims vary it"}
+  v_neg:    {value: -11.4, source: "N12A, as v_pos"}
+  v_ref:    {value: 2.5,   source: "the DAC80508's internal reference at its REF pin, 2.5 V [ds TI-DAC80508.pdf p.9], an ideal source here: its 0.1 ohm and C-REF are module/dac's"}
+  r_1:      {value: 10.0e3, source: "RN-PITCH's RIN1, 10 kohm nominal [ds TI-RES21A.pdf p.1]: the netlist value is a part number, so the resistance is stated here. r_abs and r_ratio move it"}
+  r_abs:    {value: 1.0,   source: "RN-PITCH's absolute tolerance, both resistors together: +-12 % max [ds TI-RES21A.pdf p.7]"}
+  r_ratio:  {value: 1.0,   source: "RN-PITCH's ratio RG/RIN: +-0.05 % max [ds TI-RES21A.pdf p.6]"}
+  c_esd:    {value: 16.0e-12, source: "D-ESD-PITCH, Cd 16 pF typ at 0 V, 1 MHz [ds NEXPERIA-PESD15VL1BA.pdf p.4]; no maximum is published"}
+  r_esd:    {value: 3.0e+8, source: "D-ESD-PITCH's leakage as a resistance: IRM 50 nA max at VRWM 15 V [ds NEXPERIA-PESD15VL1BA.pdf p.4] = 300 Mohm"}
+  r_load:   {value: 100.0e3, source: "one VCO's 1 V/oct input [assumption: typical Eurorack, 100 kohm]"}
+  r_heavy:  {value: 10.0e3, source: "the heaviest load the page allows: ten 100 kohm inputs on passive mults, or one 10 kohm input"}
+  r_open:   {value: 1.0e12}
+  c_load:   {value: 0.0,   source: "capacitance on the jack beyond C-JACK-PITCH: 200 pF is 2 m of patch cable at 100 pF/m [from memory: typical figure]; nanofarads are a destination's input filter or another output's jack capacitor on a passive mult"}
+  v_lo:     {value: 0.25,  source: "the DAC window's bottom: jack -2 V (pitch-out.md, Transfer)"}
+  v_mid:    {value: 2.5,   source: "DAC midscale, the power-on code: jack +2.5 V"}
+  v_hi:     {value: 4.75,  source: "the DAC window's top: jack +7 V"}
+  v_dac0:   {value: 1.25,  source: "jack 0 V"}
+  v_dac1:   {value: 1.75,  source: "one octave up: jack +1 V. The stage is linear, so a semitone step is this one scaled by 1/12 and the percentages hold"}
+  t_dc:     {value: 4.0e-3, source: "each DC hold in pitch-dc.cir: over ten times the step sim's settling"}
+  t_step:   {value: 50.0e-6}
+  t_edge:   {value: 1.0e-6, source: "the DAC's own edge: 1.8 V/us slew and 5 us settling to 2 LSB for a half-scale step [ds TI-DAC80508.pdf p.8]; 1 us for 0.5 V is harder than either [assumption]"}
+  t_end:    {value: 3.0e-3}
+  t_stepsize: {value: 0.2e-6}
+  v_dac:    {value: 4.75,  source: "abuse and plug sims: the DAC's code, held"}
+  v_ext:    {value: 0.0,   source: "abuse: what the jack is joined to, as a fraction of a rail: 0 ground, +1 the +12 V bus, -1 the -12 V bus"}
+  v_bus:    {value: 12.6,  source: "abuse: the most another module's output can reach, a Eurorack bus at its upper tolerance [assumption: +5 %]"}
+  r_ext:    {value: 0.0,   source: "abuse: the other output's series resistance. 1 kohm is the usual protection resistor; 0 a stiff output"}
+  t_on:     {value: 1.0e-3}
+  t_off:    {value: 6.0e-3, source: "abuse: 5 ms of contact [assumption: a plug's tip crosses the sleeve contact in milliseconds; once the amplifier has railed the length stops mattering]"}
+  n_dac:    {value: 78.0e-9, source: "noise: the DAC's output noise density, 78 nV/rtHz at 1 kHz, gain 2, midscale [ds TI-DAC80508.pdf p.8]"}
+  n_ref:    {value: 130.0e-9, source: "noise: the reference's output noise density, 130 nV/rtHz at 10 kHz [ds TI-DAC80508.pdf p.9]"}
+  n_amp:    {value: 5.5e-9, source: "noise: U-PITCH (OPA2192) input voltage noise density, 5.5 nV/rtHz at 1 kHz [ds TI-OPA2192.pdf p.1]; the OPAx197 is the same"}
+  gbw:      {value: 10.0e6, source: "noise: U-PITCH (OPA2192) gain-bandwidth, 10 MHz [ds TI-OPA2192.pdf p.1], for the behavioural amplifiers of pitch-noise.cir"}
+  n_1k:     {value: 4.07e-9, source: "noise: a 1 kohm resistor's thermal noise at ngspice's 27 C, sqrt(4kT x 1k) [calc]: the unit the white generators are scaled from"}
+
+derived:
+  r_2: "v['r_1'] * v['r_abs'] * v['r_ratio']"
+  r_1x: "v['r_1'] * v['r_abs']"
+  t_dc_a: "0.3 * v['t_dc']"
+  t_dc_b: "1.3 * v['t_dc']"
+  t_dc2: "2 * v['t_dc']"
+  t_dc2_b: "2.3 * v['t_dc']"
+  t_dc3: "3 * v['t_dc']"
+  t_r1: "0.99 * v['t_dc']"
+  t_r2: "1.99 * v['t_dc']"
+  t_r3: "2.99 * v['t_dc']"
+  t_step_e: "v['t_step'] + v['t_edge']"
+  c_load_f: "max(v['c_load'], 1e-15)"
+  v_ext_f: "v['v_ext'] * v['v_bus']"
+  r_ext_f: "max(v['r_ext'], 0.01)"
+  t_on_e: "v['t_on'] + 1e-6"
+  t_off_e: "v['t_off'] + 1e-6"
+  g_dac: "v['n_dac'] / v['n_1k']"
+  g_ref: "v['n_ref'] / v['n_1k']"
+  g_amp: "v['n_amp'] / v['n_1k']"
+  a_ol: "1.0e7"
+  c_pole: "1.0e7 / (2 * math.pi * v['gbw'] * 1.0e3)"
+
+vary:
+  C-FB-PITCH:  {tol: [-0.05, 0.05], source: "C0G +-5 % (the J of the part number on the BOM row)"}
+  C-AA-PITCH:  {tol: [-0.05, 0.05], source: "C0G +-5 %"}
+  R-ISO-PITCH: {tol: from-value}
+  r_abs:       {tol: [-0.12, 0.12], source: "params: r_abs"}
+  r_ratio:     {tol: [-0.0005, 0.0005], source: "params: r_ratio"}
+  v_pos:       {tol: [-0.07, 0.10], source: "10.6 to 12.5 V at P12A: wider than module-rail-window in play less R-FILT-P12's drop (a low bus behind a just-tripped PTC, to the bus maximum behind a cold Schottky)"}
+  v_neg:       {tol: [-0.07, 0.10], source: "as v_pos"}
+
+sims:
+  - name: dc-transfer
+    deck: pitch-dc.cir
+    vary: [r_ratio]
+    measures: [gain, intercept, vbuf, jack_lo, jack_mid, jack_hi]
+    post:
+      gain: "(at(w['ja'], p['t_r3']) - at(w['ja'], p['t_r1'])) / (p['v_hi'] - p['v_lo'])"
+      intercept: "at(w['ja'], p['t_r1']) - p['v_lo'] * (at(w['ja'], p['t_r3']) - at(w['ja'], p['t_r1'])) / (p['v_hi'] - p['v_lo'])"
+      vbuf: "at(w['ba'], p['t_r2'])"
+      jack_lo: "at(w['ja'], p['t_r1'])"
+      jack_mid: "at(w['ja'], p['t_r2'])"
+      jack_hi: "at(w['ja'], p['t_r3'])"
+    asserts:
+      - expr: "abs(nom['gain'] - 2) < 1e-5 and abs(nom['intercept'] + 2.5) < 1e-4"
+        why: "the page's law, PITCH_OUT = 2 x DAC_PITCH - VREF_BUF, with nominal parts: gain 2.00000 and intercept -2.5000 V (the model's offsets are microvolts)"
+      - expr: "max['gain'] - 2 < 6e-4 and 2 - min['gain'] < 6e-4"
+        why: "RN-PITCH's +-0.05 % ratio moves the gain by +-0.025 % (pitch-out.md, Static errors): removed by the two-point calibration"
+      - expr: "abs(nom['jack_mid'] - 2.5) < 1e-3"
+        why: "at the DAC's power-on code (midscale) the jack sits at +2.5 V until the first write (dac.md, Power-on)"
+  - name: dc-load
+    # the same transfer into 10 kohm and into nothing, against 100 kohm
+    deck: pitch-dc.cir
+    vary: [R-ISO-PITCH, r_abs]
+    measures: [d_heavy_lo, d_heavy_hi, d_open_lo, d_open_hi, amp_hi]
+    post:
+      d_heavy_lo: "1e6 * (at(w['jb'], p['t_r1']) - at(w['ja'], p['t_r1']))"
+      d_heavy_hi: "1e6 * (at(w['jb'], p['t_r3']) - at(w['ja'], p['t_r3']))"
+      d_open_lo: "1e6 * (at(w['jc'], p['t_r1']) - at(w['ja'], p['t_r1']))"
+      d_open_hi: "1e6 * (at(w['jc'], p['t_r3']) - at(w['ja'], p['t_r3']))"
+      amp_hi: "at(w['ab'], p['t_r3'])"
+    asserts:
+      - expr: "max['d_heavy_lo'] < 40 and min['d_heavy_lo'] > -40 and max['d_heavy_hi'] < 40 and min['d_heavy_hi'] > -40 and max['d_open_lo'] < 40 and min['d_open_lo'] > -40 and max['d_open_hi'] < 40 and min['d_open_hi'] > -40"
+        why: "the jack moves by under 40 uV (0.05 cent) between no load, 100 kohm and 10 kohm at both ends of the window: R-ISO-PITCH is inside the DC loop, so the load is not in the transfer"
+      - expr: "max['amp_hi'] < 9.0"
+        why: "into 10 kohm at +7 V the amplifier's own output needs under 9 V: R-ISO-PITCH's drop is inside the swing the rails give"
+  - name: dc-supply
+    deck: pitch-dc.cir
+    vary: [v_pos, v_neg]
+    measures: [gain, intercept, jack_lo, jack_hi]
+    post:
+      gain: "(at(w['ja'], p['t_r3']) - at(w['ja'], p['t_r1'])) / (p['v_hi'] - p['v_lo'])"
+      intercept: "at(w['ja'], p['t_r1']) - p['v_lo'] * (at(w['ja'], p['t_r3']) - at(w['ja'], p['t_r1'])) / (p['v_hi'] - p['v_lo'])"
+      jack_lo: "at(w['ja'], p['t_r1'])"
+      jack_hi: "at(w['ja'], p['t_r3'])"
+    asserts:
+      - expr: "max['jack_hi'] - min['jack_hi'] < 40e-6 and max['jack_lo'] - min['jack_lo'] < 40e-6"
+        why: "the jack moves by under 40 uV (0.05 cent) across the rails' whole range, 10.6 to 12.5 V each way: the rails' level does not reach the pitch"
+  - name: step
+    # an octave step into a VCO and 0 to 22 nF on the jack
+    deck: pitch-step.cir
+    vary: [C-FB-PITCH, C-AA-PITCH, R-ISO-PITCH, r_abs]
+    sweep: {c_load: [0, 200pF, 1nF, 4.7nF, 10nF, 22nF]}
+    measures: [overshoot_pct, t_cent_semitone, t_cent_octave]
+    post:
+      overshoot_pct: "overshoot(w['jack'], p['t_step'], p['t_end'])"
+      t_cent_semitone: "settling(w['jack'], p['t_step'], p['t_end'], 0.01 * (p['v_dac1'] - p['v_dac0']) * 2)"
+      t_cent_octave: "settling(w['jack'], p['t_step'], p['t_end'], 1.0 / 1200)"
+    asserts:
+      - expr: "max['overshoot_pct'] < 10"
+        why: "a note step overshoots by under 10 % at every corner with anything from nothing to 22 nF on the jack (pitch-out.md, Stability)"
+      - expr: "max['t_cent_semitone'] < 0.6e-3"
+        why: "a semitone step is within one cent of its note in under 0.6 ms at every corner and load (1 % of the step: the stage is linear, so the octave step's 1 % point is the semitone's cent)"
+  - name: step-heavy
+    # past the bound: 47 and 100 nF. Recorded, not required
+    deck: pitch-step.cir
+    vary: [C-FB-PITCH, R-ISO-PITCH, r_abs]
+    set: {t_end: 6.0e-3}
+    sweep: {c_load: [47nF, 100nF]}
+    measures: [overshoot_pct, t_cent_octave]
+    post:
+      overshoot_pct: "overshoot(w['jack'], p['t_step'], p['t_end'])"
+      t_cent_octave: "settling(w['jack'], p['t_step'], p['t_end'], 1.0 / 1200)"
+    asserts:
+      - expr: "nom['overshoot_pct'] > 10"
+        why: "RECORDED LIMIT, not a requirement: from 47 nF on the jack a note step overshoots by more than 10 % at the nominal. The page's bound is 22 nF. If this starts failing the bound has moved: restate pitch-out.md"
+  - name: step-supply
+    deck: pitch-step.cir
+    vary: [v_pos, v_neg]
+    set: {c_load: 22nF}
+    measures: [overshoot_pct, t_cent_octave]
+    post:
+      overshoot_pct: "overshoot(w['jack'], p['t_step'], p['t_end'])"
+      t_cent_octave: "settling(w['jack'], p['t_step'], p['t_end'], 1.0 / 1200)"
+    asserts:
+      - expr: "max['overshoot_pct'] < 10"
+        why: "under 10 % into 22 nF at every rail corner"
+  - name: loop
+    deck: pitch-loop.cir
+    vary: [C-FB-PITCH, R-ISO-PITCH, r_abs]
+    sweep: {c_load: [0, 1nF, 22nF, 100nF]}
+    measures: [pm, fc]
+    post:
+      pm: "phase_margin(w['tdb'], w['tph'])"
+      fc: "crossover(w['tdb'])"
+    asserts:
+      - expr: "min['pm'] - 10 > 45"
+        why: "the loop's phase margin clears 45 degrees after the +-10 degree screen at every load and corner"
+  - name: plug
+    # a discharged cable and destination joined to the jack while it holds +7 V
+    deck: pitch-plug.cir
+    vary: [C-FB-PITCH, R-ISO-PITCH, r_abs]
+    set: {t_end: 4.0e-3}
+    sweep: {c_load: [200pF, 1nF]}
+    measures: [dip, rebound_pct, t_rec]
+    post:
+      dip: "at(w['jack'], p['t_on'] - 1e-5) - trough(w['jack'], p['t_on'], p['t_end'])"
+      rebound_pct: "rebound(w['jack'], p['t_on'], p['t_end'])"
+      t_rec: "settling(w['jack'], p['t_on'], p['t_end'], 1.0 / 1200)"
+    asserts:
+      - expr: "max['rebound_pct'] < 5"
+        why: "a plug going in does not ring: the jack dips as the cable charges and comes back through its note by under 5 % of the dip, with up to 1 nF of cable"
+      - expr: "max['t_rec'] < 1.0e-3"
+        why: "and is back within a cent in under a millisecond"
+  - name: plug-heavy
+    # the same into a discharged 22 nF: recorded
+    deck: pitch-plug.cir
+    vary: [C-FB-PITCH, R-ISO-PITCH, r_abs]
+    set: {t_end: 4.0e-3, c_load: 22nF}
+    measures: [dip, rebound_pct, t_rec]
+    post:
+      dip: "at(w['jack'], p['t_on'] - 1e-5) - trough(w['jack'], p['t_on'], p['t_end'])"
+      rebound_pct: "rebound(w['jack'], p['t_on'], p['t_end'])"
+      t_rec: "settling(w['jack'], p['t_on'], p['t_end'], 1.0 / 1200)"
+    asserts:
+      - expr: "max['rebound_pct'] < 30 and max['t_rec'] < 1.0e-3"
+        why: "RECORDED: joined to a discharged 22 nF the jack loses nearly all of its voltage for a moment and comes back through its note once, by under 30 % of the dip, and is within a cent in under a millisecond. One swing, not a ring (pitch-out.md, Stability)"
+  - name: short
+    # the jack shorted to ground for 5 ms and let go, the DAC at either end of its window
+    deck: pitch-abuse.cir
+    vary: [v_pos, v_neg, R-ISO-PITCH]
+    set: {t_end: 9.0e-3}
+    sweep: {v_dac: [0.25, 4.75]}
+    measures: [p_riso, i_amp, overshoot_pct, t_rec, vbuf_dev]
+    post:
+      p_riso: "at(w['priso'], p['t_off'] - 1e-4)"
+      i_amp: "abs(at(w['iamp'], p['t_off'] - 1e-4))"
+      overshoot_pct: "overshoot(w['jack'], p['t_off'], p['t_end'])"
+      t_rec: "settling(w['jack'], p['t_off'], p['t_end'], 1.0 / 1200)"
+      vbuf_dev: "max(peak(w['vm'], p['t_on'] - 1e-4, p['t_end']) - at(w['vm'], p['t_on'] - 1e-4), at(w['vm'], p['t_on'] - 1e-4) - trough(w['vm'], p['t_on'] - 1e-4, p['t_end']))"
+    asserts:
+      - expr: "max['p_riso'] < 0.33"
+        why: "a dead short leaves R-ISO-PITCH at under half its 0.66 W rating [ds PANASONIC-ERJ-P08-ANTI-SURGE-THICK-FILM.pdf p.1] at every rail corner, indefinitely"
+      - expr: "max['i_amp'] < 0.03"
+        why: "and the amplifier at under half its 65 mA short-circuit current [ds TI-OPA2192.pdf p.9]: it rails, it does not limit"
+      - expr: "max['t_rec'] < 2.0e-3"
+        why: "let go, the jack is back within a cent of its note in under 2 ms"
+      - expr: "max['vbuf_dev'] < 5e-3"
+        why: "VREF_BUF, which module/breath-shape also uses, moves by under 5 mV, for microseconds, while the pitch jack is shorted and released: R1's current steps and the follower catches it"
+  - name: patch
+    # another module's output at either bus rail, through its own 1 kohm or stiff
+    deck: pitch-abuse.cir
+    vary: [v_pos, v_neg, R-ISO-PITCH]
+    set: {t_end: 9.0e-3, v_dac: 2.5}
+    sweep: {v_ext: [1, -1], r_ext: [1k, 0]}
+    measures: [p_riso, i_amp, v_amp, v_jack]
+    post:
+      p_riso: "at(w['priso'], p['t_off'] - 1e-4)"
+      i_amp: "abs(at(w['iamp'], p['t_off'] - 1e-4))"
+      v_amp: "at(w['amp'], p['t_off'] - 1e-4)"
+      v_jack: "at(w['jack'], p['t_off'] - 1e-4)"
+    asserts:
+      - expr: "max['p_riso'] < 0.66"
+        why: "patched to another output at a bus rail - through its 1 kohm or stiff - R-ISO-PITCH stays under its 0.66 W rating [ds PANASONIC-ERJ-P08-ANTI-SURGE-THICK-FILM.pdf p.1] at every rail corner"
+      - expr: "max['i_amp'] < 0.03"
+        why: "the amplifier carries under half its 65 mA short-circuit current [ds TI-OPA2192.pdf p.9]: it holds the opposite rail and the resistor takes the difference"
+      - expr: "max['v_jack'] < 15 and min['v_jack'] > -15"
+        why: "the tip stays inside D-ESD-PITCH's 15 V standoff [ds NEXPERIA-PESD15VL1BA.pdf p.4]: the clamp does not conduct on a patch"
+  - name: noise
+    # the jack's noise with the DAC, its reference, both amplifiers and the resistors as sources
+    deck: pitch-noise.cir
+    vary: []
+    measures: [n_wide_uv, n_audio_uv, f3db]
+    post:
+      f3db: "cross(w['g'], at(w['g'], 10) - 3.0103, 10)"
+    asserts:
+      - expr: "nom['n_wide_uv'] < 20"
+        why: "the jack's noise over 10 Hz to 100 kHz is under 20 uV rms, a fortieth of a cent: the DAC's own output noise through the stage's gain of 2 is most of it (pitch-out.md, Noise)"
+      - expr: "nom['f3db'] > 3000 and nom['f3db'] < 3800"
+        why: "DAC pin to jack is one pole at about 3.4 kHz: R-AA-PITCH and C-AA-PITCH are set to cancel the zero C-FB-PITCH puts in the stage's response (pitch-out.md, Response)"

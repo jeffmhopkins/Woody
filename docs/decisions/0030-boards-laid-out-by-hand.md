@@ -4,7 +4,7 @@
 across one review of the left-hand key board's placement and copper (below);
 amended the same day for the Matrix carrier and for the main board (the two
 *Amendments* below). Tracked in #48. It sets ADR 0029's routers aside for the
-boards laid out under it.
+boards laid out under it. **Amended 2026-12-21**: the module's two boards are laid out under it ([ADR 0032](0032-the-module-designed-again.md) point 14), the *Amendment* section of that date.
 
 ## Context
 
@@ -192,3 +192,11 @@ clearance rule, and the owner kept the rule.
   key plate to the main board's ground, and a second tie at the key board
   closes a ground loop through the ribbon (ADR 0020 Amendment 5). The owner
   decides whether to amend that.
+
+## Amendment, 2026-12-21 — the module's two boards (ADR 0032)
+
+[ADR 0032](0032-the-module-designed-again.md) applies this record to the module's two new boards, `module-cv` and
+`module-power` (#61): each is placed and routed by a script written for it,
+and its placement is shown to the owner before any copper is drawn. The
+module boards this record's text names were deleted with the design ADR 0032
+replaced.

@@ -1,0 +1,181 @@
+from draw import Draw
+from common import *
+D = Draw("hardware/module/breath-shape", "A2", "Breath gain, curve, offset and output (hardware/module/breath-shape)",
+         "ADR 0019, ADR 0032 - gain, the squarer and its mirror, the curve and offset knobs, the output", {"GND": "GND", "P12A": "+12V", "N12A": "-12V"})
+N = lambda net, at, d="right": D.label(net, at, d, local=True)
+
+
+def src(net, x, y, to, length=None):
+    """A named net entering a block from the left: the label, then a wire to `to`."""
+    D.wire((x, y), to)
+    N(net, (x, y), "left")
+
+
+def diode(ref, x, y, rot):
+    D.part(ref, D4148["sym"], (x, y, rot), pins=D4148["pins"], footprint=D4148["footprint"], pins_source=D4148["pins_source"])
+
+
+def pot(ref, x, y, rot, fp, src_, **kw):
+    D.part(ref, POT["sym"], (x, y, rot), pins=POT["pins"], footprint=fp, pins_source=src_, **kw)
+
+
+units_qc = {1: (70, 59), 2: (166, 57), 3: (50, 99), 4: (120, 129), 5: (204, 30)}
+D.part("U-QC", OPA4["sym"], units=units_qc, **OPTXT, pins=OPA4["pins"], footprint=OPA4["footprint"], pins_source=OPA4["pins_source"])
+D.part("U-BR-OUT", OPA2["sym"], units={1: (40, 21), 2: (160, 128), 3: (204, 58)}, **OPTXT, pins=OPA2["pins"], footprint=OPA2["footprint"], pins_source=OPA2["pins_source"])
+
+# --- REF5
+D.note(8, 10, "REF5 = 2 x VREF_BUF: for the squarer's breakpoints and the offset knob")
+H(D, "R-REF5-IN", 20, 20)
+D.port("VREF_BUF", "R-REF5-IN.1", "left", 6)
+V(D, "C-REF5-IN", 28, 21.5)
+D.wire("R-REF5-IN.2", "C-REF5-IN.1", "U-BR-OUT.INA+")
+N("REF5_P", (30, 20))
+H(D, "R-REF5-FB", 40, 28)
+V(D, "R-REF5-G", 34, 32.5)
+D.wire("U-BR-OUT.INA-", (34, 22), (34, 28), "R-REF5-G.1")
+D.wire((34, 28), "R-REF5-FB.1")
+D.wire("R-REF5-FB.2", (47, 28), (47, 21))
+D.wire("U-BR-OUT.OUTA", (47, 21), (58, 21))
+N("REF5", (58, 21), "right")
+N("REF5_M", (34, 25), "left")
+
+# --- GAIN
+D.note(8, 36, "GAIN: a divider (the knob), then a fixed gain that passes only breath: BR_N = -x'")
+H(D, "R-BR-FILT", 20, 48)
+D.port("BR_N0", "R-BR-FILT.1", "left", 6)
+V(D, "C-BR-FILT", 28, 49.5)
+pot("POT-GAIN", 44, 48, 270, POT["footprint"], POT["pins_source"])
+H(D, "R-GAIN-PAR", 44, 41)
+D.wire("R-BR-FILT.2", "C-BR-FILT.1", (38, 48), "POT-GAIN.CW")
+D.wire((38, 48), (38, 41), "R-GAIN-PAR.1")
+N("GAIN_TOP", (30, 48))
+D.wire("R-GAIN-PAR.2", (50, 41), (50, 48))
+D.wire("POT-GAIN.CCW", (50, 48), (58, 48))
+V(D, "R-GAIN-FLOOR", 58, 49.5)
+D.wire((58, 48), "R-GAIN-FLOOR.1")
+N("GAIN_FLOOR", (51, 48))
+Vr(D, "R-GAIN-W", 50, 53.5)
+D.wire((50, 48), "R-GAIN-W.2")
+D.wire("R-GAIN-W.1", (50, 58))
+D.wire("POT-GAIN.W", (44, 58), (50, 58), "U-QC.INA+")
+N("GAIN_W", (58, 58))
+V(D, "R-GAIN-G", 64, 70.5)
+Hr(D, "R-GAIN-FB", 72, 69)
+D.wire("U-QC.INA-", (64, 60), "R-GAIN-G.1")
+D.wire("R-GAIN-G.1", "R-GAIN-FB.2")
+N("GAIN_FB", (64, 64), "left")
+diode("D-GAIN-B", 80, 61.5, 270)
+diode("D-GAIN-A", 80, 67.5, 270)
+D.wire("U-QC.OUTA", (80, 59), "D-GAIN-B.K")
+D.wire("D-GAIN-B.A", "D-GAIN-A.K")
+D.wire("R-GAIN-FB.1", "D-GAIN-A.A")
+D.wire((80, 59), (92, 59)); N("GAIN_OA", (92, 59))
+D.wire((80, 64), (92, 64)); N("GAIN_MID", (92, 64))
+D.wire((80, 69), (92, 69)); N("BR_N", (92, 69))
+
+# --- SQUARER
+D.note(104, 36, "SQUARER: four chords of x' squared. Each diode joins the sum when its breakpoint (set against REF5) is passed.")
+Hx = 116
+H(D, "R-SQ-LIN", Hx, 46)
+src("BR_N", 106, 46, "R-SQ-LIN.1")
+D.wire("R-SQ-LIN.2", (152, 46), (152, 58))
+for k, (y, s) in enumerate(((56, "GAIN_MID"), (68, "GAIN_OA"), (80, "GAIN_OA")), 1):
+    H(D, f"R-SQ-A{k}", Hx, y)
+    src(s, 106, y, f"R-SQ-A{k}.1")
+    V(D, f"R-SQ-B{k}", 124, y + 1.5)
+    diode(f"D-SQ-{k}", 140, y, 0)
+    D.wire(f"R-SQ-A{k}.2", f"R-SQ-B{k}.1", f"D-SQ-{k}.K")
+    N(f"SQ_K{k}", (126, y))
+    D.wire(f"R-SQ-B{k}.2", (124, y + 5), (118, y + 5))
+    N("REF5", (118, y + 5), "left")
+    D.wire(f"D-SQ-{k}.A", (152, y))
+D.wire((152, 58), (152, 68))
+D.wire((152, 68), (152, 80))
+D.wire((152, 58), "U-QC.INB-")
+N("SQ_SUM", (144, 46))
+H(D, "R-SQ-FB", 166, 64)
+H(D, "C-SQ-FB", 166, 70)
+D.wire((158, 58), (158, 64), "R-SQ-FB.1")
+D.wire((158, 64), (158, 70), "C-SQ-FB.1")
+D.wire("U-QC.OUTB", (174, 57), (184, 57))
+D.wire((174, 57), (174, 64), "R-SQ-FB.2")
+D.wire((174, 64), (174, 70), "C-SQ-FB.2")
+N("SQ", (184, 57))
+
+# --- LOG
+D.note(8, 86, "LOG = 2 x' - SQ: the mirror image of the square about the straight line")
+H(D, "R-LOG-N", 22, 100)
+src("BR_N", 12, 100, "R-LOG-N.1")
+H(D, "R-LOG-S", 22, 106)
+src("SQ", 12, 106, "R-LOG-S.1")
+D.wire("R-LOG-N.2", (34, 100), "U-QC.INC-")
+D.wire("R-LOG-S.2", (34, 106), (34, 100))
+N("LOG_SUM", (35, 100))
+H(D, "R-LOG-FB", 50, 106)
+H(D, "C-LOG-FB", 50, 112)
+D.wire((42, 100), (42, 106), "R-LOG-FB.1")
+D.wire((42, 106), (42, 112), "C-LOG-FB.1")
+D.wire("U-QC.OUTC", (58, 99), (66, 99))
+D.wire((58, 99), (58, 106), "R-LOG-FB.2")
+D.wire((58, 106), (58, 112), "C-LOG-FB.2")
+N("LOG", (66, 99))
+
+# --- CURVE
+D.note(84, 90, "CURVE knob: from LOG through linear (the detent) to SQ. The wiper carries no current.")
+pot("POT-RESP", 100, 104, 0, POT["footprint"],
+    "datasheets/connectors/R0904N.pdf p.2 (drawing R09N-003), the footprint this pot is drawn on: pins 1-2-3, 2 the wiper; clockwise toward 3 is the usual convention [from memory]",
+    ref_at=(-6, -0.5), value_at=(-6, 0.5))
+src("LOG", 86, 98, (100, 98))
+D.wire((100, 98), "POT-RESP.CCW")
+src("SQ", 86, 110, (100, 110))
+D.wire((100, 110), "POT-RESP.CW")
+Vr(D, "R-CURVE-CCW", 110, 100.5)
+V(D, "R-CURVE-CW", 110, 107.5)
+D.wire((100, 98), (110, 98), "R-CURVE-CCW.2")
+D.wire((100, 110), (110, 110), "R-CURVE-CW.2")
+D.wire("R-CURVE-CCW.1", (110, 104), "R-CURVE-CW.1")
+V(D, "C-CURVE-W", 126, 105.5)
+D.wire("POT-RESP.W", (110, 104), "C-CURVE-W.1", (150, 104), (150, 127), "U-BR-OUT.INB+")
+N("CURVE_W", (130, 104))
+
+# --- OFFSET and OUTPUT
+D.note(84, 118, "OFFSET knob, subtracted by section D; then the output stage: BREATH = CURVE_W x 2 - OFF_OUT")
+pot("POT-OFFSET", 96, 128, 0, POT["footprint"], POT["pins_source"], ref_at=(-6, -0.5), value_at=(-6, 0.5))
+src("REF5", 78, 124, (96, 124))
+D.wire((96, 124), "POT-OFFSET.CCW")
+V(D, "C-OFF-W", 106, 129.5)
+D.wire("POT-OFFSET.W", "C-OFF-W.1", "U-QC.IND+")
+N("OFF_W", (108, 128))
+H(D, "R-OFF-G", 100, 140)
+D.wire((82, 124), (82, 140), "R-OFF-G.1")
+H(D, "R-OFF-FB", 120, 140)
+H(D, "C-OFF-FB", 120, 146)
+D.wire("R-OFF-G.2", (112, 140), "R-OFF-FB.1")
+D.wire("U-QC.IND-", (112, 130), (112, 140))
+D.wire((112, 140), (112, 146), "C-OFF-FB.1")
+N("OFF_SUM", (112, 135), "left")
+H(D, "R-OUT-G", 138, 129)
+D.wire("U-QC.OUTD", (128, 129), "R-OUT-G.1")
+D.wire((128, 129), (128, 140), "R-OFF-FB.2")
+D.wire((128, 140), (128, 146), "C-OFF-FB.2")
+N("OFF_OUT", (128, 129), "right") if False else None
+D.wire("R-OUT-G.2", (152, 129), "U-BR-OUT.INB-")
+N("OUT_SUM", (142, 129))
+H(D, "R-OUT-FB", 160, 136)
+H(D, "C-OUT-FB", 160, 142)
+D.wire((152, 129), (152, 136), "R-OUT-FB.1")
+D.wire((152, 136), (152, 142), "C-OUT-FB.1")
+D.wire("U-BR-OUT.OUTB", (168, 128))
+D.wire((168, 128), (168, 136), "R-OUT-FB.2")
+D.wire((168, 136), (168, 142), "C-OUT-FB.2")
+N("OFF_OUT", (128, 134), "right")
+N("BREATH_AMP", (169, 128))
+out_chain(D, (168, 128), 128, 180, "R-OUT-BREATH", "C-JACK-BREATH", "D-ESD-BREATH", "J-BREATH")
+N("BREATH_OUT", (201, 128))
+
+# --- supplies
+D.note(196, 18, "Supply units, decouplers at the pins")
+supply_unit(D, "U-QC", None, "V+", "V-", "C-DEC-QC-P", "C-DEC-QC-N")
+supply_unit(D, "U-BR-OUT", None, "V+", "V-", "C-DEC-BO-P", "C-DEC-BO-N")
+rails(D, 196, 84, ["P12A", "N12A", "GND"], "RAILS IN (cv-supply)")
+D.emit(flags_at=(196, 104))

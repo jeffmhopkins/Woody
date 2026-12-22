@@ -13,7 +13,7 @@ same day** (point 16): the light pipe is gone, and the LED is a panel-mount
 indicator wired to a header on the main board. Made with the module's mechanical CAD, "up to
 the line before board layout". It takes ADR 0023's two-board decision to
 positions and lengths, and it **reverses one of 0023's consequences**: the
-panel has no slot for the NE8FAV's PUSH tab (point 3).
+panel has no slot for the NE8FAV's PUSH tab (point 3). **Amended 2026-12-21**: superseded for the module by [ADR 0032](0032-the-module-designed-again.md) (the board-stack points and the trimmer amendment), the *Amendment* section of that date.
 
 Every number this record decides is a leaf of `config/module.yaml`, with its
 status and source. Every number it derives is a rule in
@@ -212,7 +212,7 @@ checked rather than asserted.
     the header, and no jack-board trace has to cross the header between its
     pads. That costs four labels on the main board's sheet and nothing in a
     layout, since neither board has one yet; the allocation and why are in
-    [`module-main/README.md`](../../hardware/boards/module-main/README.md#j-b2b-mod--the-allocation).
+    `hardware/boards/module-main/README.md` (deleted by ADR 0032).
     The DAC channels (ADR 0006) are untouched: MOD 2 is still MOD 2, at a
     new place on the panel.
 14. **The panel is 2 mm aluminium, black-anodised, CNC-cut and UV-printed by
@@ -253,7 +253,7 @@ checked rather than asserted.
     `panel-led` circuit is placed on the main board's sheet now, and
     `J-B2B-MOD` pin 19, which carried its supply, is **spare** on both
     sheets; no other pin moved
-    ([`module-main/README.md`](../../hardware/boards/module-main/README.md#j-b2b-mod--the-allocation)).
+    (`hardware/boards/module-main/README.md`, deleted by ADR 0032).
 
     **The main board's low mounting points go to the panel.** Moving the
     jack board's lower standoffs up beside the jacks was tried and does not
@@ -366,13 +366,13 @@ The calibration is exactly the right call"*. So:
 *2026-09-30: the circuit settled which board the toggle's lugs wire to —
 both go to the main board, where `SW-POWER` sits in the top leg of the
 LT1641's `ON` divider beside `U-LOADSW`
-([`umbilical-load-switch.md`](../../hardware/module/umbilical-load-switch/umbilical-load-switch.md),
+(`hardware/module/umbilical-load-switch/umbilical-load-switch.md`, deleted by ADR 0032,
 *The `ON` pin*). Nothing on the jack board connects to it.*
 
 *2026-09-30, the owner: "Metal standoffs." `MECH-STANDOFF-MOD` is metal. Their
 pads are on `AGND_MOD` on the jack board and on no net on the main board, so
 they add no second ground tie between the boards
-([`power-entry.md`](../../hardware/module/power-entry/power-entry.md),
+(`hardware/module/power-entry/power-entry.md`, deleted by ADR 0032,
 *Grounding*). The part itself, and `config/module.yaml`'s `standoff.*` (which
 still cite the polyamide spacer's datasheet), follow from the module CAD.*
 
@@ -389,3 +389,14 @@ inside the zones this record fixes.*
 | The panel spacers' stocked length and part (`panel_standoff.stock_l`) | The metal spacer bought for `MECH-PANEL-STANDOFF-MOD` |
 | Whether the LED reads right at its current (point 16): the two catalogues' parts differ by more than tenfold in intensity | The part in hand, looked at in a dim rack; `R-LED-PANEL` moves (up if the InGaN part glares, down if the 2021 part is dim) |
 | The LED's nut and lock washer (`led.nut_d`, `led.nut_h`, tbd) | The part in hand |
+
+## Amendment, 2026-12-21 — superseded for the module by ADR 0032
+
+The owner had the module designed again on 2026-12-21, keeping the front
+panel and nothing behind it. [ADR 0032](0032-the-module-designed-again.md) supersedes this record's board-stack
+points — the boards' planes and outlines, the headers and standoffs between
+them, the third board — and its trimmer amendment: there are no trimmers.
+**What stands:** every panel-face point (the positions of the jacks, pots,
+toggle, LED and etherCON, the studs, and point 16's panel-mount LED on a
+lead), which with [ADR 0026](0026-module-panel-graphics.md) is the panel
+ADR 0032 keeps. The new stack's dimensions are the module CAD's, #61.

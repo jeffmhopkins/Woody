@@ -1,0 +1,152 @@
+# GENERATED from hardware/module/dac/dac.kicad_sch by tools/kicad.py - DO NOT EDIT.
+# The KiCad sheet is authoritative for this circuit: edit it in KiCad 9, then run
+#   python3 tools/kicad.py export hardware/module/dac
+# Every note and argument that used to live in this file is on the sheet
+# (part fields, sheet text) or on dac.md.
+
+circuit: module/dac
+title: DAC80508
+page: dac.md
+ports:
+  CS_B:
+    dir: in
+    from: module/spi-receive
+  SCLK_B:
+    dir: in
+    from: module/spi-receive
+  MOSI_B:
+    dir: in
+    from: module/spi-receive
+  DAC_PITCH:
+    dir: out
+    to: module/pitch-out
+  DAC_MOD1:
+    dir: out
+    to: module/mod-out
+  DAC_MOD2:
+    dir: out
+    to: module/mod-out
+  DAC_MOD3:
+    dir: out
+    to: module/mod-out
+  DAC_MOD4:
+    dir: out
+    to: module/mod-out
+  DAC_ZERO:
+    dir: out
+    to: module/breath-receive
+  DAC_MODREF:
+    dir: out
+    to: module/mod-out
+  VREF:
+    dir: out
+    to: module/pitch-out
+  AVDD:
+    dir: in
+    from: module/cv-supply
+    figure: avdd-rail
+  VIO:
+    dir: in
+    from: module/cv-supply
+  GND:
+    dir: ref
+    from: module/rail-entry
+components:
+  C-BULK-AVDD:
+    value: 1uF
+    pins:
+    - 1
+    - 2
+    note: VDD to GND beside C-DEC-AVDD
+  C-DEC-AVDD:
+    of: C-DEC-100N
+    value: 100nF
+    pins:
+    - 1
+    - 2
+    note: VDD to GND at pin 7
+  C-REF:
+    value: 220nF
+    pins:
+    - 1
+    - 2
+    note: REF to GND at pin 1
+  U-DAC:
+    value: DAC80508MRTER
+    pins:
+    - REF
+    - OUT0
+    - OUT1
+    - OUT2
+    - OUT3
+    - GND
+    - VDD
+    - OUT4
+    - OUT5
+    - OUT6
+    - OUT7
+    - CS
+    - SCLK
+    - SDI
+    - SDO
+    - VIO
+    - PAD
+    note: 'WQFN-16 pins 1-16 in that order, PAD the thermal pad [ds TI-DAC80508.pdf p.5]. The M variant: midscale
+      at reset, pin 15 is SDO (no CLR pin, no LDAC pin, no RESET pin on any variant)'
+nets:
+  CS_B:
+  - port: CS_B
+  - U-DAC.CS
+  DAC_MOD1:
+  - port: DAC_MOD1
+  - U-DAC.OUT1
+  DAC_MOD2:
+  - port: DAC_MOD2
+  - U-DAC.OUT2
+  DAC_MOD3:
+  - port: DAC_MOD3
+  - U-DAC.OUT3
+  DAC_MOD4:
+  - port: DAC_MOD4
+  - U-DAC.OUT4
+  DAC_MODREF:
+  - port: DAC_MODREF
+  - U-DAC.OUT6
+  DAC_PITCH:
+  - port: DAC_PITCH
+  - U-DAC.OUT0
+  DAC_SDO:
+  - U-DAC.SDO
+  DAC_SPARE7:
+  - U-DAC.OUT7
+  DAC_ZERO:
+  - port: DAC_ZERO
+  - U-DAC.OUT5
+  MOSI_B:
+  - port: MOSI_B
+  - U-DAC.SDI
+  SCLK_B:
+  - port: SCLK_B
+  - U-DAC.SCLK
+  VREF:
+  - port: VREF
+  - C-REF.1
+  - U-DAC.REF
+  AVDD:
+  - port: AVDD
+  - C-BULK-AVDD.1
+  - C-DEC-AVDD.1
+  - U-DAC.VDD
+  GND:
+  - port: GND
+  - C-BULK-AVDD.2
+  - C-DEC-AVDD.2
+  - C-REF.2
+  - U-DAC.PAD
+  - U-DAC.GND
+  VIO:
+  - port: VIO
+  - U-DAC.VIO
+external_endpoints:
+- DAC_SDO
+- DAC_SPARE7

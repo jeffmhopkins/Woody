@@ -1,0 +1,57 @@
+* What the jacks do while the DAC comes up, with the op-amp rails already there (the worst
+* case: U-REG-AVDD's soft start puts AVDD milliseconds behind P12A). THE DAC IS BEHAVIOURAL -
+* no model exists - as three states its datasheet describes, each a set of sources behind
+* r_dac:
+*   A, to t_b: no AVDD. REF and every output at 0 V.
+*   B, t_b to t_c: AVDD between the reset release and 2 x VREF. The reference is up (REF at
+*      v_ref) and the reference alarm holds every output at 0 V.
+*   C, from t_c: AVDD in its window. Every output at its power-on code, midscale, v_mid,
+*      after a power-up glitch of v_glitch for t_glitch.
+* The pitch output is pitch-out.lib. One mod channel is mod-out's as netlisted (U-QB section
+* A, DAC_MODREF through R-TAP-TOP/R-TAP-BOT/C-TAP). A TWIN of it, XALT, takes its tap from
+* VREF_BUF through the same divider scaled to give 2.000 V: the alternative mod-out.md
+* rejects, here so that the difference is measured.
+VPOS pos 0 {{v_pos}}
+VNEG neg 0 {{v_neg}}
+VREF refs 0 PWL(0 0 {{t_b}} 0 {{t_b_e}} {{v_ref}})
+RREF refs vref {{r_ref}}
+CREF vref 0 {{C-REF}}
+VOUT outs 0 PWL(0 0 {{t_c}} 0 {{t_c_e}} {{v_glitch_pk}} {{t_c_g}} {{v_glitch_pk}} {{t_c_g_e}} {{v_mid}})
+RDP outs dacp {{r_dac}}
+RDM outs dacm {{r_dac}}
+RDR outs dacr {{r_dac}}
+* pitch
+XP vref dacp pos neg pj pa vbuf PITCHOUT
+RPL pj 0 {{r_load}}
+* mod channel 1 as netlisted
+RTT dacr tap {{R-TAP-TOP}}
+RTB tap 0 {{R-TAP-BOT}}
+CT tap 0 {{C-TAP}}
+RI1 dacm m1 {{R-IN-MOD1}}
+RF1 m1 o1 {{R-FB-MOD1}}
+CF1 m1 o1 {{C-FB-MOD1}}
+X1 tap m1 pos neg o1 OPAx197
+RO1 o1 j1 {{R-OUT-MOD1}}
+CJ1 j1 0 {{C-JACK-MOD1}}
+RL1 j1 0 {{r_load}}
+* the rejected alternative: the tap from VREF_BUF
+RTTA vbuf tapa {{r_alt_top}}
+RTBA tapa 0 {{R-TAP-BOT}}
+CTA tapa 0 {{C-TAP}}
+RIA dacm ma {{R-IN-MOD1}}
+RFA ma oa {{R-FB-MOD1}}
+CFA ma oa {{C-FB-MOD1}}
+XALT tapa ma pos neg oa OPAx197
+ROA oa ja {{R-OUT-MOD1}}
+CJA ja 0 {{C-JACK-MOD1}}
+RLA ja 0 {{r_load}}
+.options method=gear rshunt=1e10
+.control
+tran 2u {{t_end}} 0 2u
+wrdata pj.dat v(pj)
+wrdata j1.dat v(j1)
+wrdata ja.dat v(ja)
+wrdata iref.dat (v(refs)-v(vref))/{{r_ref}}
+quit
+.endc
+.end

@@ -1,0 +1,211 @@
+# GENERATED from hardware/module/umbilical-switch/umbilical-switch.kicad_sch by tools/kicad.py - DO NOT EDIT.
+# The KiCad sheet is authoritative for this circuit: edit it in KiCad 9, then run
+#   python3 tools/kicad.py export hardware/module/umbilical-switch
+# Every note and argument that used to live in this file is on the sheet
+# (part fields, sheet text) or on umbilical-switch.md.
+
+circuit: module/umbilical-switch
+title: Umbilical switch - electronic fuse, panel LED and the isolated return's tie
+page: umbilical-switch.md
+ports:
+  ISO_12V:
+    dir: in
+    from: module/instrument-supply
+  UMBILICAL_POS12:
+    dir: out
+    to: interfaces/spi-link
+    figure: umbilical-current
+  ISO_RTN:
+    dir: ref
+    from: module/instrument-supply
+  PWR_GND:
+    dir: ref
+    to: interfaces/spi-link
+  GND:
+    dir: ref
+    from: module/rail-entry
+  DIG_GND:
+    dir: ref
+    to: interfaces/spi-link
+components:
+  C-DVDT:
+    value: 560nF
+    pins:
+    - 1
+    - 2
+    note: 'dVdT to ISO_RTN: sets the output ramp. Any 470 to 680 nF X7R does'
+  C-FUSE-IN:
+    value: 1uF
+    pins:
+    - 1
+    - 2
+    note: At U-FUSE pins 1-2 and 8
+  C-FUSE-OUT:
+    value: 100nF
+    pins:
+    - 1
+    - 2
+    note: 'At U-FUSE pins 15-16. 100 nF AND NO MORE on this side of the cable: a larger one lets the converter''s
+      ripple trip the fuse''s reverse-current comparator with nothing plugged in'
+  D-TVS-UMB:
+    value: SMAJ15A
+    pins:
+    - A
+    - K
+    note: 'Unidirectional: cathode on UMBILICAL_POS12, anode on ISO_RTN, at the etherCON''s contacts 6 and 3'
+  D-UMB-CLAMP:
+    value: SS14
+    pins:
+    - A
+    - K
+    note: Cathode on UMBILICAL_POS12, anode on ISO_RTN, at U-FUSE's OUT pins
+  J-LED-PANEL:
+    value: JST B2B-XH-A
+    pins:
+    - 1
+    - 2
+    note: Pin 1 = LED_A (the anode, the red wire), pin 2 = ISO_RTN (the cathode). Mark 1 and A on the silk
+  LED-PANEL:
+    value: 605-2211-110F
+    pins:
+    - A
+    - K
+    note: 'On the panel, on the lead CBL-LED-PANEL plugged into J-LED-PANEL: no footprint on the board'
+  NT-ISO:
+    value: net tie
+    pins:
+    - 1
+    - 2
+    note: 'Copper only. The one place ISO_RTN meets GND: between the etherCON''s contact 3 (conductor 6) and contact
+      1 (conductor 8)'
+  R-ILIM:
+    value: 13k3 1%
+    pins:
+    - 1
+    - 2
+    note: Sets the current limit, 12 / R(kohm) amperes. At the pin, no other copper on the node. Do not fit less
+      than 12k
+  R-IMON:
+    value: 10k 1%
+    pins:
+    - 1
+    - 2
+    note: 'IMON to ISO_RTN. NO CAPACITOR ACROSS IT. Leave its IMON pad probe-able: the bench test point for the
+      umbilical''s current'
+  R-LED-PANEL:
+    value: 2k2 1%
+    pins:
+    - 1
+    - 2
+    note: 'UMBILICAL_POS12 to LED_A, where U-FUSE''s FLT pin also lands: the fuse shorts the LED out whenever it
+      is not delivering'
+  R-MODE:
+    value: 402k 1%
+    pins:
+    - 1
+    - 2
+    note: MODE to ISO_RTN. FITTED = current limit, then latch. Never left open, never shorted
+  R-UV-HI:
+    value: 154k 1%
+    pins:
+    - 1
+    - 2
+    note: Top of the undervoltage divider, ISO_12V to UVLO
+  R-UV-LO:
+    value: 20k 1%
+    pins:
+    - 1
+    - 2
+    note: Bottom of the undervoltage divider, UVLO to ISO_RTN
+  U-FUSE:
+    value: TPS26600PWPR
+    pins:
+    - IN1
+    - IN2
+    - UVLO
+    - NC4
+    - OVP
+    - MODE
+    - SHDN
+    - RTN
+    - GND
+    - IMON
+    - ILIM
+    - DVDT
+    - NC13
+    - FLT
+    - OUT15
+    - OUT16
+    - PAD
+    note: 'THE -00 PART: with R-MODE fitted it limits, then LATCHES OFF on thermal shutdown. RTN, GND and the pad
+      all go to ISO_RTN. THE PAD IS THE HEAT PATH: vias into at least 15 x 15 mm of ISO_RTN copper on both outer
+      layers. SHDN (pin 7) open: internal pull-up. OVP (pin 5) tied to RTN. Pins 4 and 13 no connection'
+nets:
+  DVDT:
+  - C-DVDT.1
+  - U-FUSE.DVDT
+  GND:
+  - port: DIG_GND
+  - port: GND
+  - NT-ISO.2
+  ILIM:
+  - R-ILIM.1
+  - U-FUSE.ILIM
+  IMON:
+  - R-IMON.1
+  - U-FUSE.IMON
+  ISO_12V:
+  - port: ISO_12V
+  - C-FUSE-IN.1
+  - R-UV-HI.1
+  - U-FUSE.IN1
+  - U-FUSE.IN2
+  ISO_RTN:
+  - port: ISO_RTN
+  - port: PWR_GND
+  - C-DVDT.2
+  - C-FUSE-IN.2
+  - C-FUSE-OUT.2
+  - D-TVS-UMB.A
+  - D-UMB-CLAMP.A
+  - J-LED-PANEL.2
+  - LED-PANEL.K
+  - NT-ISO.1
+  - R-ILIM.2
+  - R-IMON.2
+  - R-MODE.2
+  - R-UV-LO.2
+  - U-FUSE.PAD
+  - U-FUSE.OVP
+  - U-FUSE.RTN
+  - U-FUSE.GND
+  LED_A:
+  - J-LED-PANEL.1
+  - LED-PANEL.A
+  - R-LED-PANEL.2
+  - U-FUSE.FLT
+  MODE:
+  - R-MODE.1
+  - U-FUSE.MODE
+  UMBILICAL_POS12:
+  - port: UMBILICAL_POS12
+  - C-FUSE-OUT.1
+  - D-TVS-UMB.K
+  - D-UMB-CLAMP.K
+  - R-LED-PANEL.1
+  - U-FUSE.OUT15
+  - U-FUSE.OUT16
+  UVLO:
+  - R-UV-HI.2
+  - R-UV-LO.1
+  - U-FUSE.UVLO
+  NC4:
+  - U-FUSE.NC4
+  NC13:
+  - U-FUSE.NC13
+  SHDN:
+  - U-FUSE.SHDN
+external_endpoints:
+- NC13
+- NC4
+- SHDN

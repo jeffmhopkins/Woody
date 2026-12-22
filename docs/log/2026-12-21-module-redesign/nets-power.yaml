@@ -1,0 +1,101 @@
+# Proposed hardware/nets.yaml entries for the power board's four circuits (module/rail-entry,
+# module/instrument-supply, module/umbilical-switch, module/spi-receive). `replace:` entries
+# exist today and change; `add:` entries are new. Validated in a scratch copy with
+# tools/check-netlist.py --strict.
+replace:
+  SCLK:
+    kind: signal
+    domain: digital
+    carries: "SPI clock, instrument to module, through R-SPI-SER"
+    figure: spi-series-r
+    driver: carrier/carrier
+    receivers: [interfaces/spi-link, module/spi-receive]
+  MOSI:
+    kind: signal
+    domain: digital
+    carries: "SPI data, instrument to module, through R-SPI-SER"
+    figure: spi-series-r
+    driver: carrier/carrier
+    receivers: [interfaces/spi-link, module/spi-receive]
+  CS_MOD:
+    kind: signal
+    domain: digital
+    carries: "Module chip select"
+    figure: spi-series-r
+    driver: carrier/carrier
+    receivers: [interfaces/spi-link, module/spi-receive]
+  DIG_GND:
+    kind: reference
+    carries: "Conductor 8, CS_MOD's pair partner. At the module it is the module's GND, which meets ISO_RTN (PWR_GND) at NT-ISO beside the etherCON and nowhere else"
+    origin: module/umbilical-switch
+    reference: [interfaces/spi-link, carrier/carrier]
+  UMBILICAL_POS12:
+    kind: power
+    carries: "The +12 V exported to the instrument, from U-FUSE's output as far as Q-INRUSH's source at J-UMB"
+    figure: umbilical-current
+    driver: module/umbilical-switch
+    receivers: [carrier/power-entry-instrument, interfaces/spi-link]
+  PWR_GND:
+    kind: reference
+    carries: "Return of the exported 12 V - the isolated converter's output return (ISO_RTN) at the module - and the carrier's whole pour"
+    origin: module/umbilical-switch
+    # reference: keep today's list, less module/umbilical-load-switch
+add:
+  P12:
+    kind: power
+    carries: "The rack's +12 V after PTC-P12 and D-P12, to the CV board over J-LINK"
+    driver: module/rail-entry
+    receivers: [module/cv-supply]
+  N12:
+    kind: power
+    carries: "The rack's -12 V after PTC-N12 and D-N12, to the CV board over J-LINK"
+    driver: module/rail-entry
+    receivers: [module/cv-supply]
+  3V3:
+    kind: power
+    carries: "The module's logic supply, U-REG-3V3 from P12: U-RX on the power board, the DAC's VIO on the CV board"
+    driver: module/rail-entry
+    receivers: [module/spi-receive, module/cv-supply]
+  GND:
+    kind: reference
+    carries: "The module's one ground: J-PWR-EURO's six ground pins, both boards' planes, the jacks' sleeves"
+    origin: module/rail-entry
+    reference: [module/cv-supply, module/spi-receive, module/umbilical-switch, module/dac, module/pitch-out, module/mod-out, module/breath-receive, module/breath-shape]
+  ISO_FEED:
+    kind: power
+    carries: "The converter's positive feed: the rack's +12 V after PTC-ISO and D-ISO"
+    driver: module/rail-entry
+    receivers: [module/instrument-supply]
+  N12_BUS:
+    kind: power
+    carries: "The converter's negative feed: the rack's -12 V straight from J-PWR-EURO pins 1-2, ahead of PTC-N12"
+    driver: module/rail-entry
+    receivers: [module/instrument-supply]
+  ISO_12V:
+    kind: power
+    carries: "U-ISO's output, floating, ahead of U-FUSE; returns on ISO_RTN"
+    driver: module/instrument-supply
+    receivers: [module/umbilical-switch]
+  ISO_RTN:
+    kind: reference
+    carries: "U-ISO's output return. It is PWR_GND at the etherCON and meets GND only at NT-ISO"
+    origin: module/instrument-supply
+    reference: [module/umbilical-switch]
+  SCLK_B:
+    kind: signal
+    domain: digital
+    carries: "SCLK squared by U-RX, through R-OUT, to the DAC over J-LINK"
+    driver: module/spi-receive
+    receivers: [module/dac]
+  MOSI_B:
+    kind: signal
+    domain: digital
+    carries: "MOSI squared by U-RX, through R-OUT, to the DAC's SDI over J-LINK"
+    driver: module/spi-receive
+    receivers: [module/dac]
+  CS_B:
+    kind: signal
+    domain: digital
+    carries: "CS_MOD squared by U-RX, through R-OUT, to the DAC's CS over J-LINK"
+    driver: module/spi-receive
+    receivers: [module/dac]

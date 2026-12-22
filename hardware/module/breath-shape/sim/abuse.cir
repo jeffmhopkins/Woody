@@ -1,0 +1,31 @@
+* The jack abused: BR_N0 held at v_hold, and from t_on to t_off the jack tip joined through
+* r_ext to v_ext x v_bus (0: a short to ground, a plug's tip crossing the sleeve; +1 or -1:
+* another module's output at a bus rail). Written: the jack, the amplifier's output, the
+* current in R-OUT-BREATH.
+VPOS pos 0 {{v_pos}}
+VNEG neg 0 {{v_neg}}
+VBUF vbuf 0 {{v_refbuf}}
+VIN brn0 0 {{v_hold}}
+* OPA is TI's OPAx197 model in every section
+.subckt OPA inp inn vp vn out
+XT inp inn vp vn out OPAx197
+.ends
+XSH brn0 vbuf pos neg jack n sq lg w off amp ref5 oa top SHAPE
+RL jack 0 {{r_load}}
+VEXT ext 0 {{v_ext_v}}
+REXT ext exr {{r_ext_s}}
+S1 jack exr ctl 0 SWX
+VCTL ctl 0 PULSE(0 1 {{t_on}} 20u 20u {{t_width}} 1)
+.model SWX SW(VT=0.5 VH=0.1 RON=0.05 ROFF=1e12)
+.options rshunt=1e10 method=gear
+.control
+tran 5u {{t_end}} 0 5u
+let i_out_ma = 1e3 * (v(amp) - v(jack)) / {{R-OUT-BREATH}}
+let p_out_mw = (v(amp) - v(jack)) * (v(amp) - v(jack)) / {{R-OUT-BREATH}} * 1e3
+wrdata jack.dat v(jack)
+wrdata amp.dat v(amp)
+wrdata iout.dat i_out_ma
+wrdata pout.dat p_out_mw
+quit
+.endc
+.end

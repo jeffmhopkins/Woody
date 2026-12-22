@@ -2,7 +2,7 @@
 
 **Status:** Accepted. **Amended 2026-10-01** by the pre-layout review (A2-x
 in place near the top, A1-10 at the range derivation) and the jacks' labels,
-each at a dated note.
+each at a dated note. **Amended 2026-12-21**: superseded for the module by [ADR 0032](0032-the-module-designed-again.md) (the channel allocation), the *Amendment* section of that date.
 
 ## Decision
 
@@ -110,8 +110,8 @@ are the de-facto Eurorack conventions; the extra span is headroom, not a default
 ### The topology falls out neatly
 
 > **Drawn now**, in `hardware/module/`: the
-> [pitch stage](../../hardware/module/pitch-stage/pitch-stage.md) and the
-> [mod channels](../../hardware/module/mod-channels/mod-channels.md). Where those pages
+> pitch stage (`hardware/module/pitch-stage/pitch-stage.md`, deleted by ADR 0032) and the
+> mod channels (`hardware/module/mod-channels/mod-channels.md`, likewise). Where those pages
 > disagree with the prose here, they win — that is the rule the breath page
 > established and the reason it exists.
 >
@@ -133,7 +133,7 @@ are the de-facto Eurorack conventions; the extra span is headroom, not a default
 > like they needed four resistors, which they do not.)*
 
 ```
-Vout = 4 × Vdac − 3 × V_ref          V_ref = 3.3333 V, from DAC channel 7
+Vout = 4 × Vdac − 3 × V_ref          V_ref = 3.3333 V, from DAC channel 7   (superseded 2026-12-21: mod-transfer, ADR 0032)
 
   Vdac 0.00 V  →  −10 V
   Vdac 2.50 V  →    0 V
@@ -437,7 +437,7 @@ Consequences:
 - **Use a matched resistor network for the pitch scaling stage** (LT5400 class,
   MSOP-8), not discrete 0.1% parts. This is the single highest-value precision
   component in the design. **The ratio is 1:1** — see
-  [the pitch stage schematic](../../hardware/module/pitch-stage/pitch-stage.md), which is
+  the pitch stage schematic (`hardware/module/pitch-stage/pitch-stage.md`, deleted by ADR 0032), which is
   where the topology finally got drawn and turned out to be a non-inverting amp
   with the reference at the bottom of the feedback divider, not the difference
   amp everyone had been assuming. Two matched resistors, not four, and the
@@ -924,3 +924,14 @@ For calibration specifically: take the two-point fit with the meter, then verify
 tracking against a real VCO by ear and by frequency counter. A meter confirms
 the voltage is what was commanded; only the VCO confirms the voltage is
 musically right.
+
+## Amendment, 2026-12-21 — superseded for the module by ADR 0032
+
+The owner had the module designed again on 2026-12-21. For the module,
+[ADR 0032](0032-the-module-designed-again.md) supersedes this record's allocation of the DAC's channels and the
+stages it was written for: the DAC is another part with another map
+(`dac-channel-map`), the mods take their offset from a DAC channel
+(`mod-transfer`), and the breath zero is a DAC output (`breath-zero-margin`).
+**What stands:** six jacks — pitch, four mods and breath — and their
+ranges at the panel. Values and part names above that describe the old
+stages are the record of that design; their pages are deleted and are in git.

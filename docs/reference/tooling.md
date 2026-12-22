@@ -234,13 +234,13 @@ finished one (review #6-3). The commit gate still runs the full check.
 - a render or a `fab/` file exists that no ledger row knows (a stray Gerber is uploaded with the rest);
 - a board has an ERC error;
 - a board with a layout fails `tools/pcb.py check` (§4);
-- `J-B2B-MOD` or `J-B2B-ISO`, each soldered through two module boards, is
-  netted differently on the two (`module-main` and `module-jack`,
-  `module-main` and `module-iso`; pin *k* is one conductor on both);
+- `J-LINK`, soldered through the module's two boards, is netted differently
+  on the two (`module-cv` and `module-power`; pin *k* is one conductor on
+  both);
 - a board's umbilical connector is wired differently from its part in
   `hardware/interfaces/spi-link/netlist.yaml`: the main board's and the
   adapter's `J-UMB` against `J-UMB`, the adapter's etherCON against
-  `J-UMB-INST`, the module main board's against `J-UMB-MOD`;
+  `J-UMB-INST`, the module power board's against `J-UMB-MOD`;
 - a key board's `J-CHAIN` pins are netted differently from the ribbon's other end in `hardware/interfaces/key-chain-loom/netlist.yaml` (pin k on the key board against pin k on the main board: `key-board-chain-pinmap`);
 - a board's register is wired differently from
   `hardware/cluster/key-marker-and-bits/allocation.yaml`, that file disagrees
@@ -287,6 +287,18 @@ circuits' are in git history) with `hierarchical: true`. Then:
    migration must change nothing;
 3. write the export over `netlist.yaml`, delete `schematic.yaml`, and from
    then on edit the sheet.
+
+Three things a sheet built this way needs before a board places it (paid for
+on the module's CV board, #61):
+- **Break a `wires:` polyline at every T.** A wire END landing in the middle of
+  another wire leaves the far pin off the net in `kicad-cli`'s netlist, with
+  the junction drawn. `sch.py`'s parity check reports it as an unconnected pin.
+- **Take the sheet's `PWR_FLAG` group off.** `sch.py` flags every supplied rail
+  so the sheet passes ERC alone; on a board two flags on one net are an ERC
+  error, so a board flags each rail once, on its root.
+- **A lone pin that keeps its net's name takes a no-connect flag at its
+  label.** The label is what carries the name through `kicad.py export`; the
+  flag is what stops the board's ERC calling the label dangling.
 
 What the export can carry beyond one port per net (added with the interfaces,
 2026-09-29):
@@ -706,19 +718,25 @@ crossing of its moat are exempt.
 
 ### The module's boards — `kind: module` (`tools/pcb_module.py`)
 
-`hardware/boards/module-main` (four layers), `hardware/boards/module-jack`
-and `hardware/boards/module-iso` (two each) are built by `tools/pcb_module.py` and checked by the same `pcb.py
-check`. Coordinates are the module CAD's panel frame (`config/module.yaml`),
-which the controller's `to_pcb` serves unchanged: a board's KiCad top view is
-the panel view, its front face (toward the panel) is F.Cu.
+**The module has two boards (ADR 0032, #61):** `hardware/boards/module-cv`
+and `hardware/boards/module-power`, four layers each, joined by `J-LINK`, a
+header soldered through both. `module-cv` is laid out **by hand**
+(`route: false`): `module_cv_layout.py`, beside its `layout.yaml`, seats every
+part and writes out every track and via, and `layout.yaml` carries only the
+limits and what the module CAD fixes (the board's README). `module-power`'s
+README says where its layout stands. Boards of this kind are checked by the
+same `pcb.py check`. Coordinates are the module CAD's panel frame
+(`config/module.yaml`), which the controller's `to_pcb` serves unchanged: a
+board's KiCad top view is the panel view, its front face (toward the panel)
+is F.Cu.
 
 | What | From |
 |---|---|
-| Outline | `mechanical/module/export/<main|jack|iso>-board.dxf`, less each standoff's hole |
-| Jacks, pots, `J-B2B-MOD`, `J-UMBILICAL`, `J-LED-PANEL`, `J-PWR-EURO`, `U-ISO`, standoffs, keep-outs, thickness | `mechanical/module/export/pcb-geometry.echo`, the board's own lines. Each part is placed **by its pads** (`place_by_pads`): the turn and face that put the named pads on the CAD's places is found, not assumed. `layout.yaml` `jacks:` says which jack is which by the net on its tip; `connectors:` which connectors the CAD places (`J-PWR-EURO`'s `odd_column` is the one its footprint's chirality allows with pin 1 at the bottom); `cad_tall:` `U-ISO`'s pins from `config/module.yaml` `iso.pins` |
-| A part whose body is on the other face from its pin map | `connectors:` `body: rear` — the jack board's `J-B2B-MOD`, placed on top for its unmirrored pin map, its courtyard, fab and silk drawn on the rear, where its insulator is |
-| Standoff pads | `mounts:` — board-only and on no net (the main board), or the sheet's own (`on_sheet:`, the jack board's `AGND_MOD` pair). The head's keep-out is a rule area on no net; on a net, the courtyard keeps parts off and `check_cad` keeps every other net's copper off |
-| Everything else | `parts:` `[x, y, rot]` or `[x, y, rot, rear]` |
+| Outline | `mechanical/module/export/<cv|power>-board.dxf`, less each standoff's hole where the CAD gives a board any |
+| Jacks, pots, `J-LINK`, `SW-BW`, `J-UMBILICAL`, `J-PWR-EURO`, `U-ISO`, keep-outs, thickness | `mechanical/module/export/pcb-geometry.echo`, the board's own lines. Each part is placed **by its pads** (`place_by_pads`): the turn and face that put the named pads on the CAD's places is found, not assumed. `layout.yaml` `jacks:` says which jack is which by the net on its tip; `connectors:` which connectors the CAD places and on which face (`side: rear`; `J-PWR-EURO`'s `odd_column` is the one its footprint's chirality allows with pin 1 at the bottom); `cad_tall:` `U-ISO`'s pins from `config/module.yaml` `iso.pins` |
+| A part whose body is on the other face from its pin map | `connectors:` `body: rear` — placed on top for its unmirrored pin map, its courtyard, fab and silk drawn on the rear, where its insulator is |
+| Standoff pads | `mounts:`, for a board the CAD gives standoffs — board-only and on no net, or the sheet's own (`on_sheet:`). Neither board has any now: the jacks, the pots and `J-LINK` carry them, and a board with no `mounts:` key must have none in the CAD's export |
+| Everything else | `parts:` `[x, y, rot]` or `[x, y, rot, rear]`, or — on a hand-laid board — the layout script |
 | Planes, islands, pours | as `kind: main`, plus `pours:` (an outer-layer zone over a polygon, or `outline: board`) and an island's `ties:` list and `foreign_ok:` pads |
 
 **`check` adds** for a module board (`pcb_module.check_cad`): the thickness
@@ -726,10 +744,11 @@ and outline against the CAD; every CAD-placed part's pads where the CAD puts
 them, on its face; each standoff pad's place, hole and net, and no other
 copper under its head; `rules.edge_clearance` not under
 `boards.copper_edge`; every part inside its height room on its face
-(`heights:`, `rooms:`, the CAD's height keep-outs); **`J-B2B-MOD` and
-`J-B2B-ISO` mating** (`check_b2b`, `b2b:` a list of `{row, other}`): on the top
+(`heights:`, `rooms:`, the CAD's height keep-outs); **`J-LINK`'s
+mating** (`check_b2b`, `b2b:` a list of `{row, other}`): on the top
 face, and pin k at the same panel-frame place and on the same net on both
-boards (against the other board's `.kicad_pcb`); and
+boards (against the other board's `.kicad_pcb`, once it exists - until then a
+note says it was checked against the CAD only); and
 **`U-ISO`'s isolation gap** (`check_isolation`): on every copper layer the
 nets `isolation: input` and `output` name keep `gap` apart, pads, tracks,
 vias and pours alike, the bridging part (`C-ISO-Y`) left out.
@@ -977,7 +996,7 @@ Each render is generated; what it is rendered from is the source.
 | [`key-register.sch.png`](../../hardware/cluster/key-register/key-register.sch.png), [`key-switch-network.sch.png`](../../hardware/cluster/key-switch-network/key-switch-network.sch.png), [`key-marker-and-bits.sch.png`](../../hardware/cluster/key-marker-and-bits/key-marker-and-bits.sch.png) | each circuit's `.kicad_sch` beside it (**source**) |
 | [`main-board.sch.png`](../../hardware/boards/main-board/main-board.sch.png) (+ one PNG per sub-sheet) | the KiCad project `hardware/boards/main-board/main-board.kicad_sch` (**source**) |
 | the six main-board circuits' `.sch.png` (`hardware/carrier/**`) | each circuit's `.kicad_sch` beside it (**source**) |
-| [`module-main.sch.png`](../../hardware/boards/module-main/module-main.sch.png), [`module-jack.sch.png`](../../hardware/boards/module-jack/module-jack.sch.png) (+ one PNG per sub-sheet) | the KiCad projects under `hardware/boards/module-*/` (**source**) |
+| `module-cv.sch.png`, `module-power.sch.png` (+ one PNG per sub-sheet), once those boards exist (#61) | the KiCad projects under `hardware/boards/module-*/` (**source**) |
 | the module circuits' `.sch.png` (`hardware/module/**`; a two-page circuit renders `.p2`/`.p3` too) | each circuit's `.kicad_sch` beside it (**source**) |
 | the three interfaces' `.sch.png` (`hardware/interfaces/**`) | each circuit's `.kicad_sch` beside it (**source**). No board places them: each spans boards, and each page's *The sheet, and which board places what* says which board draws which part |
 
@@ -1186,7 +1205,7 @@ is no branch protection. Two jobs:
 and a red tree shows red: no `continue-on-error`, no per-check exemption, and
 a `Gate-Red:` trailer explains a red commit in the log without making it green
 here. When CI was added (2026-10-04, on `29c8ca7`) both jobs were red on
-failures that predate it: `sim_coverage.py` — and so `check-staleness.py` — on
+failures that predate it, on module boards ADR 0032 has since deleted: `sim_coverage.py` — and so `check-staleness.py` — on
 `boards/module-iso`, which has no row in *Coverage* (§5); and `kicad.py check`
 on `module-main`, whose `pcb.py check` errors and stale `.sch.png` renders
 followed a `power-entry.main.kicad_sch` change. The latest run is the current
@@ -1207,10 +1226,10 @@ API, 2026-10-01]. Check a machine part at JLC — the parts search behind
 JLC's Global Sourcing (or consignment) buys a part into the assembly that
 neither its library nor LCSC has in stock; the part stays `machine` and keeps
 its MPN. It is used only where the part is chosen on a property its
-alternatives do not document, and its row says so. **`FB-IN`** (Laird
-MI1206K601R-10, `FB1`–`FB4` on `module/power-entry`) is ordered this way
-(owner, 2026-10-01): it is the bead whose datasheet publishes impedance under
-DC bias, and LCSC lists it at 0.
+alternatives do not document, and its row says so. The owner allowed it on
+2026-10-01 for a bead on the module ADR 0032 has since replaced; no row is
+ordered this way now, and a part LCSC does not hold (ADR 0032, *Open*, names
+one) is `hand` until its row says otherwise.
 
 ## §5. Circuit simulation — `tools/sim.py`
 
@@ -1285,7 +1304,7 @@ so.
   right.
 - `v(0)` is not a vector. A measure of the ground net proves nothing anyway,
   so none is taken.
-- Do not use PySpice (`hardware/module/pitch-stage/sim/README.md`).
+- Do not use PySpice: decks are plain ngspice, run by `tools/sim.py`.
 - **A PULSE with a zero width is not a spike.** SPICE reads PW = 0 as unset,
   and it defaults to the whole run: a 5 ns charge pulse became a step that never
   ended, and the rail "rang" 100 times too hard.
@@ -1356,24 +1375,20 @@ so.
 | the right-hand key board as wired, generated from its board netlist with the left-hand board's models | `hardware/boards/key-board-rh/sim/` |
 | the key chain: its 3V3 rail (bead, ribbon, decoupling, the do-not-fit bulk capacitor) and SCK and QH over the ribbon | `hardware/interfaces/key-chain-loom/sim/` |
 | the reference buffer's loop, output impedance and load step, and TI's Figure 56 (TI's OPA2197 and REF5050 models) | `hardware/carrier/breath-excitation-reference/sim/` |
-| the breath link's CMRR across the umbilical, both ends' parts at every tolerance corner, in each of the bandwidth toggle's three modes with `U-BW-SW` as its datasheet (TI's INA828 and OPA2197) | `hardware/module/breath-receive-stage/sim/` |
-| the pitch stage's step into a passive mult, and its loop at the same loads | `hardware/module/pitch-stage/sim/` |
-| rack power-on: the rails, `DAC_AVDD` from `U-REG-DAC` (the LT3042, behavioural, its set-point spread and soft start) and the pitch jack; and the instrument's LED row PWM reflected through `U-ISO` onto the rack's ±12 V and into the module's rails and its pitch, mod and breath jacks | `hardware/module/power-entry/sim/` |
-| the umbilical load switch's start, with a behavioural LT1641 built from its datasheet | `hardware/module/umbilical-load-switch/sim/` |
-| SCLK, MOSI and CS_MOD over the umbilical as coupled lossy lines (ngspice `CPL`), from a banked Cat5e datasheet, through each line's pull and `R-RX-MOD`/`C-RX-MOD` into the receiver `U-RX-MOD` (74AHCT14) | `hardware/interfaces/spi-link/sim/` |
-| the four mod channels and their shared reference: range, a stale or wrong `V_ref`, a step and the loop into a passive mult, crosstalk | `hardware/module/mod-channels/sim/` |
-| the breath output stage: its offset table, gain ends, clip, a step and the loop into a passive mult, the −12 V rail's path to the jack, and the chain — the response shaper and this stage one after the other, at the commissioned setting and across `POT-RESP`; and the whole breath chain's noise, sensor to jack and to the instrument's ADC, per stage and per bandwidth mode; and the breath LED's driver on its output, against a twin of the stage without it (TI's OPA2197, INA828 and REF5050 models, each held to its datasheet) | `hardware/module/breath-output-stage/sim/` |
-| the response shaper's curve at `POT-RESP`'s ends and centre, and its clip, with a behavioural `D-RESP` fitted to the 1N4448W's guaranteed window; `TRIM-RESP` commissioned in the deck (bisected to its target per corner) and at both ends of its travel, 0–40 °C | `hardware/module/breath-response-shaper/sim/` |
 | the breath ADC's anti-alias filter, its time constant, and the MCP3202's sample capacitor against it, at 4 kHz and, as what-ifs, 8 and 16 kHz | `hardware/carrier/breath-adc/sim/` |
-| the instrument's input LC against the buck's negative resistance, and its start from `U-ISO` through the load switch and the cable, cold and hot-plugged; the 5 V ideal-diode OR (`U-USBOR`, `Q-USBOR`) against the Matrix's USB `VBUS`: back-feed, switch-over and the rail's range (#39) | `hardware/carrier/power-entry-instrument/sim/` |
+| the instrument's input LC against the buck's negative resistance behind the module's fuse and the cable, and the LED row's PWM on the instrument's rails; the 5 V ideal-diode OR (`U-USBOR`, `Q-USBOR`) against the Matrix's USB `VBUS`: back-feed, switch-over and the rail's range (#39). Its start is `hardware/module/umbilical-switch/sim/` | `hardware/carrier/power-entry-instrument/sim/` |
 | the LED row's data line: its edge and `T0H` at the first LED | `hardware/carrier/led-strip-drive/sim/` |
 | the MIDI out's current loop: Type A and B into CA-033's receiver, its edges through 1-3 m of cable, shorts at the jack, the power-on default and the wrong A/B setting | `hardware/carrier/midi-out/sim/` |
-| the module's two 5 V rails at power-on and power-off, and `SYNC` at the DAC between them (TI's SN74AHCT125 model and the DAC8568's IBIS clamp) | `hardware/module/digital-and-supervision/sim/` |
-| the DAC8568's power-on glitch and its 3-state reference, into the pitch and mod jacks | `hardware/module/dac8568/sim/` |
-| the breath link's TVS diodes: CMRR, `PWR_GND` rejection, leakage, in each bandwidth mode | `hardware/interfaces/breath-sense-link/sim/` |
-| `U-BREATH`'s documented MPXV7007DP fallback, **not fitted**: the offset-and-gain stage at `U-BUF` B into the in-amp, commissioning, ratiometry and a step; and why a drop-in fails (its own directory, so no live result moves) | `hardware/interfaces/breath-sense-link/fallback-mpxv7007/sim/` |
-| the panel LED's current and its start | `hardware/module/panel-led/sim/` |
-| the whole system, instrument to jacks, from the exported netlists: the rack, `module/power-entry` with `U-ISO`, the load switch, the umbilical's eight conductors as coupled lines, the instrument's power entry with `Q-INRUSH`, its buck and LED row, the breath sensor, buffer and link, the SPI pads and receiver, and the module's breath chain, DAC stages and ground star; three scenarios — the LED row switching (ROADMAP M8's "pitch scoped while the LEDs sweep"), a burst of DAC frames, and a hot-plug — with behavioural op-amps and in-amp held to TI's models | `hardware/interfaces/system/sim/` |
+| the breath link's receiving network with a behavioural AD8226 at datasheet minimums: CMRR across the umbilical at every tolerance corner in each `SW-BW` position, the three corners, the zero from the DAC, a shorted or open conductor | `hardware/module/breath-receive/sim/` |
+| the breath shaper and output: the squarer's law over temperature, lot and tolerance, the transfer family across the GAIN, CURVE and OFFSET pots, the idle states, noise, and the chain's bandwidth and step from sensor to jack with `module/breath-receive` | `hardware/module/breath-shape/sim/` |
+| the CV board's supply: the rail filters' drop and attenuation, the DAC supply's tolerance stack and soft start (regulator behavioural) | `hardware/module/cv-supply/sim/` |
+| the jacks through the DAC's power-on states (DAC behavioural) | `hardware/module/dac/sim/` |
+| the pitch output: DC transfer and load, step and loop into a capacitive load, plug-in, short, patch, noise (TI's OPAx197 model standing for the OPA2192) | `hardware/module/pitch-out/sim/` |
+| the four mod outputs: transfer at corners, clip, step, corner, loop, short, patch, crosstalk into pitch through the shared rails | `hardware/module/mod-out/sim/` |
+| the rack's rails into the module: each branch's delivered voltage, a reversed ribbon, the plug-in surge in each diode | `hardware/module/rail-entry/sim/` |
+| the isolated supply (`U-ISO` behavioural): its input filter, the LED row's PWM reflected onto the rack's rails, the tie at `NT-ISO`, the toggle, the bleed's reset time | `hardware/module/instrument-supply/sim/` |
+| the umbilical's fuse (`U-FUSE` behavioural, thermal model assumed) into the cable and the instrument's entry: cold start, hot-plug, quick replug, far-end short, rollover lead, overloads | `hardware/module/umbilical-switch/sim/` |
+| SCLK, MOSI and CS_MOD over the umbilical as coupled lossy lines (ngspice `CPL`), from a banked Cat5e datasheet, through each line's pull, clamp and filter into the Schmitt buffer `U-RX`, and on to the DAC's pins | `hardware/module/spi-receive/sim/` |
 
 ### Coverage — every circuit and board
 
@@ -1388,7 +1403,7 @@ circuit without a `sim/`, the answer was written nowhere.
 
 | Circuit | Simulated | What, or why not |
 |---|---|---|
-| `carrier/carrier` | covered | `hardware/interfaces/spi-link/sim/`: every sim reads this netlist for `R-SPI-SER-*`, `R-CS-PULL-INST` and `U-TVS-SPI`. The rest are a connector (`J-MCU`), a net tie and the bought Matrix, whose pads are those sims' `r_drv`/`tr_drv` |
+| `carrier/carrier` | covered | `hardware/module/spi-receive/sim/`: every sim reads this netlist for `R-SPI-SER-*`, `R-CS-PULL-INST` and `U-TVS-SPI`. The rest are a connector (`J-MCU`), a net tie and the bought Matrix, whose pads are those sims' driver |
 | `carrier/breath-adc` | own | |
 | `carrier/breath-excitation-reference` | own | |
 | `carrier/led-strip-drive` | own | |
@@ -1398,28 +1413,28 @@ circuit without a `sim/`, the answer was written nowhere.
 | `cluster/key-marker-and-bits` | covered | `hardware/boards/key-board-lh/sim/`: the free bit's `R-KEY-PU` is in the board deck, and `m_free_high` holds it over `V_T+` max with every key open and every key pressed |
 | `cluster/key-register` | covered | `hardware/boards/key-board-lh/sim/` (`U-KEYS`'s inputs against their thresholds) and `hardware/interfaces/key-chain-loom/sim/` (`C-DECOUPLE-165` against `U-KEYS`'s `C_pd` on the rail; `QH` over the ribbon) |
 | `cluster/key-switch-network` | own | |
-| `interfaces/breath-sense-link` | own | its TVS diodes; the link's CMRR with `R1`/`R1b` is `hardware/module/breath-receive-stage/sim/` |
+| `interfaces/breath-sense-link` | covered | `hardware/module/breath-receive/sim/`: `R1`/`R1b` at their tolerance, and each conductor shorted or open. The link's own deck was retired with the receiver it modelled, so its TVS diodes' mismatch and leakage and the sensor are in no deck now (ADR 0032, *Open*) |
 | `interfaces/key-chain-loom` | own | |
-| `interfaces/spi-link` | own | |
-| `module/breath-output-stage` | own | |
-| `module/breath-receive-stage` | own | |
-| `module/breath-response-shaper` | own | |
-| `module/dac8568` | own | power-on; its `SYNC` pin against `DAC_AVDD` is `hardware/module/digital-and-supervision/sim/` |
-| `module/digital-and-supervision` | own | power sequencing; the receiver's signals are `hardware/interfaces/spi-link/sim/` |
-| `module/link-supervision` | n/a | No parts: the record of two deleted circuits |
-| `module/mod-channels` | own | |
-| `module/panel` | n/a | No electrical parts: the panel itself |
-| `module/panel-led` | own | |
-| `module/pitch-stage` | own | |
-| `module/power-entry` | own | |
-| `module/umbilical-load-switch` | own | |
+| `interfaces/spi-link` | covered | `hardware/module/spi-receive/sim/`: the cable as coupled lossy lines between both ends' parts; its supply conductors as resistances in `hardware/module/umbilical-switch/sim/` |
+| `module/breath-receive` | own | |
+| `module/breath-shape` | own | |
+| `module/cv-supply` | own | rail filter drop and attenuation, the DAC supply's tolerance stack and soft-start window (regulator behavioural) |
+| `module/dac` | own | jack voltages through the DAC's power-on states (DAC behavioural); frames are not simulated |
+| `module/instrument-supply` | own | input filter against the converter's negative resistance; LED PWM on the rack's rails; common-mode share through `NT-ISO`; the toggle; the bleed's reset time; ground shift isolated and not. `U-ISO` is behavioural |
+| `module/mod-out` | own | transfer at corners, clip, step, corner, loop, short, patch, crosstalk into pitch through the shared rails |
+| `module/pitch-out` | own | DC transfer and load, step and loop into a capacitive load, plug-in, short, patch, noise |
+| `module/rail-entry` | own | each branch's delivered voltage across bus tolerance, PTC range and load; a reversed ribbon; the plug-in surge in each diode |
+| `module/spi-receive` | own | every edge at `U-RX`'s input against its threshold spread, pair crosstalk, the DAC's frame timing at its pins, and the static levels in four power states |
+| `module/umbilical-switch` | own | cold start, hot-plug, quick replug, far-end short, rollover lead, resistive overloads, unplugged ripple against the reverse comparator. `U-FUSE` is behavioural with an assumed thermal model |
+| `module/panel` | n/a | No simulated parts: the panel, its jacks, pots, toggle and LED, each simulated in the circuit that wires it |
 | `boards/key-board-lh` | own | |
 | `boards/key-board-rh` | own | |
 | `boards/matrix-carrier` | n/a | Connectors and copper only: the Matrix's two pad-row headers and J-MCU-C, each pin on the conductor `tools/kicad.py check` holds it to; the ribbon's grounds and supplies are `hardware/carrier/breath-adc/sim/`'s (`CBL-MCU-RIBBON`'s length, `drc:Matrix ribbon length`) |
 | `boards/main-board` | covered | its placed circuits, each by its own row; its root-sheet parts (`FB-CHAIN`, `R-CHAIN-SER`, `R-SER-TERM`, `U-TVS-CHAIN`) are `hardware/interfaces/key-chain-loom/sim/`'s, except `R-SER-TERM`, a static 10 kΩ pull-up on `SER`, which that sim drives instead and nothing simulates |
-| `boards/module-main` | n/a | Places circuit sheets, each covered by its own row; its own parts are two connectors |
-| `boards/module-jack` | n/a | Places circuit sheets, each covered by its own row; its own part is a connector |
-| `boards/umb-adapter` | covered | Two connectors and the copper between them: all eight of the umbilical's conductors are coupled lines in `hardware/interfaces/system/sim/`, and its SPI conductors CPL lines in `hardware/interfaces/spi-link/sim/` |
+
+| `boards/module-cv` | covered | its six placed circuits, each by its own row (`hardware/module/cv-supply/sim/`, `hardware/module/dac/sim/`, `hardware/module/pitch-out/sim/`, `hardware/module/mod-out/sim/`, `hardware/module/breath-receive/sim/`, `hardware/module/breath-shape/sim/`); its one root-sheet part is `J-LINK`, a header |
+| `boards/module-power` | covered | its placed circuits, each by its own row; its root-sheet parts are connectors, two mounting holes and copper: `J-UMBILICAL` and `J-LINK`, each pin on the conductor `tools/kicad.py check` holds it to, the etherCON's conductors part of the lines in `hardware/module/spi-receive/sim/` and of the cable resistance in `hardware/module/umbilical-switch/sim/` |
+| `boards/umb-adapter` | covered | Two connectors and the copper between them: its SPI conductors are part of the lines in `hardware/module/spi-receive/sim/`, its supply conductors of the cable resistance in `hardware/module/umbilical-switch/sim/` |
 
 ---
 

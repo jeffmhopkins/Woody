@@ -42,8 +42,8 @@ The `Dir` and `Peer` columns are defined once in
 | `DEV_3V3` | in | `J-MCU` (the Matrix's LDO) | — | The two MIDI pull-ups' rail: the ESP32-S3's pads are not 5 V tolerant |
 | `MIDI_TIP_DRV`, `MIDI_RING_DRV` | out | `carrier/midi-out` | — | Gates B and C, push-pull at 5 V. Sourced here |
 | 5 V | in | `carrier/power-entry-instrument` | `matrix-led-current` | The buck. The 74AHCT125's rail; TTL thresholds on this rail are why 3.3 V in reads high |
-| `INST_POS12` | in | `carrier/power-entry-instrument` (`C-STRIP-BULK` at the row's feed) | `umbilical-current`, `led-row-current` | Every LED's `VDD` and its 100 nF. Since ADR 0027 it is the module's isolated 12 V, through the load switch; on this board it is the node behind `Q-INRUSH`, the hot-plug inrush limiter, so the LEDs' 1.3 µF of `C-LED` `[calc: 13 × 100 nF]` charges on its ramp and not off the plug |
-| `PWR_GND` | ref | `carrier/power-entry-instrument` | `dig-gnd-topology` | The LEDs' ground, LED 1's `DIN2`, the spare gate D and the enables |
+| `INST_POS12` | in | `carrier/power-entry-instrument` (`C-STRIP-BULK` at the row's feed) | `umbilical-current`, `led-row-current` | Every LED's `VDD` and its 100 nF. Since ADR 0027 it is the module's isolated 12 V, through the module's fuse; on this board it is the node behind `Q-INRUSH`, the hot-plug inrush limiter, so the LEDs' 1.3 µF of `C-LED` `[calc: 13 × 100 nF]` charges on its ramp and not off the plug |
+| `PWR_GND` | ref | `carrier/power-entry-instrument` | `ground-tie` | The LEDs' ground, LED 1's `DIN2`, the spare gate D and the enables |
 | `OE_INST` ×4 | ref | — | — | `U-LVLSHIFT`'s four enables, tied LOW on this board, which is why the pull-down is needed rather than optional. **Not `OE_MOD`**, the module buffer's |
 
 ## §5 LED data
@@ -104,8 +104,8 @@ held against the buffer's input leakage, ±1 µA over temperature
 Anything from about 1 kΩ to a few hundred kΩ would work; 10 kΩ is the value
 already on the sheet and a JLC Basic part.
 
-The module page has the same idea for the same reason: `R-SPI-PULL`, six of
-them, both sides of its 74AHCT125 `[repo] digital-and-supervision.md`.
+The module has the same idea for the same reason: a pull on each SPI line at
+its receiver `[repo] module/spi-receive`.
 
 ### The data level, against the WS2815B-V1
 
@@ -202,11 +202,11 @@ white. Its derivation:
   a document, not a measurement, and **E6 measures the row** (ROADMAP).
 
 **Against the supply** (ADR 0027): the 12 V reaches this row from the module's
-isolated converter through the load switch. The whole row at full white on
+isolated converter through its fuse. The whole row at full white on
 top of `umbilical-current` (which already carries a lit share of the lights)
-is still more than 0.2 A under the load switch's minimum trip
-(`module/umbilical-load-switch`), and the converter's own limit is above that
-trip (ADR 0027 point 2). A latched full-white row after a brownout — ADR
+is still more than 0.2 A under the fuse's lowest limit
+(`umbilical-fuse-limit`, `module/umbilical-switch`), and the converter's own
+rating is above the fuse's highest (`iso-supply`). A latched full-white row after a brownout — ADR
 0014's failure — now sits on 12 V at a fifth of an amp, not on the MCU's 5 V
 rail, so it cannot fold the buck back and stop blank-at-boot from running.
 

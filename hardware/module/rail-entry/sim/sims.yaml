@@ -1,0 +1,99 @@
+# The rack's +-12 V into the module: what each of the three branches delivers, DC, at
+# each state of the load; what a reversed ribbon leaves on them; and the surge when the
+# ribbon goes onto a live rack. Values from the netlists the decks span. Run:
+#   python3 tools/sim.py run hardware/module/rail-entry/sim
+title: Rail entry - branch voltages, reversed ribbon, plug-in surge
+values:
+  netlist:
+    - hardware/module/rail-entry/netlist.yaml
+    - hardware/module/instrument-supply/netlist.yaml
+
+params:
+  v_bus:      {value: 12.0, source: "the rack's +12 V at the bus board. Eurorack states no tolerance: +-5 % is assumed (varied, both rails together)"}
+  v_bus_neg:  {value: -12.0, source: "its -12 V"}
+  k_bus:      {value: 1.0, source: "both rails' scale: 0.95 to 1.05 (varied)"}
+  k_rev:      {value: 1, source: "1 the ribbon the right way; -1 the two rails swapped at the header"}
+  r_rib_rail: {value: 0.050, source: "one rail's two ribbon conductors and contacts [calc: 28 AWG 0.232 ohm/m x 0.3 m / 2 + 2 x 15 mohm / 2]"}
+  l_rib:      {value: 0.3e-6, source: "the same conductors' inductance [assumption: ~1 uH/m]"}
+  r_ptc_rail: {value: 0.4, source: "PTC-P12 / PTC-N12 (MF-MSMF020/60): 0.40 ohm min fitted, 6.0 ohm max an hour after a trip [datasheets/discrete-and-power/BOURNS-MF-MSMF.pdf p.1] (varied to 6.0)"}
+  r_ptc_iso:  {value: 0.11, source: "PTC-ISO (SMD1812P110TF/33): 0.05 ohm min, 0.25 ohm max after a trip [ds PTTC-SMD1812.pdf p.2] (varied)"}
+  d_is:       {value: 7.7e-7, source: "D-RAIL (SS14), BEHAVIOURAL: n = 1.1, Rs = 0.1 ohm assumed, Is set so it drops the datasheet's maximum, 0.50 V at 1 A [datasheets/discrete-and-power/SS14.pdf p.1; calc: 0.50 = 1.1 x 0.02585 ln(1/Is) + 0.1]. A real part drops less: the rails here are the low end"}
+  d_n:        {value: 1.1}
+  r_leak:     {value: 6.0e4, source: "an SS14's reverse leakage as a resistance: 0.2 mA max at 25 C and rated voltage [SS14.pdf p.1], taken at 12 V [calc: 12 / 0.2 mA]; hot it is tens of times more, which changes only how hard the clamps are driven"}
+  d_rs:       {value: 0.1}
+  i_pos:      {value: 0.024, source: "P12's load: the CV board's 22 mA with nothing shorted (module/cv-supply, Budget) and U-REG-3V3's ~2 mA; 92 mA with all six jacks shorted at full positive output (each sim sets it)"}
+  i_neg:      {value: 0.015, source: "N12's load: 15 mA, or 83 mA worst (module/cv-supply, Budget)"}
+  i_iso:      {value: 0.224, source: "U-ISO's input current: typical play (rail-entry.md, Rack budget); each sim sets it"}
+  r_cm:       {value: 0.31, source: "L-CM-ISO's DCR per winding, max [ds BOURNS-SRF0905.pdf p.1]"}
+  r_ldm:      {value: 0.15, source: "L-ISO-DM's DCR [from memory - UNVERIFIED]"}
+  l_leak:     {value: 10.0e-6, source: "L-CM-ISO's leakage [assumption: not published]"}
+  esr_rail:   {value: 0.26, source: "C-BULK-RAIL's ESR, 0.26 ohm max at 100 kHz [datasheets/discrete-and-power/NICHICON-UCM-SERIES-UCM1E101MCL1GS.pdf p.2]; a third of it is swept [assumption] (varied)"}
+  esr_bulk:   {value: 0.34, source: "C-ISO-BULK's, 0.34 ohm at 100 kHz [same, p.3] (varied to a third)"}
+  k_bias:     {value: 0.6, source: "what the 4.7 uF 50 V ceramics keep at 24 V [from memory - UNVERIFIED]"}
+  i_fsm:      {value: 40.0, source: "SS14 peak forward surge current, 8.3 ms half sine [SS14.pdf p.1]"}
+  v_rrm:      {value: 40.0, source: "SS14 repetitive peak reverse voltage [same]"}
+
+derived:
+  v_p_eff: "v['v_bus'] * v['k_bus'] if v['k_rev'] > 0 else v['v_bus_neg'] * v['k_bus']"
+  v_n_eff: "v['v_bus_neg'] * v['k_bus'] if v['k_rev'] > 0 else v['v_bus'] * v['k_bus']"
+  r_filt: "v['r_cm'] + v['r_ldm']"
+  c_cer_e: "v['C-ISO-CER'] * v['k_bias']"
+
+vary:
+  k_bus:      {tol: [-0.05, 0.05]}
+  r_ptc_rail: {tol: [0.0, 14.0]}
+  r_ptc_iso:  {tol: [-0.55, 1.27]}
+  esr_rail:   {tol: [-0.67, 0.0]}
+  esr_bulk:   {tol: [-0.67, 0.0]}
+
+sims:
+  - name: rails-typical
+    # the CV board at its own draw, the instrument at typical play
+    deck: entry.cir
+    vary: [k_bus, r_ptc_rail, r_ptc_iso]
+    measures: &m [p12, n12, v_iso_in, feed_drop, v_d_iso, i_rack_p, i_rack_n, p_ptc_iso]
+    asserts:
+      - expr: "min['p12'] > 10.9 and max['p12'] < 12.5 and max['n12'] < -10.9 and min['n12'] > -12.5"
+        why: "P12 and N12 at J-LINK, the CV board at its own draw: 10.9 to 12.5 V in magnitude over a +-5 % bus and a PTC anywhere from new to just tripped. Nominal 11.7 V"
+      - expr: "min['v_iso_in'] > 21.5 and max['v_iso_in'] < 25.2"
+        why: "U-ISO's input at typical play sits inside the 21.5-25.2 V its budget is drawn for (its own range is 9-36 V)"
+  - name: rails-worst
+    # every jack shorted at full output, the instrument at the fuse's highest limit
+    deck: entry.cir
+    vary: [k_bus, r_ptc_rail, r_ptc_iso]
+    set: {i_pos: 0.092, i_neg: 0.083, i_iso: 0.615}
+    measures: *m
+    asserts:
+      - expr: "min['p12'] > 10.3 and max['n12'] < -10.3"
+        why: "with all six jacks shorted and a PTC at its post-trip maximum the analog rails still hold 10.3 V: the CV board's regulator and op-amps keep their headroom (module/cv-supply takes 10.6 V; the gap is a tripped-and-recovering PTC at full short-circuit load, not a playing state)"
+      - expr: "min['v_iso_in'] > 21.0 and max['p_ptc_iso'] < 0.12"
+        why: "U-ISO still sees 21 V with the fuse at its limit, and PTC-ISO dissipates under 0.12 W there: it holds"
+  - name: converter-idle
+    deck: entry.cir
+    vary: [k_bus]
+    set: {i_iso: 0.022}
+    measures: [v_iso_in, feed_drop]
+  - name: ribbon-reversed
+    # +12 V on the -12 V pins and -12 V on the +12 V pins
+    deck: entry.cir
+    vary: [k_bus]
+    set: {k_rev: -1}
+    measures: [p12, n12, v_iso_in, v_d_iso, v_d_p12, v_d_n12, i_rack_p]
+    asserts:
+      - expr: "min['p12'] > -0.8 and max['p12'] < 0.05 and max['n12'] < 0.8 and min['n12'] > -0.05 and min['v_iso_in'] > -0.8 and max['v_iso_in'] < 0.05 and abs(nom['i_rack_p']) < 1e-3"
+        why: "with the rails swapped the three diodes block: P12, N12 and U-ISO's input are held within a diode drop of zero, the wrong way, by the diodes' leakage alone (under 1 mA from the rack), which the electrolytics tolerate"
+      - expr: "min['v_d_iso'] > -p['v_rrm'] * 0.7 and min['v_d_p12'] > -p['v_rrm'] * 0.5"
+        why: "D-ISO stands off both rails, 25.2 V at most, inside 70 % of its 40 V; D-P12 and D-N12 one rail each"
+  - name: plug-in-surge
+    # the ribbon onto a live rack
+    deck: inrush.cir
+    vary: [esr_rail, esr_bulk, r_ptc_iso]
+    measures: [id_rail_pk, id_iso_pk, i2t_rail, i2t_iso]
+    post:
+      id_rail_pk: "max(peak(w['id1'], 0, 6e-3), peak(w['id3'], 0, 6e-3))"
+      id_iso_pk: "peak(w['id2'], 0, 6e-3)"
+    asserts:
+      - expr: "max['id_rail_pk'] < p['i_fsm'] and max['id_iso_pk'] < p['i_fsm']"
+        why: "plugged onto a live, stiff rack the charging pulse in each diode stays under the SS14's 40 A surge rating"
+      - expr: "max['i2t_rail'] < 0.1 and max['i2t_iso'] < 0.1"
+        why: "and leaves under 0.1 A2s in each PTC, a hundredth of the one trip point the datasheet gives for PTC-P12 (8 A for 0.15 s): none of them trips on plug-in"

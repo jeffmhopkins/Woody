@@ -1,0 +1,217 @@
+# The umbilical's 12 V: U-FUSE (TPS26600) between U-ISO's output and the etherCON, with
+# the panel LED on its fault flag. One deck, fuse.cir, on one timeline (the supply, the
+# plug, a far-end fault, an overload), read for each of the behaviours the page's table
+# lists; ripple.cir is the unplugged case. U-FUSE is behavioural (efuse.inc), U-ISO is
+# instrument-supply's uiso.inc, the instrument is inst.inc from the carrier's netlist.
+# Values from the netlists the deck spans. Run:
+#   python3 tools/sim.py run hardware/module/umbilical-switch/sim
+title: Umbilical switch - start, hot-plug, replug, short, overload and rollover through U-FUSE
+values:
+  netlist:
+    - hardware/module/umbilical-switch/netlist.yaml
+    - hardware/module/instrument-supply/netlist.yaml
+    - hardware/carrier/power-entry-instrument/netlist.yaml
+include: [efuse.inc, inst.inc, hardware/module/instrument-supply/sim/uiso.inc]
+
+params:
+  # --- U-ISO and its output parts (module/instrument-supply)
+  v_iso:    {value: 12.0, source: "U-ISO's output; 11.73 to 12.27 V over set accuracy, line, load and temperature [ds TRACO-THL-15WI.pdf p.2] (varied)"}
+  t_ss:     {value: 10.0e-3, source: "its output's ramp, a third of the 30 ms maximum start-up time [same] (varied up to 30 ms)"}
+  i_ocp:    {value: 1.625, source: "its over-current point at its lowest, 130 % of 1.25 A [same]"}
+  i_rated:  {value: 1.25, source: "its rated output current [same]"}
+  r_out:    {value: 0.02, source: "its output resistance in regulation [calc: 0.2 % of 12 V over 1.25 A]"}
+  c_uiso_out: {value: 22.0e-6, source: "its own output capacitance [assumption: not published]"}
+  esr_out:  {value: 0.26, source: "C-ISO-OUT's ESR, 0.26 ohm max at 100 kHz [datasheets/discrete-and-power/NICHICON-UCM-SERIES-UCM1E101MCL1GS.pdf p.2]"}
+  k_bias_out: {value: 0.6, source: "what C-ISO-OUTC keeps at 12 V [from memory - UNVERIFIED]"}
+  plug0:    {value: 1, source: "1: the plug is in from the start; 0: it goes in at t_plug"}
+  # --- U-FUSE [ds TI-TPS2660.pdf, Electrical Characteristics p.6-8 unless said]
+  k_ilim:   {value: 12.0, source: "I(OL) = 12 / R(ILIM)[kohm] [ds TI-TPS2660.pdf p.22]; accuracy +-5 % at this setting [p.7] (varied; R-ILIM's 1 % is varied on its own)"}
+  r_on:     {value: 0.15, source: "IN to OUT, 150 mohm typ, 250 mohm max (varied)"}
+  i_dvdt:   {value: 4.7e-6, source: "dVdT charging current, 4 / 4.7 / 5.5 uA (varied)"}
+  g_dvdt:   {value: 24.6, source: "dVdT to OUT gain, 23.75 / 24.6 / 25.5 V/V"}
+  t_pg:     {value: 12.0e-3, source: "power-good deglitch after the ramp [calc: 875 us + 20 us x C(dVdT) in nF = 875 + 20 x 560 = 12.1 ms, ds p.24]"}
+  t_amb:    {value: 25.0, source: "the board round U-FUSE, C (swept: 60 C in a warm rack)"}
+  r_th1:    {value: 12.0, source: "THERMAL MODEL, AN ASSUMPTION: a fast stage, 12 K/W with 25 ms, and a slow one, 26.6 K/W with 5 s, summing to the datasheet's junction-to-ambient 38.6 K/W [ds p.5], chosen so that 10 W reaches the 157 C shutdown in 0.1-0.3 s from 25 C, as the datasheet's thermal shutdown plot shows. Bench item"}
+  tau_th1:  {value: 25.0e-3}
+  r_th2:    {value: 26.6}
+  tau_th2:  {value: 5.0}
+  v_uv_off: {value: 9.96, source: "the highest IN at which the UVLO divider can turn the fuse OFF [calc: V(UVLOF) max 1.125 V x (1 + 7.7 x 1.02), both resistors 1 % against each other; ds TI-TPS2660.pdf p.7]"}
+  # --- LED-PANEL
+  v_led:    {value: 2.0, source: "LED-PANEL's forward voltage: 2 V (the 2021 catalogue's part) or 3 V (the 2026 catalogue's) - the LED-PANEL row (swept)"}
+  # --- the umbilical
+  r_cable:  {value: 0.18, source: "2 m of one 24 AWG conductor at 90 ohm/km max [datasheets/connectors/BELDEN-1752A-CAT5E-PATCH-24AWG-STRANDED.pdf p.1]; 28 AWG is 2.6x (varied)"}
+  l_cable:  {value: 0.95e-6, source: "2 m of pair loop inductance, half in each leg [calc: 100 ohm / (0.70 c) = 0.48 uH/m]"}
+  # --- the instrument (carrier/power-entry-instrument; its page owns these)
+  esr_strip: {value: 0.028, source: "one C-STRIP-BULK can, 28 mohm max at 100 kHz"}
+  p_buck:   {value: 1.256, source: "the buck's input power at typical play"}
+  i_12:     {value: 0.248, source: "the 12 V loads at typical play (umbilical-current's derivation)"}
+  vto_q:    {value: -0.9, source: "Q-INRUSH (AO3401A) V_GS(th), -0.5 / -0.9 / -1.3 V [datasheets/discrete-and-power/AOS-AO3401A.pdf p.2] (varied)"}
+  r_on_q:   {value: 0.06, source: "its R_DS(on), 60 mohm max at -4.5 V [same]"}
+  v_led_max: {value: 13.5, source: "the instrument's LED row, absolute maximum supply (carrier/power-entry-instrument)"}
+  # --- the timeline
+  t_plug:   {value: 0.2, source: "the plug makes contact, where plug0 is 0"}
+  t_un:     {value: 90.0, source: "the plug pulled: after the run unless a sim sets it"}
+  t_re:     {value: 95.0, source: "the plug put back"}
+  t_flt:    {value: 90.0, source: "a fault across the instrument's input from here"}
+  r_flt:    {value: 0.005, source: "the fault's resistance"}
+  v_flt:    {value: 0.0, source: "0: a short. 0.4: a rollover lead (pins n to 9-n) puts the supply backwards across the instrument's D-REVSHUNT (SS34), which is this drop at the fuse's limit"}
+  t_ovl:    {value: 90.0, source: "an extra load on the instrument's INST_POS12 from here"}
+  r_ovl:    {value: 1.0e6, source: "that load"}
+  t_end:    {value: 0.6}
+  t_step:   {value: 10.0e-6}
+  t_read:   {value: 0.55, source: "where the settled values are read"}
+  # --- ripple.cir
+  f_sw:     {value: 330.0e3, source: "U-ISO's switching frequency [ds TRACO-THL-15WI.pdf p.2]; the THN's 400 kHz is 20 % steeper"}
+  v_rip:    {value: 0.1, source: "U-ISO's output ripple, peak to peak, at the fuse: 100 mV is the datasheet's ceiling with NO external capacitor [ds p.2: 75 mV p-p typ, 20 MHz]; behind C-ISO-OUT and C-ISO-OUTC it is a few mV [calc: 50 mA of ripple current into 10 uF at 330 kHz is 2.4 mV]"}
+  c_fo:     {value: 100.0e-9, source: "C-FUSE-OUT as netlisted; a what-if sets 1 uF"}
+  v_revth:  {value: -0.005, source: "the reverse comparator's threshold at its closest to zero, -15 / -10 / -5 mV"}
+
+derived:
+  i_lim: "v['k_ilim'] / (v['R-ILIM'] / 1000.0)"
+  c_outc_e: "v['C-ISO-OUTC'] * v['k_bias_out']"
+  t_plug1: "v['t_plug'] + 1e-5"
+  t_un1: "v['t_un'] + (1e-5 if v['t_un'] < 1 else 1.0)"
+  t_re1: "v['t_re'] + (1e-5 if v['t_re'] < 1 else 1.0)"
+  t_flt1: "v['t_flt'] + (1e-5 if v['t_flt'] < 1 else 1.0)"
+  t_ovl1: "v['t_ovl'] + (1e-5 if v['t_ovl'] < 1 else 1.0)"
+  t_ev: "min(v['t_flt'], v['t_ovl'])"
+  c_strip: "v['C-STRIP-BULK'] * v['n:C-STRIP-BULK']"
+  r_strip: "v['esr_strip'] / v['n:C-STRIP-BULK']"
+  kp_q: "1.0 / (v['r_on_q'] * (4.5 + v['vto_q']))"
+  r_cable_ret: "v['r_cable'] / 2"
+  v_led_off: "v['v_led'] - 0.57"
+  v_rip_pk: "v['v_rip'] / 2"
+
+
+vary:
+  v_iso:   {tol: [-0.0225, 0.0225]}
+  t_ss:    {tol: [0.0, 2.0]}
+  k_ilim:  {tol: [-0.05, 0.05]}
+  R-ILIM:  {tol: from-value}
+  r_on:    {tol: [0.0, 0.67]}
+  i_dvdt:  {tol: [-0.15, 0.17]}
+  C-DVDT:  {tol: [-0.1, 0.1]}
+  r_cable: {tol: [0.0, 1.6]}
+  vto_q:   {tol: [-0.44, 0.44]}
+
+sims:
+  - name: cold-start
+    # the toggle goes on (or the rack comes up) with the instrument plugged in
+    deck: fuse.cir
+    vary: [v_iso, i_dvdt, C-DVDT, r_cable]
+    sweep: {v_led: [2.0, 3.0]}
+    measures: [i_pk, i_end, v_inst, v_inst_pk, t_up, t_led_on, i_led_ma, tj_pk, latched, iso_min_run, imon_v]
+    post: &p_base
+      i_pk: "peak(w['ifuse'], 0, p['t_end'])"
+      i_end: "at(w['ifuse'], p['t_read'])"
+      v_inst: "at(w['ins'], p['t_read'])"
+      v_inst_pk: "peak(w['ins'], 0, p['t_end'])"
+      t_up: "cross(w['cb'], 11.0, 0)"
+      t_led_on: "cross(w['iled'], 1e-3, 0)"
+      i_led_ma: "1e3 * at(w['iled'], p['t_read'])"
+      tj_pk: "peak(w['tj'], 0, p['t_end'])"
+      latched: "at(w['lat'], p['t_read'])"
+      iso_min_run: "trough(w['iso'], 0.05, p['t_end'])"
+      imon_v: "at(w['imon'], p['t_read'])"
+      out_min: "trough(w['out'], 0, p['t_end'])"
+      jin_pk: "peak(w['jin'], 0, p['t_end'])"
+    asserts:
+      - expr: "max['i_pk'] < 0.7 and max['latched'] < 0.5 and max['tj_pk'] < 60"
+        why: "a cold start charges the instrument's 540 uF and starts its buck with the fuse's current under 0.7 A - under its lowest limit, so it never limits - and its junction under 60 C: it does not latch"
+      - expr: "min['v_inst'] > 11.0 and max['v_inst_pk'] < p['v_led_max'] and max['t_up'] < 0.4"
+        why: "the instrument's 12 V settles above 11 V within 0.4 s and never passes its LED row's 13.5 V"
+      - expr: "min['iso_min_run'] > p['v_uv_off'] + 1.0"
+        why: "ISO_12V stays a volt above the fuse's turn-off threshold all through the start: the UVLO cannot chatter"
+      - expr: "min['i_led_ma'] > 3.5 and max['i_led_ma'] < 5.5 and min['t_led_on'] > 0.03"
+        why: "LED-PANEL lights only after the ramp and the power-good delay, at 3.5 to 5.5 mA with either catalogue's forward voltage"
+  - name: hot-plug
+    # U-ISO and the fuse running with nothing in the etherCON; the plug goes in at 200 ms
+    deck: fuse.cir
+    vary: [v_iso, r_cable, vto_q, r_on]
+    set: {plug0: 0, t_plug: 0.2, t_end: 0.8, t_read: 0.75}
+    measures: [i_pk_plug, v_inst, v_inst_pk, jin_pk, tj_pk, latched, iso_min_run]
+    post:
+      <<: *p_base
+      i_pk_plug: "peak(w['ifuse'], p['t_plug'], p['t_end'])"
+    asserts:
+      - expr: "max['i_pk_plug'] < 0.7 and max['latched'] < 0.5 and min['v_inst'] > 11.0"
+        why: "a hot-plug: the instrument's own limiter (Q-INRUSH) charges its bulk with the fuse's current under 0.7 A, under its lowest limit; nothing latches and the instrument comes up"
+      - expr: "max['jin_pk'] < 15.0 and max['v_inst_pk'] < p['v_led_max']"
+        why: "the plug's edge rings the cable against the instrument's input capacitance to under 15 V, the TVS's standoff, and the LED row stays under 13.5 V"
+  - name: quick-replug
+    # running; the plug is pulled at 300 ms and put back 2, 20 or 100 ms later, the
+    # instrument's bulk still part charged and its limiter's gate not yet reset
+    deck: fuse.cir
+    vary: [v_iso, r_cable, vto_q]
+    sweep: {t_re: [0.302, 0.32, 0.4]}
+    set: {t_un: 0.3, t_end: 0.9, t_read: 0.85}
+    measures: [i_pk_re, v_inst, tj_pk, latched, iso_min_run]
+    post:
+      <<: *p_base
+      i_pk_re: "peak(w['ifuse'], p['t_re'], p['t_end'])"
+    asserts:
+      - expr: "max['latched'] < 0.5 and min['v_inst'] > 11.0 and max['tj_pk'] < 100"
+        why: "a replug 2, 20 or 100 ms after the pull neither latches the fuse nor heats it past 100 C, and the instrument is back at 12 V: where the instrument's limiter has not reset, the fuse's own limit carries the recharge"
+  - name: far-end-short
+    # running at typical play; a dead short across the instrument's input at 300 ms
+    deck: fuse.cir
+    vary: [k_ilim, r_on, r_cable]
+    sweep: {t_amb: [25, 60]}
+    set: {t_flt: 0.3, t_end: 0.9, t_read: 0.85}
+    measures: [i_flt, i_pk_flt, t_latch, latched, iso_min_flt, out_min, i_end, i_led_ma]
+    post: &p_flt
+      <<: *p_base
+      t_latch: "cross(w['lat'], 0.5, 0) - p['t_ev']"
+      v_out_flt: "at(w['out'], p['t_ev'] + 20e-3)"
+      i_flt: "at(w['ifuse'], p['t_ev'] + 20e-3)"
+      iso_min_flt: "trough(w['iso'], p['t_ev'], p['t_end'])"
+      i_pk_flt: "peak(w['ifuse'], p['t_ev'], p['t_end'])"
+    asserts:
+      - expr: "max['i_pk_flt'] < p['i_rated'] and min['iso_min_flt'] > 11.0"
+        why: "into a dead short the fuse holds its limit, which at every corner is under U-ISO's 1.25 A rating: the converter never reaches its own over-current point and ISO_12V does not sag"
+      - expr: "min['latched'] > 0.5 and max['t_latch'] < 0.5 and max['i_end'] < 1e-3 and max['i_led_ma'] < 0.1"
+        why: "and it latches off on thermal shutdown within 0.5 s (per the assumed thermal model), after which nothing flows and LED-PANEL is dark"
+      - expr: "min['out_min'] > -1.0"
+        why: "D-UMB-CLAMP holds the fuse's output within a volt of ISO_RTN when it cuts the cable's current off"
+  - name: rollover-lead
+    # a rollover (console) lead, pins n to 9-n: +12 V and PWR_GND arrive swapped and the
+    # instrument's D-REVSHUNT conducts. Plugged from the start; the supply comes up at 1 ms
+    deck: fuse.cir
+    vary: [k_ilim, r_cable]
+    set: {t_flt: 0.0005, v_flt: 0.4, r_flt: 0.03, t_end: 0.9, t_read: 0.85}
+    measures: [i_pk_flt, t_latch, latched, i_end]
+    post: *p_flt
+    asserts:
+      - expr: "max['i_pk_flt'] < p['i_rated'] and min['latched'] > 0.5 and max['i_end'] < 1e-3"
+        why: "a rollover lead is a short through the instrument's shunt diode: the fuse limits under U-ISO's rating and latches off"
+  - name: overload-resistive
+    # running at typical play; a resistor on INST_POS12 that takes the total past the
+    # fuse's limit. The fuse limits, the instrument's supply sags, and the buck (constant
+    # power) pulls more as it sags
+    deck: fuse.cir
+    vary: [k_ilim]
+    sweep: {r_ovl: [24.0, 16.0, 8.0]}
+    set: {t_ovl: 0.3, t_end: 3.0, t_read: 2.9, t_step: 20.0e-6}
+    measures: [i_flt, v_out_flt, v_inst, latched, tj_pk, i_led_ma, i_pk_flt]
+    post: *p_flt
+    asserts:
+      - expr: "max['i_pk_flt'] < p['i_rated']"
+        why: "whatever the overload, the fuse's current stays under U-ISO's rating"
+  - name: unplugged-ripple
+    deck: ripple.cir
+    vary: [r_on]
+    sweep: {v_rip: [0.02, 0.1]}
+    measures: [drop_min_mv, iled_min_ma]
+    post: &p_rip
+      drop_min_mv: "1e3 * trough(w['drop'], 0.012, 0.0124)"
+      iled_min_ma: "1e3 * trough(w['iled'], 0.012, 0.0124)"
+    asserts:
+      - expr: "min['drop_min_mv'] > 1e3 * p['v_revth'] and min['iled_min_ma'] > 3.0"
+        why: "with nothing plugged in and up to 100 mV p-p of 330 kHz on its input, IN - OUT never reaches the reverse comparator's -5 mV: the fuse stays on and LED-PANEL stays lit. C-FUSE-OUT at 100 nF is what makes that so"
+  - name: unplugged-ripple-with-1uF
+    # A WHAT-IF, recorded: 1 uF on the fuse's output, the datasheet's typical application
+    deck: ripple.cir
+    vary: [r_on]
+    set: {c_fo: 1.0e-6, v_rip: 0.1}
+    measures: [drop_min_mv, iled_min_ma]
+    post: *p_rip

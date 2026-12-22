@@ -1,0 +1,34 @@
+* The squarer's law. BR_N0 ramps from v_start down to -v_sweep in t_ramp (quasi-static: a
+* transient ramp, because a DC sweep loses TI's model where a stage clips), the gain pot at
+* p_gain, at temp_c. Written: x = -BR_N (x'), SQ, LOG, the error err = SQ - x^2/5, the slopes.
+VPOS pos 0 {{v_pos}}
+VNEG neg 0 {{v_neg}}
+VBUF vbuf 0 {{v_refbuf}}
+VIN brn0 0 PWL(0 {{v_start}} {{t_ramp}} {{v_end}})
+* OPA is TI's OPAx197 model in every section
+.subckt OPA inp inn vp vn out
+XT inp inn vp vn out OPAx197
+.ends
+XSH brn0 vbuf pos neg jack n sq lg w off amp ref5 oa top SHAPE
+RL jack 0 {{r_load}}
+.options rshunt=1e10 temp={{temp_c}}
+.control
+tran {{t_stepsize}} {{t_ramp}} 0 {{t_stepsize}}
+linearize
+let x = -v(n)
+let err = v(sq) - x*x/5
+let dsq = deriv(v(sq))/(deriv(x) + 0.01)
+let dlg = deriv(v(lg))/(deriv(x) + 0.01)
+let djk = deriv(v(jack))/(deriv(x) + 0.01)
+wrdata x.dat x
+wrdata sq.dat v(sq)
+wrdata lg.dat v(lg)
+wrdata err.dat err
+wrdata dsq.dat dsq
+wrdata dlg.dat dlg
+wrdata djk.dat djk
+wrdata jack.dat v(jack)
+wrdata ref5.dat v(ref5)
+quit
+.endc
+.end

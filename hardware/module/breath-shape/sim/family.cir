@@ -1,0 +1,31 @@
+* The whole transfer, BR_N0 to the jack. BR_N0 ramps from v_start down to v_end in t_ramp
+* (quasi-static, a transient ramp: a DC sweep loses TI's model where a stage clips), with
+* the three pots at p_gain, p_curve, p_off. The ramp ends at v_end_f: at v_end, or sooner
+* where the gain setting would take x' past x_stop - short of the output's clip, where
+* TI's model stops converging in ngspice 42 (overblow.cir runs on into the rails). Written: x = -BR_N (x'), the jack, and the jack's
+* slope in time, which a monotonic transfer never lets go negative.
+VPOS pos 0 {{v_pos}}
+VNEG neg 0 {{v_neg}}
+VBUF vbuf 0 {{v_refbuf}}
+VIN brn0 0 PWL(0 {{v_start}} {{t_ramp}} {{v_end_f}})
+* OPA is TI's OPAx197 model in every section
+.subckt OPA inp inn vp vn out
+XT inp inn vp vn out OPAx197
+.ends
+XSH brn0 vbuf pos neg jack n sq lg w off amp ref5 oa top SHAPE
+RL jack 0 {{r_load}}
+.options rshunt=1e10 temp={{temp_c}}
+.control
+tran {{t_stepsize}} {{t_ramp}} 0 {{t_stepsize}}
+linearize
+let x = -v(n)
+let djk = deriv(v(jack))
+wrdata x.dat x
+wrdata jack.dat v(jack)
+wrdata amp.dat v(amp)
+wrdata djk.dat djk
+wrdata sq.dat v(sq)
+wrdata lg.dat v(lg)
+quit
+.endc
+.end

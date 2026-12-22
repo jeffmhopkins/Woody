@@ -1,0 +1,65 @@
+* Noise at the jack, electronics only, the whole chain: the receiving network and U-INAMP
+* (breath-receive's rxnet.lib; ad8226.lib carries the in-amp's two generators), the DAC's
+* output noise on DAC_ZERO and the reference's on VREF_BUF as white generators at their
+* datasheet densities, every resistor and pot track, and the six op-amp sections.
+* OPA HERE IS BEHAVIOURAL, not TI's model, whose bookkeeping resistors are noisy in
+* ngspice 42 (docs/reference/tooling.md, section 5): the amplifier described at the
+* subcircuit below, its output held near +-v_lim (so the gain stage can rest saturated,
+* as it does between notes), and the input voltage noise as a white generator. A white
+* generator is a 1 kohm resistor's thermal noise, n_1k, times a gain.
+* The sensor and its buffer are the instrument's and are not in it. No 1/f corner.
+VPOS pos 0 {{v_pos}}
+VNEG neg 0 {{v_neg}}
+VBQ vbq 0 {{v_refbuf}}
+RNR nr 0 1k
+EBUF vbuf vbq nr 0 {{g_ref}}
+VZQ zq 0 {{v_zero}}
+RND nd 0 1k
+EZ ref zq nd 0 {{g_dac}}
+VS src 0 DC {{v_sensor}} AC 1
+XN src 0 ref brn0 pos neg rxn rxp cb ca RXNET
+* THE BEHAVIOURAL AMPLIFIER: a transconductance gm_oa into 1 nF (gain-bandwidth gbw), its
+* current limited to i_slew_oa (the slew rate), r_b_oa across the capacitor for the DC gain
+* a_ol, two diodes holding that node inside +-v_lim (so a saturated stage comes straight
+* back), a unity buffer and r_oa of output resistance.
+.subckt OPA inp inn vp vn out
+RN n 0 1k
+EN inpx inp n 0 {{g_amp}}
+BG 0 b I = max(min({{gm_oa}} * (v(inpx) - v(inn)), {{i_slew_oa}}), -{{i_slew_oa}})
+RB b 0 {{r_b_oa}} noisy=0
+CB b 0 1n
+DH b hi DLIM
+DL lo b DLIM
+VH hi 0 {{v_lim_d}}
+VL lo 0 -{{v_lim_d}}
+EO o 0 b 0 1
+RO o out {{r_oa}} noisy=0
+.ends
+XSH brn0 vbuf pos neg jack n sq lg w off amp ref5 oa top SHAPE
+RL jack 0 {{r_load}}
+.model DLIM D(IS=1e-12 N=1)
+.options rshunt=1e12
+.control
+op
+let jack_dc = v(jack)
+let x_dc = -v(n)
+print jack_dc
+print x_dc
+noise v(jack) VS dec 20 10 10k
+setplot noise1
+let d_1k_nv = 1e9 * onoise_spectrum[40]
+print d_1k_nv
+setplot noise2
+let n_10k_uv = 1e6 * onoise_total
+print n_10k_uv
+noise v(jack) VS dec 20 20 20k
+setplot noise4
+let n_audio_uv = 1e6 * onoise_total
+print n_audio_uv
+noise v(jack) VS dec 20 10 1meg
+setplot noise6
+let n_1meg_uv = 1e6 * onoise_total
+print n_1meg_uv
+quit
+.endc
+.end

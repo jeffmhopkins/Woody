@@ -1,0 +1,24 @@
+* The whole breath chain, a step of breath: the sensor buffer from v_sa to v_sb at t_step
+* in t_edge, through the cable pair, the receiving network in SW-BW's position, and this
+* circuit to the jack with its load and c_load of patch cable. Written: the jack.
+VPOS pos 0 {{v_pos}}
+VNEG neg 0 {{v_neg}}
+VBUF vbuf 0 {{v_refbuf}}
+VZ ref 0 {{v_zero}}
+VS src 0 PWL(0 {{v_sa}} {{t_step}} {{v_sa}} {{t_step_e}} {{v_sb}})
+XN src 0 ref brn0 pos neg rxn rxp cb ca RXNET
+* OPA is TI's OPAx197 model in every section
+.subckt OPA inp inn vp vn out
+XT inp inn vp vn out OPAx197
+.ends
+XSH brn0 vbuf pos neg jack n sq lg w off amp ref5 oa top SHAPE
+RL jack 0 {{r_load}}
+CL jack 0 {{c_load}}
+.options rshunt=1e10 temp={{temp_c}}
+.control
+tran {{t_fine}} {{t_end}} 0 {{t_fine}}
+wrdata jack.dat v(jack)
+wrdata brn0.dat v(brn0)
+quit
+.endc
+.end

@@ -1,0 +1,314 @@
+# The breath link's receiving end as netlisted: the 10 k / 33 pF / 1 M input network, the
+# three positions of SW-BW and U-INAMP at G = 1 with BREATH on -IN.
+# U-INAMP IS BEHAVIOURAL (ad8226.lib): ADI's SPICE model could not be fetched
+# (https://www.analog.com/media/en/simulation-models/spice-models/ad8226.cir resets the
+# connection, 2026-12-22). The model is the datasheet's structure and tables, and the first
+# sim holds it to them. What it proves is the NETWORK: its corner in each position, what the
+# 0.1 % and 1 % parts leave of the common-mode rejection, the node voltages in each fault.
+# Run:
+#   python3 tools/sim.py run hardware/module/breath-receive/sim
+title: Breath receive - bandwidth and CMRR in each SW-BW position, faults, noise, switching
+values:
+  netlist: hardware/module/breath-receive/netlist.yaml
+include: [rxnet.lib, ad8226.lib]
+spiceinit: [set ngbehavior=psa]
+
+params:
+  v_pos:      {value: 11.4,  source: "P12A (module/cv-supply)"}
+  v_neg:      {value: -11.4, source: "N12A"}
+  v_zero:     {value: 0.262, source: "DAC_ZERO as firmware sets it for a typical sensor: the 0.265 V pedestal times the link's 0.98912 [calc: 1 M / (1 M + 11 k)] (breath-receive.md, Zero)"}
+  v_sensor:   {value: 2.5,   source: "the sensor buffer's output, a mid-span operating point; the AC sims are small-signal about it"}
+  v_cm:       {value: 0.0,   source: "the instrument's analog ground against the module's GND, DC"}
+  r_ref:      {value: 0.2,   source: "what is in series with REF: the DAC's 0.085 ohm DC output impedance [ds TI-DAC80508.pdf p.8] plus about 0.1 ohm of trace [assumption: 20 mm of 0.25 mm 1 oz copper]"}
+  r_load_rx:  {value: 11.3e3, source: "BR_N0's load: module/breath-shape's R-BR-FILT and the gain pot network [calc: 392 + (10 k || 50 k) + 2.61 k]"}
+  # the instrument's end (frozen): interfaces/breath-sense-link
+  r_inst_b:   {value: 1000.0, source: "R1, 1 kohm 1 % in the BREATH_SENSE leg at the instrument (interfaces/breath-sense-link, R-SER-BREATH-INST)"}
+  r_inst_a:   {value: 1000.0, source: "R1b, its twin in the AGND_SENSE leg"}
+  c_pair:     {value: 100.0e-12, source: "2 m of Cat5 pair, conductor to conductor [from memory: about 50 pF/m]"}
+  c_cab_b:    {value: 50.0e-12, source: "each conductor of the pair to the other six, which are grounds or driven lines [assumption: half of the brief's 200 pF total for the pair]"}
+  c_cab_a:    {value: 50.0e-12, source: "as c_cab_b"}
+  # the module's strays
+  c_clamp:    {value: 2.0e-12, source: "BAV199 diode capacitance, 2 pF typ each [ds NEXPERIA-BAV199.pdf p.1]; two per leg"}
+  c_par_n:    {value: 3.0e-12, source: "RX_N's copper to ground: pads, the trace to C-RX-BW's and their idle ends [assumption: 3 pF]"}
+  c_par_p:    {value: 3.0e-12, source: "RX_P's copper to ground: pads and the run to SW-BW at the board edge [assumption: 3 pF]"}
+  r_contact:  {value: 0.05,  source: "SW-BW's contact: 30 mohm max new [ds SHOUHAN-SS-13D07VG4.pdf p.2]; 50 mohm is kept, the worse of the two; bw-film runs a tarnished one"}
+  bw_pos:     {value: 3,     source: "SW-BW: 1 NARROW (T1, 15 nF), 2 MID (T2, 3.9 nF), 3 WIDE (T3, nothing)"}
+  # U-INAMP, AD8226ARZ at G = 1 (A grade)
+  ib_inamp:   {value: 20.0e-9, source: "input bias current, 20 nA typ, 27 nA max, out of the pins [ds ADI-AD8226.pdf p.3]"}
+  c_in_cm:    {value: 2.0e-12, source: "input capacitance, common mode, 2 pF [ds ADI-AD8226.pdf p.4]"}
+  c_in_dm:    {value: 2.0e-12, source: "input capacitance, differential, 2 pF [ds ADI-AD8226.pdf p.4]"}
+  cmrr_dc_db: {value: 86.0,  source: "CMRR at G = 1, DC to 60 Hz, 86 dB MINIMUM for the A grade [ds ADI-AD8226.pdf p.3]"}
+  cmrr_5k_db: {value: 80.0,  source: "CMRR at G = 1 at 5 kHz, 80 dB MINIMUM [ds ADI-AD8226.pdf p.3]"}
+  bw_inamp:   {value: 1.5e6, source: "small-signal bandwidth at G = 1, 1.5 MHz [ds ADI-AD8226.pdf p.3]"}
+  sr_inamp:   {value: 0.4e6, source: "slew rate at G = 1, 0.4 V/us [ds ADI-AD8226.pdf p.4]"}
+  v_swing:    {value: 0.2,   source: "output swing, 0.2 V inside each rail into 10 kohm at 25 C [ds ADI-AD8226.pdf p.4]"}
+  e_ni:       {value: 22.0e-9, source: "input voltage noise, 22 nV/rtHz typ at 1 kHz [ds ADI-AD8226.pdf p.3]"}
+  e_no:       {value: 120.0e-9, source: "output voltage noise, 120 nV/rtHz typ at 1 kHz [ds ADI-AD8226.pdf p.3]"}
+  n_1k:       {value: 4.07e-9, source: "a 1 kohm resistor's thermal noise at ngspice's 27 C, sqrt(4kT x 1k) [calc]: the unit the white generators are scaled from"}
+  n_50k:      {value: 28.78e-9, source: "a 50 kohm resistor's, sqrt(4kT x 50k) [calc]"}
+  n_dac:      {value: 78.0e-9, source: "the DAC's output noise density, 78 nV/rtHz at 1 kHz, gain 2, midscale [ds TI-DAC80508.pdf p.8]; DAC_ZERO sits near 5 % of scale, where the reference's share is smaller, so this is high"}
+
+  v_fault:    {value: 12.0,  source: "a wrong lead's +12 V on a breath conductor (interfaces/breath-sense-link: a 10/100 crossover cable)"}
+  r_fault_b:  {value: 1.0e12, source: "1e12: no fault on the BREATH_SENSE conductor; 1 ohm: v_fault on it"}
+  r_fault_a:  {value: 1.0e12, source: "as r_fault_b, on AGND_SENSE"}
+  v_rest:     {value: 0.265, source: "the sensor's pedestal, typical (sensor-full-scale)"}
+  v_blow:     {value: 2.411, source: "a hard blow at the sensor, the 2.8 kPa candidate of breath-working-point"}
+  t_fall:     {value: 0.05}
+  t_sw:       {value: 1.05,  source: "SW-BW moved one second after the note ends"}
+  t_end:      {value: 1.1}
+  r_bleed:    {value: 1.0e7, source: "R-RX-BLEED-NARROW's value; switch-step-nobleed runs the deck without it"}
+
+derived:
+  f_cmrr:   "5000 / math.sqrt(10 ** ((v['cmrr_dc_db'] - v['cmrr_5k_db']) / 10) - 1)"
+  g_cmerr:  "10 ** (-v['cmrr_dc_db'] / 20)"
+  l_cmerr:  "1 / (2 * math.pi * 5000 / math.sqrt(10 ** ((v['cmrr_dc_db'] - v['cmrr_5k_db']) / 10) - 1))"
+  gm_inamp: "2 * math.pi * 2 * v['bw_inamp'] * 1e-9"
+  i_slew:   "v['sr_inamp'] * 1e-9"
+  g_ni:     "v['e_ni'] / v['n_1k']"
+  g_no:     "math.sqrt(v['e_no'] ** 2 - 4 * v['n_50k'] ** 2) / v['n_1k']"
+  g_dac:    "v['n_dac'] / v['n_1k']"
+  r_sw_nar: "v['r_contact'] if round(v['bw_pos']) == 1 else 1e12"
+  r_sw_mid: "v['r_contact'] if round(v['bw_pos']) == 2 else 1e12"
+  t_fall_e: "v['t_fall'] + 1e-3"
+  t_sw_e: "v['t_sw'] + 1e-5"
+  t_sw_a: "v['t_sw'] - 1e-3"
+
+vary:
+  r_inst_b: {tol: [-0.01, 0.01], source: "1 %"}
+  r_inst_a: {tol: [-0.01, 0.01], source: "1 %"}
+  R-RX-BREATH: {tol: from-value}
+  R-RX-AGND: {tol: from-value}
+  R-RX-BIAS-BREATH: {tol: from-value}
+  R-RX-BIAS-AGND: {tol: from-value}
+  C-RX-CM-BREATH: {tol: from-value}
+  C-RX-CM-AGND: {tol: from-value}
+  C-RX-DIFF: {tol: from-value}
+  C-RX-BW-MID: {tol: from-value}
+  C-RX-BW-NARROW: {tol: from-value}
+  c_par_n: {tol: [-0.25, 0.25], source: "[assumption] each leg's stray within 0.75 pF of 3 pF: the two legs up to 1.5 pF apart, which is the BAV199's and the in-amp's unstated match plus an unsymmetrical run to the switch"}
+  c_par_p: {tol: [-0.25, 0.25], source: "as c_par_n"}
+  c_cab_b: {tol: [-0.066, 0.066], source: "[from memory] Cat5e capacitance unbalance, pair to ground, 330 pF per 100 m maximum: 6.6 pF over 2 m, here as 3.3 pF each way on each conductor"}
+  c_cab_a: {tol: [-0.066, 0.066], source: "as c_cab_b"}
+
+sims:
+  # ---- the model, against the datasheet it was built from
+  - name: inamp-model
+    deck: inamp.cir
+    vary: []
+    measures: [g_dc, f_3db, cmrr_60, cmrr_5k, n_1k_nv, r_ref_in, g_ref, slew]
+    post:
+      g_dc: "at(w['gd'], 10)"
+      f_3db: "cross(w['gd'], -3.0)"
+      cmrr_60: "at(w['cm'], 60)"
+      cmrr_5k: "at(w['cm'], 5000)"
+      slew: "0.8 * 5 / (cross(w['step'], 4.5) - cross(w['step'], 0.5))"
+    asserts:
+      - expr: "abs(nom['g_dc']) < 0.01 and abs(nom['f_3db'] - 1.5e+6) < 0.2e+6"
+        why: "gain 1 and 1.5 MHz at G = 1 [ds ADI-AD8226.pdf p.3]"
+      - expr: "abs(nom['cmrr_60'] - 86) < 0.5 and abs(nom['cmrr_5k'] - 80) < 0.5"
+        why: "the A grade's two guaranteed MINIMA, 86 dB to 60 Hz and 80 dB at 5 kHz [ds ADI-AD8226.pdf p.3]: the model is the worst part the datasheet allows, and a typical one is about 10 dB better"
+      - expr: "abs(nom['n_1k_nv'] - 122) < 3"
+        why: "sqrt(22^2 + 120^2) = 122 nV/rtHz at the output at G = 1 [ds ADI-AD8226.pdf p.3; calc]"
+      - expr: "abs(nom['r_ref_in'] - 100e3) < 1e3 and abs(nom['g_ref'] - 1) < 1e-3"
+        why: "REF presents 100 kohm and passes to the output at 1 V/V [ds ADI-AD8226.pdf p.3]"
+      - expr: "abs(nom['slew'] - 0.4e+6) < 0.05e+6"
+        why: "0.4 V/us [ds ADI-AD8226.pdf p.4]"
+  # ---- the three positions of SW-BW: the corner, at every tolerance end of what sets it
+  - name: bw
+    deck: rx-ac.cir
+    sweep: {bw_pos: [1, 2, 3]}
+    vary: [r_inst_b, r_inst_a, R-RX-BREATH, R-RX-AGND, C-RX-DIFF, C-RX-BW-MID, C-RX-BW-NARROW]
+    measures: [f_3db, g_pass, brn0]
+    post:
+      f_3db: "cross(w['gd'], at(w['gd'], 20) - 3.0)"
+      g_pass: "10 ** (at(w['gd'], 20) / 20)"
+    asserts:
+      - expr: "nom['g_pass'] > 0.984 and nom['g_pass'] < 0.9892"
+        why: "the link's gain is the bias pair's divider, 1 M / (1 M + 11 k) = 0.98912 at DC [calc] (sim dc), less what the idle capacitors' bleed resistors take above a few hertz: 22 k / 10 M = 0.22 % with one idle (NARROW, MID), 0.44 % with both (WIDE)"
+      - expr: "abs(nom['brn0'] - (p['v_zero'] - 0.98912 * p['v_sensor'])) < 0.002"
+        why: "BR_N0 = DAC_ZERO - 0.98912 x (BREATH_SENSE - AGND_SENSE): breath is negative-going"
+  - name: bw-narrow
+    deck: rx-ac.cir
+    set: {bw_pos: 1}
+    vary: [r_inst_b, r_inst_a, R-RX-BREATH, R-RX-AGND, C-RX-DIFF, C-RX-BW-NARROW]
+    measures: [f_3db]
+    post:
+      f_3db: "cross(w['gd'], at(w['gd'], 20) - 3.0)"
+    asserts:
+      - expr: "abs(nom['f_3db'] - 461) < 10 and min['f_3db'] > 430 and max['f_3db'] < 495"
+        why: "NARROW: 1 / (2 pi x 22 k x (15 n + 680 p + 23.5 p + strays)) = 461 Hz [calc], within the 5 % capacitor's spread"
+  - name: bw-mid
+    deck: rx-ac.cir
+    set: {bw_pos: 2}
+    vary: [r_inst_b, r_inst_a, R-RX-BREATH, R-RX-AGND, C-RX-DIFF, C-RX-BW-MID]
+    measures: [f_3db]
+    post:
+      f_3db: "cross(w['gd'], at(w['gd'], 20) - 3.0)"
+    asserts:
+      - expr: "abs(nom['f_3db'] - 1570) < 40 and min['f_3db'] > 1480 and max['f_3db'] < 1680"
+        why: "MID: 1 / (2 pi x 22 k x (3.9 n + 680 p + 23.5 p + strays)) = 1.57 kHz [calc]: the owner's 1.5 kHz (2026-10-04)"
+  - name: bw-wide
+    deck: rx-ac.cir
+    set: {bw_pos: 3}
+    vary: [r_inst_b, r_inst_a, R-RX-BREATH, R-RX-AGND, C-RX-DIFF]
+    measures: [f_3db]
+    post:
+      f_3db: "cross(w['gd'], at(w['gd'], 20) - 3.0)"
+    asserts:
+      - expr: "min['f_3db'] > 9500 and max['f_3db'] < 11000"
+        why: "WIDE: about 10 kHz, 1 / (2 pi x 22 k x (680 p + 23.5 p + strays)) [calc]"
+  - name: bw-film
+    # a tarnished contact: SW-BW's silver carries no current, so nothing cleans it
+    deck: rx-ac.cir
+    sweep: {r_contact: [1.0e+3, 1.0e+4]}
+    set: {bw_pos: 1}
+    vary: []
+    measures: [f_3db]
+    post:
+      f_3db: "cross(w['gd'], at(w['gd'], 20) - 3.0)"
+    asserts:
+      - expr: "nom['f_3db'] > 340 and nom['f_3db'] < 470"
+        why: "a film in series with the switched capacitor adds to the 22 kohm it works against: 1 kohm lowers NARROW's corner by 4 %, 10 kohm by 22 %. The position still does its job; nothing else moves"
+  # ---- common-mode rejection, every tolerance end of what sets the balance (2^10 corners)
+  - name: cmrr
+    deck: rx-ac.cir
+    sweep: {bw_pos: [1, 2, 3]}
+    vary: [r_inst_b, r_inst_a, R-RX-BREATH, R-RX-AGND, R-RX-BIAS-BREATH, R-RX-BIAS-AGND, C-RX-CM-BREATH, C-RX-CM-AGND, c_par_n, c_par_p]
+    measures: [cmrr_1, cmrr_50, cmrr_60, cmrr_470, cmrr_1k5, cmrr_2k, cmrr_4k, cmrr_7k, cmrr_10k, cmrr_330k, cmrr_floor, cmrr_band, f_req]
+    post:
+      cmrr_1: "at(w['cmrr'], 1)"
+      cmrr_50: "at(w['cmrr'], 50)"
+      cmrr_60: "at(w['cmrr'], 60)"
+      cmrr_470: "at(w['cmrr'], 470)"
+      cmrr_1k5: "at(w['cmrr'], 1500)"
+      cmrr_2k: "at(w['cmrr'], 2000)"
+      cmrr_4k: "at(w['cmrr'], 4000)"
+      cmrr_7k: "at(w['cmrr'], 7000)"
+      cmrr_10k: "at(w['cmrr'], 10000)"
+      cmrr_330k: "at(w['cmrr'], 330000)"
+      cmrr_floor: "trough(w['cmrr'], 1, 1.0e+6)"
+      # each position's own band: to its corner, and in WIDE to 7 kHz (owner, 2026-10-04)
+      cmrr_band: "trough(w['cmrr'], 1, {1: 470, 2: 1570, 3: 7000}[math.floor(p['bw_pos'] + 0.5)])"
+      f_req: "cross(w['cmrr'], 58.5, 1)"
+    asserts:
+      - expr: "min['cmrr_band'] > 58.5"
+        why: "THE REQUIREMENT OVER EACH POSITION'S BAND (interfaces/breath-sense-link: 58.5 dB from DC to the top of the band; in WIDE to 7 kHz, the owner's 'Keep 10 kHz, accept' of 2026-10-04), at the worst of 1024 corners with the in-amp at its guaranteed minimum"
+      - expr: "min['cmrr_50'] > 58.5 and min['cmrr_60'] > 58.5"
+        why: "the link's requirement (interfaces/breath-sense-link, 58.5 dB) at the mains fundamental, at the worst corner, with the in-amp at its guaranteed minimum"
+      - expr: "min['cmrr_2k'] > 58.5 and min['cmrr_4k'] > 58.5"
+        why: "and across the instrument's LED PWM, 2 to 4 kHz, in every position"
+  - name: cmrr-cable
+    # the cable's own unbalance, WIDE, with the module's parts nominal
+    deck: rx-ac.cir
+    set: {bw_pos: 3}
+    vary: [c_cab_b, c_cab_a, r_inst_b, r_inst_a]
+    measures: [cmrr_60, cmrr_4k, cmrr_10k]
+    post:
+      cmrr_60: "at(w['cmrr'], 60)"
+      cmrr_4k: "at(w['cmrr'], 4000)"
+      cmrr_10k: "at(w['cmrr'], 10000)"
+    asserts:
+      - expr: "min['cmrr_10k'] > 58.5"
+        why: "a Cat5e pair at its capacitance-unbalance limit, behind the instrument's 1 kohm, costs less than the module's own parts do"
+  - name: cmrr-ref
+    # what a resistance in series with REF costs: the reason DAC_ZERO goes to the pin with no filter
+    deck: rx-ac.cir
+    sweep: {r_ref: [0.2, 2.0, 10.0, 100.0]}
+    set: {bw_pos: 3}
+    vary: []
+    measures: [cmrr_60, cmrr_net_60]
+    post:
+      cmrr_60: "at(w['cmrr'], 60)"
+      cmrr_net_60: "at(w['cmrrnet'], 60)"
+  # ---- DC states
+  - name: dc
+    deck: rx-dc.cir
+    sweep: {v_sensor: [0.152, 0.265, 0.378, 2.411, 4.864]}
+    vary: []
+    measures: [brn0, g_link, v_rxn, v_rxp]
+    asserts:
+      - expr: "abs(nom['g_link'] - 0.98912) < 0.0005"
+        why: "BR_N0 = DAC_ZERO - 0.98912 x the pair's voltage, from the pedestal's low end to 6 kPa"
+  - name: dc-ground-offset
+    deck: rx-dc.cir
+    sweep: {v_cm: [-0.3, 0.3]}
+    set: {v_sensor: 0.265}
+    vary: [r_inst_b, r_inst_a, R-RX-BREATH, R-RX-AGND, R-RX-BIAS-BREATH, R-RX-BIAS-AGND]
+    measures: [brn0_mv]
+    asserts:
+      - expr: "max['brn0_mv'] - min['brn0_mv'] < 0.25"
+        why: "0.3 V between the two grounds (interfaces/spi-link's fault-level figure) moves BR_N0 by about 0.1 mV either way at the worst resistor corner: 70 dB"
+  - name: dc-unplugged
+    # no cable: both inputs on their 1 Mohm, the in-amp's bias current in each
+    deck: rx-dc.cir
+    sweep: {ib_inamp: [5.0e-9, 27.0e-9]}
+    set: {r_inst_b: 1.0e+12, r_inst_a: 1.0e+12}
+    vary: [R-RX-BIAS-BREATH, R-RX-BIAS-AGND]
+    measures: [d_zero_mv, v_rxn, v_rxp]
+    asserts:
+      - expr: "max['v_rxn'] < 0.03 and min['v_rxn'] > 0"
+        why: "unplugged, each input rests at its bias current times 1 Mohm, 5 to 27 mV [ds ADI-AD8226.pdf p.3], far inside the input range"
+      - expr: "abs(max['d_zero_mv']) < 0.6 and abs(min['d_zero_mv']) < 0.6"
+        why: "and BR_N0 sits within 0.6 mV of DAC_ZERO (the 1 % pair's mismatch times 27 mV; the in-amp's own 1 nA offset current adds 1 mV and is not in the model): above zero whenever firmware has set the margin breath-receive.md asks for"
+  - name: dc-instrument-off
+    # cable in, instrument unpowered: its buffer's output and its ground are one node
+    deck: rx-dc.cir
+    sweep: {v_zero: [0.262, 2.5]}
+    set: {v_sensor: 0.0}
+    vary: []
+    measures: [brn0, d_zero_mv]
+    asserts:
+      - expr: "abs(nom['d_zero_mv']) < 0.1"
+        why: "instrument off: BR_N0 = DAC_ZERO, positive, so module/breath-shape's half-wave stage gives nothing - at firmware's setting and at the DAC's power-on midscale (2.5 V) alike"
+  - name: dc-fault-breath
+    # a wrong lead: +12 V on the BREATH_SENSE conductor
+    deck: rx-dc.cir
+    sweep: {v_pos: [10.8, 11.4, 12.3]}
+    set: {r_fault_b: 1.0, v_sensor: 0.265}
+    vary: []
+    measures: [v_rxn, v_rxp, i_ser_b_ua, brn0]
+    asserts:
+      - expr: "max['v_rxn'] < 12.1 and max['i_ser_b_ua'] < 80"
+        why: "the in-amp's -IN is held by D-RX-BREATH to a diode above P12A at most, with under 80 uA in R-RX-BREATH even on the lowest rail: inside the AD8226's overvoltage range, which reaches 40 V from the opposite rail [ds ADI-AD8226.pdf p.4, p.22]"
+      - expr: "max['brn0'] < -10.5"
+        why: "BR_N0 rails negative: the module reads a wrong lead on this conductor as full breath (the model's rail; the datasheet does not say what the output does with an input above its range)"
+  - name: dc-fault-agnd
+    deck: rx-dc.cir
+    sweep: {v_pos: [10.8, 11.4, 12.3]}
+    set: {r_fault_a: 1.0, v_sensor: 0.265}
+    vary: []
+    measures: [v_rxn, v_rxp, i_ser_a_ua, brn0]
+    asserts:
+      - expr: "max['v_rxp'] < 12.1 and max['i_ser_a_ua'] < 80"
+        why: "as dc-fault-breath, on the other conductor"
+      - expr: "min['brn0'] > 9"
+        why: "BR_N0 rails positive: no breath"
+  # ---- noise
+  - name: noise
+    deck: rx-noise.cir
+    sweep: {bw_pos: [1, 2, 3]}
+    vary: []
+    measures: [d_1k_nv, n_10k_uv, n_1meg_uv]
+    asserts:
+      - expr: "nom['n_10k_uv'] < 20"
+        why: "under 20 uV rms at BR_N0 in 10 Hz - 10 kHz: the in-amp's 120 nV/rtHz output noise and the DAC's 78, which no position of SW-BW touches because both enter after the filter"
+  # ---- SW-BW moved after a note
+  - name: switch-step
+    deck: rx-sw.cir
+    vary: []
+    measures: [blip_mv]
+    post:
+      blip_mv: "1e3 * (at(w['out'], p['t_sw_a']) - trough(w['out'], p['t_sw'], p['t_end']))"
+    asserts:
+      - expr: "nom['blip_mv'] < 5"
+        why: "one second after a hard blow the idle 15 nF has followed the pair to within millivolts (10 Mohm x 15 nF = 0.15 s), so closing its contact moves BR_N0 by under 5 mV"
+  - name: switch-step-nobleed
+    deck: rx-sw.cir
+    set: {r_bleed: 1.0e+13}
+    vary: []
+    measures: [blip_mv]
+    post:
+      blip_mv: "1e3 * (at(w['out'], p['t_sw_a']) - trough(w['out'], p['t_sw'], p['t_end']))"
+    asserts:
+      - expr: "nom['blip_mv'] > 1000"
+        why: "without R-RX-BLEED the same move lands the note's last voltage on the pair: over a volt at BR_N0, a thump at the jack. That is what the two 10 Mohm are for"

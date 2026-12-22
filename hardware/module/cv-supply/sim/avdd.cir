@@ -1,0 +1,30 @@
+* AVDD: U-REG-AVDD as its datasheet, BEHAVIOURAL - there is no TPS7A49 model here. Its
+* output is the feedback voltage v_fb times (1 + R-FB-TOP/R-FB-BOT), never more than its
+* input less the dropout v_do; its reference ramps over t_ss = 1.4 ms per nF of C-NR from
+* the moment EN (tied to IN) passes v_en. P12A rises to v_p12a in t_rise behind
+* R-FILT-P12. The load is the DAC's supply current as a resistance, i_dac at the set point.
+* Not modelled: the loop (C-FF, the output capacitor's ESR), line and load regulation as
+* separate terms (they are inside v_fb's +-2.5 %), the current limit.
+VP p12 0 PWL(0 0 {{t_rise}} {{v_p12a}})
+RFP p12 p12a {{R-FILT-P12}}
+CIN p12a 0 {{c_bulk_e}}
+* soft start: v(ss) ramps 0 to 1 in t_ss once EN is high
+BSS 0 ss I = (v(p12a) > {{v_en}} && v(ss) < 1) ? {{ss_rate}} : 0
+CSS ss 0 1
+RSS ss 0 1e9
+BREG reg 0 V = min(min(v(ss), 1) * {{v_fb}} * (1 + {{R-FB-TOP}} / {{R-FB-BOT}}), max(v(p12a) - {{v_do}}, 0))
+RREG reg avdd 0.05
+BIQ p12a 0 I = v(avdd) / {{r_dacload}} + v(avdd) / ({{R-FB-TOP}} + {{R-FB-BOT}})
+COUT avdd 0 {{c_out_e}}
+RLD avdd 0 {{r_dacload}}
+RFT avdd fb {{R-FB-TOP}}
+RFB fb 0 {{R-FB-BOT}}
+.options method=gear
+.control
+tran 10u {{t_end}} 0 10u
+wrdata avdd.dat v(avdd)
+wrdata p12a.dat v(p12a)
+wrdata preg.dat (v(p12a)-v(avdd))*v(avdd)/{{r_dacload}}
+quit
+.endc
+.end

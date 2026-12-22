@@ -1,0 +1,39 @@
+* AD8226 at G = 1 (RG open) - BEHAVIOURAL, built from the datasheet's tables: ADI's own
+* SPICE model could not be fetched (analog.com resets the connection; sims.yaml says so).
+* It is the datasheet's three-op-amp structure (ADI-AD8226.pdf p.19-20): two unity
+* preamplifiers and a difference amplifier of four 50 kohm resistors with REF on the end of
+* one of them, so a resistance in series with REF unbalances it exactly as the datasheet
+* describes. What is in it, each from sims.yaml's params:
+*   input bias current out of both pins (PNP inputs), input capacitance to ground and across
+*   CMRR as an error voltage in series with +IN: a floor (cmrr_dc) rising 20 dB/decade
+*     above f_cmrr, so it reads the datasheet's two guaranteed points
+*   the difference amplifier as an integrator (closed-loop pole at bw), a slew limit, the
+*     output held inside the rails by v_swing
+*   noise: e_ni at the input and e_no at the output as white generators (a 1 kohm resistor's
+*     thermal noise times a gain); the four 50 kohm resistors make their own, and e_no's
+*     generator is the remainder. No 1/f corner.
+* NOT in it: the input stage's limits near the rails, offset voltage, the 13 mA output limit.
+.subckt AD8226B inn inp ref out vp vn
+IBN 0 inn {{ib_inamp}}
+IBP 0 inp {{ib_inamp}}
+CCN inn 0 {{c_in_cm}}
+CCP inp 0 {{c_in_cm}}
+CDF inn inp {{c_in_dm}}
+RNI ni 0 1k
+GCM 0 ce inp 0 {{g_cmerr}}
+RCM ce ce2 1
+LCM ce2 0 {{l_cmerr}}
+EA1 a1 0 inn 0 1
+EA2 a2 0 VALUE = { v(inp) + v(ce) + {{g_ni}} * v(ni) }
+R1 a1 m 50k
+R2 m o 50k
+R3 a2 p 50k
+R4 p ref 50k
+RNO no 0 1k
+BS 0 x I = min(max({{gm_inamp}} * (v(p) - v(m)), -{{i_slew}}), {{i_slew}})
+CX x 0 1n
+RX x 0 1e9
+BO o 0 V = min(max(v(x), v(vn) + {{v_swing}}), v(vp) - {{v_swing}})
+ENO on o no 0 {{g_no}}
+RO on out 0.05
+.ends

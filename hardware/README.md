@@ -63,7 +63,7 @@ nets.yaml                          at hardware/ root: THE MASTER NET LIST,
 |---|---|
 | [`carrier/`](carrier/carrier.md) | The instrument's real-time board — 5 circuits |
 | [`cluster/`](cluster/cluster-boards.md) | The four key clusters — two key boards and the main board's two thumb clusters — 3 circuits |
-| [`module/`](module/module.md) | The 10HP Eurorack module — 12 circuits |
+| [`module/`](module/module.md) | The 10HP Eurorack module, two boards — 11 circuits |
 | [`interfaces/`](interfaces/README.md) | The 3 circuits that cross a board boundary |
 
 ## The `Interfaces` table
@@ -72,18 +72,12 @@ Every circuit page carries one: every net that crosses that circuit's
 boundary, one row each. A PCB netlist is transcribed from these, so a row is
 a wiring instruction and two pages disagreeing about a net is a short.
 
-**Two drawing shorthands, and they are shorthands — not missing parts.** The
-ASCII drawings use a short spelling where the full refdes would break column
-alignment. When transcribing a netlist, expand them:
-
-A netlist declares its own alias with `drawn_as:`, which is what makes the
-shorthand checkable rather than merely documented; this table is for the
-pages that have no netlist yet.
-
-| Drawn as | BOM row |
-|---|---|
-| `C-TIMER` | `C-TIMER-LOADSW` |
-| `C-GATE` | `C-GATE-LOADSW` |
+**A drawing shorthand is declared, not assumed.** The ASCII drawings use a
+short spelling where the full refdes would break column alignment. A netlist
+declares its own alias with `drawn_as:`, which is what makes the shorthand
+checkable rather than merely documented. No page relies on an undeclared one
+now: the two this section used to list were on a module page ADR 0032
+deleted.
 
 **`J-UMB` is no longer a shorthand.** It was one, for `J-UMBILICAL`, until
 ADR 0017 put a real connector of that name on the main board: `J-UMB` is now
@@ -95,19 +89,9 @@ connector is `J-UMBILICAL`, netlisted as `J-UMB-MOD`; the instrument's
 etherCON is `J-UMBILICAL-INST`, netlisted as `J-UMB-INST`. Neither is ever
 `J-UMB`.
 
-A cold reviewer filed these two, and `J-UMB` when it was a shorthand, as
-refdes that "match nothing in `bom.csv`", which was fair — nothing said
-otherwise. They are listed here once rather
-than expanded in ~40 drawing sites, because widening a label inside a drawing
-shifts every column to its right, and that drift is itself a recorded defect
-on these pages. One more, an unlabelled `N-FET`, was **not** a shorthand: it
-is `Q-LOADSW`, a row created after that drawing was last touched, and it is
-now labelled.
-
-
 | Column | |
 |---|---|
-| **Node** | The net's name, **qualified** where the same bare name means different things on different boards. `AGND_SENSE`, `AGND_INST` and `AGND_MOD` are three nets; `AGND` alone is a merge waiting to happen. Each row names the drawing's own spelling so a reader can match the two. |
+| **Node** | The net's name, **qualified** where the same bare name means different things on different boards. `AGND_SENSE`, `AGND_INST` and the module's `GND` are three nets; `AGND` alone is a merge waiting to happen. Each row names the drawing's own spelling so a reader can match the two. |
 | **Dir** | This circuit's side of the net: `in`, `out`, `in/out`, `ref` (a return or a reference) or `—` (no connection here — the row is context). |
 | **Peer** | A bare `board/circuit` id when the other end is a circuit in this tree, a reference designator or part name when it is not, `—` when there is nothing on the other end. |
 | **Figure** | A citation into `config/figures.yaml`. The table names nodes; it **does not restate values.** |
@@ -144,13 +128,12 @@ checked against the two tables it comes from:
 **`adr:`, `fig:` and `refdes:` edges are SEEDED FROM CO-MENTION and are NOT
 VERIFIED.** An edge of those three kinds means *"this page mentions this
 thing"*, which is a useful starting graph and a bad finished one. Three were
-verified false by a cold reviewer, by reading:
+verified false by a cold reviewer, by reading; the one that survives the
+module's redesign (ADR 0032 deleted the pages of the other two):
 
 | edge | what it really is |
 |---|---|
-| `pitch-stage` → `R-BIAS-INAMP` | the page names it as an explicit **contrast** |
 | `breath-adc` → `C-STRIP-BULK` | a citation of a note about the LED strip |
-| `breath-receive` → `U-OPA-PITCH` | a package-count consequence, not a use |
 
 All three are still declared. **Expect more of that shape.**
 
@@ -190,13 +173,10 @@ That is a count, not a dumping ground: a part nobody has drawn.
 
 It has shrunk twice; `wc -l hardware/unplaced.csv` is the count, and a
 number written here goes stale the next time a row is placed. Sixteen rows
-were drawn all along — the
-DAC, the in-amp, the LM317 and its divider, the entry diodes, the four
-beads, the bulk capacitors, both load-switch capacitors, the module's level
-shifter and the LT5400 — and were sitting in the undrawn pile because
-assignment matched on **reference designator** while those parts are drawn
-under a local label (`R1`, `C_cm`, `FB2`, `R_G`) or a part number
-(`INA828`, `LM317LZ`, `DAC8568`). A count of undrawn parts that includes
+were drawn all along — a board's principal ICs among them — and were
+sitting in the undrawn pile because assignment matched on **reference
+designator** while those parts were drawn under a local label (`R1`,
+`C_cm`, `R_G`) or a part number. A count of undrawn parts that includes
 every principal IC on a board is not a count of anything.
 
 What remains is genuinely unplaced, and most of it is mechanical — the oak,

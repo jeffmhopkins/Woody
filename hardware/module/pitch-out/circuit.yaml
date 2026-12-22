@@ -1,0 +1,26 @@
+# The rules for depends_on edges are in hardware/README.md,
+# "circuit.yaml and its depends_on edges".
+
+id: module/pitch-out
+title: Pitch output — VREF buffer and the 1 V/oct amplifier
+last_reviewed: '2026-12-21'
+depends_on:
+- adr:0032
+- fig:pitch-cents-budget
+- fig:pitch-transfer
+- fig:pitch-cap-load-limit
+- refdes:U-PITCH
+- refdes:R-1K
+- refdes:C-VREF-IN
+- refdes:RN-PITCH
+- refdes:R-AA-PITCH
+- refdes:C-C0G-10N
+- refdes:C-FB-PITCH
+- refdes:R-OUT-CV
+- refdes:C-JACK-CV
+- refdes:D-ESD-CV
+- refdes:J-CV
+- refdes:C-DEC-100N
+- circuit:module/dac
+- circuit:module/cv-supply
+- circuit:module/breath-shape

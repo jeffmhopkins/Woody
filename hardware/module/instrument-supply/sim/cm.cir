@@ -1,0 +1,81 @@
+* U-ISO's common-mode loop, small signal. The converter's switching node drives a unit
+* AC voltage through its barrier capacitance (c_iso) onto ISO_RTN. Two ways home to its
+* input pins:
+*   C-ISO-Y, ISO_RTN to ISO_INP, beside the converter (and C-ISO-IN and C-ISO-BULK from
+*   there to ISO_INN);
+*   or out through NT-ISO into GND and round the module: the ground plane to
+*   J-PWR-EURO's ground pins and the ribbon to the rack's decoupling, or C-BULK-P12 /
+*   C-BULK-N12 into the analog entries (the CV board's capacitors are in parallel with
+*   those, behind J-LINK) - and from the rack's rails back through PTC-ISO, D-ISO,
+*   C-ISO-PRE, BOTH windings of L-CM-ISO and L-ISO-DM.
+* The measure is the share of the drive current that crosses NT-ISO (tie) and the share
+* through C-ISO-Y (yshare). The umbilical's own capacitance to the world is not here: it
+* hangs on ISO_RTN and GND alike, which NT-ISO makes one node.
+VCM s inn AC 1
+CISO s rtn {{c_iso}}
+CIN inp cin1 {{c_in_e}}
+LCIN cin1 inn {{l_esl_cer}}
+CBULK inp cb1 {{C-ISO-BULK}}
+RCBULK cb1 cb2 {{esr_bulk}}
+LCBULK cb2 inn {{l_esl_el}}
+* C-ISO-Y
+CY rtn cya {{C-ISO-Y}}
+LCY cya inp {{l_y}}
+* L-ISO-DM, then L-CM-ISO (dots on the rack side)
+LDM cmp ld1 {{L-ISO-DM}}
+RDM ld1 inp {{r_ldm}}
+CDMP cmp inp {{c_ldm_par}}
+LCA feed ca {{l_cm}}
+RCA ca cmp {{r_cm_dcr}}
+LCB hn cb {{l_cm}}
+RCB cb inn {{r_cm_dcr}}
+K1 LCA LCB {{k_cm}}
+RCOREA feed cmp {{r_cm_core}}
+RCOREB hn inn {{r_cm_core}}
+CWA feed cmp {{c_cm_w}}
+CWB hn inn {{c_cm_w}}
+CPRE feed cp1 {{c_pre_e}}
+LCPRE cp1 hn {{l_esl_cer}}
+* D-ISO and PTC-ISO to the header's +12 V pin
+RDISO feed da {{r_d_iso}}
+RPTCI da hp {{r_ptc_iso}}
+* NT-ISO and the power board's ground
+LTIE rtn tie1 {{l_tie}}
+RTIE tie1 tie2 1m
+VTIE tie2 mgnd 0
+* the analog entries, GND to the header's rails
+C1 mgnd c1a {{C-BULK-RAIL}}
+RC1 c1a c1b {{esr_rail}}
+LC1 c1b p12 {{l_esl_el}}
+RD1 p12 d1a {{r_d_rail}}
+RPTCP d1a hp {{r_ptc_rail}}
+C3 mgnd c3a {{C-BULK-RAIL}}
+RC3 c3a c3b {{esr_rail}}
+LC3 c3b n12 {{l_esl_el}}
+RD3 n12 d3a {{r_d_rail}}
+RPTCN d3a hn {{r_ptc_rail}}
+* the ribbon and the rack: each rail to the rack's decoupling, its ground the reference
+LRP hp rp {{l_rib}}
+CRP rp rpc {{c_rack}}
+RCRP rpc 0 {{esr_rack}}
+LRN hn rn {{l_rib}}
+CRN rn rnc {{c_rack}}
+RCRN rnc 0 {{esr_rack}}
+LRG mgnd rg1 {{l_rib_gnd}}
+RRG rg1 rg2 {{r_rib_gnd}}
+VRG rg2 0 0
+RDCP hp 0 1e6
+RDCN hn 0 1e6
+RDCR rtn 0 1e9
+.options rshunt=1e10
+.control
+ac dec 100 100k 30meg
+let tie = 100 * mag(i(VTIE)) / mag(i(VCM))
+let yshare = 100 * mag(i(LCY)) / mag(i(VCM))
+let ribg = 100 * mag(i(VRG)) / mag(i(VCM))
+wrdata tie.dat tie
+wrdata yshare.dat yshare
+wrdata ribg.dat ribg
+quit
+.endc
+.end

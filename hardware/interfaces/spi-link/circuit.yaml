@@ -6,28 +6,29 @@
 # before adding or trusting an edge here.
 
 id: interfaces/spi-link
-title: SPI link — carrier egress to the module's buffer
-last_reviewed: '2026-09-26'
+title: SPI link — carrier egress to the module's receiver
+last_reviewed: '2026-12-21'
 depends_on:
 - adr:0001
 - adr:0003
 - adr:0004
 - adr:0018
 - adr:0021
-- fig:cs-fall-reentry
-- fig:dig-gnd-topology
+- adr:0032
+- fig:ground-tie
 - fig:loop-budget
-- fig:spi-pair-crosstalk
+- fig:spi-frame-contract
+- fig:spi-receive-margin
 - fig:spi-series-r
+- fig:umbilical-fuse-limit
 - fig:umbilical-pinmap
 - refdes:J-MCU
 - refdes:J-UMB
 - refdes:J-UMBILICAL-INST
 - refdes:PCB-UMB-ADAPTER
-- refdes:R-SPI-PULL
 - refdes:R-SPI-SER
 - refdes:U-TVS-SPI
 - circuit:carrier/breath-adc
-- circuit:module/dac8568
-- circuit:module/digital-and-supervision
-- circuit:module/power-entry
+- circuit:module/dac
+- circuit:module/spi-receive
+- circuit:module/umbilical-switch

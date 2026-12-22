@@ -1,0 +1,40 @@
+* The receiving network's DC states. The sensor buffer (v_sensor above the instrument's
+* ground, which sits v_cm off the module's) through r_inst_b / r_inst_a - 1e12 for an
+* unplugged cable - and a fault source v_fault through r_fault_b onto the BREATH_SENSE
+* conductor and r_fault_a onto AGND_SENSE (1e12 when there is no fault; 1 ohm for a wrong
+* lead's +12 V). Written: BR_N0, the in-amp's two input nodes, the current in each series
+* resistor (what a clamp diode carries), BR_N0 less DAC_ZERO.
+VPOS pos 0 {{v_pos}}
+VNEG neg 0 {{v_neg}}
+VZ z 0 {{v_zero}}
+RZ z ref {{r_ref}}
+CZ ref 0 {{C-RX-REF}}
+VCM ig 0 {{v_cm}}
+VS src ig {{v_sensor}}
+VF flt 0 {{v_fault}}
+XN src ig ref out pos neg rxn rxp cb ca RXNET
+RFB flt cb {{r_fault_b}}
+RFA flt ca {{r_fault_a}}
+RL out 0 {{r_load_rx}}
+.options rshunt=1e13
+.control
+op
+let brn0 = v(out)
+let v_rxn = v(rxn)
+let v_rxp = v(rxp)
+let i_ser_b_ua = 1e6 * (v(cb) - v(rxn)) / {{R-RX-BREATH}}
+let i_ser_a_ua = 1e6 * (v(ca) - v(rxp)) / {{R-RX-AGND}}
+let brn0_mv = 1e3 * v(out)
+let d_zero_mv = 1e3 * (v(out) - {{v_zero}})
+let g_link = (v(out) - {{v_zero}}) / (0 - {{v_sensor}} - 1e-12)
+print brn0
+print brn0_mv
+print v_rxn
+print v_rxp
+print i_ser_b_ua
+print i_ser_a_ua
+print d_zero_mv
+print g_link
+quit
+.endc
+.end

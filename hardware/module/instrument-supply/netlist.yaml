@@ -1,0 +1,206 @@
+# GENERATED from hardware/module/instrument-supply/instrument-supply.kicad_sch by tools/kicad.py - DO NOT EDIT.
+# The KiCad sheet is authoritative for this circuit: edit it in KiCad 9, then run
+#   python3 tools/kicad.py export hardware/module/instrument-supply
+# Every note and argument that used to live in this file is on the sheet
+# (part fields, sheet text) or on instrument-supply.md.
+
+circuit: module/instrument-supply
+title: Instrument supply - isolated 24 V to 12 V converter, its input filter and the power toggle
+page: instrument-supply.md
+ports:
+  ISO_FEED:
+    dir: in
+    from: module/rail-entry
+  N12_BUS:
+    dir: in
+    from: module/rail-entry
+  ISO_12V:
+    dir: out
+    to: module/umbilical-switch
+  ISO_RTN:
+    dir: ref
+components:
+  C-ISO-BULK:
+    value: 100uF
+    pins:
+    - +
+    - '-'
+    note: 'AN ELECTROLYTIC, NEVER A CERAMIC: its ESR is the input filter''s damping. 50 V: it sits across both rails'
+  C-ISO-IN:
+    of: C-ISO-CER
+    value: 4.7uF
+    pins:
+    - 1
+    - 2
+    note: At U-ISO's input pins 1 and 2, the shortest loop on the board
+  C-ISO-OUT:
+    value: 100uF
+    pins:
+    - +
+    - '-'
+    note: '+ on ISO_12V, - (the stripe) on ISO_RTN. DO NOT ENLARGE: R-ISO-BLEED must empty it in under half a second
+      for OFF to clear a latched fuse'
+  C-ISO-OUTC:
+    value: 10uF
+    pins:
+    - 1
+    - 2
+    note: Across U-ISO pins 3 and 5, within 5 mm
+  C-ISO-PRE:
+    of: C-ISO-CER
+    value: 4.7uF
+    pins:
+    - 1
+    - 2
+    note: Rack side of L-CM-ISO, across the pair
+  C-ISO-Y:
+    value: 100nF
+    pins:
+    - 1
+    - 2
+    note: ISO_RTN to ISO_INP beside U-ISO, on the leg PTC-ISO protects
+  C-REM:
+    value: 1nF
+    pins:
+    - 1
+    - 2
+    note: REM_G to ISO_INN, at Q-REMOTE
+  L-CM-ISO:
+    value: SRF0905-102Y
+    pins:
+    - 1
+    - 2
+    - 3
+    - 4
+    note: 'Windings 1-4 and 2-3, dots at 1 and 2 [ds BOURNS-SRF0905.pdf p.1]: both dotted ends on the rack side'
+  L-ISO-DM:
+    value: 22uH
+    pins:
+    - 1
+    - 2
+    note: 'In the + leg, after L-CM-ISO. A real shielded inductor, not a bead: it makes the filter''s corner a known
+      number'
+  Q-REMOTE:
+    value: 2N7002K
+    pins:
+    - G
+    - S
+    - D
+    note: 'Drain to U-ISO pin 6 (Remote), source to ISO_INN - the rack''s -12 V, this circuit''s reference, NOT
+      GND. The K suffix (protected gate) matters: the gate goes to a panel wire'
+  R-ISO-BLEED:
+    value: 1k2 1%
+    pins:
+    - 1
+    - 2
+    note: '1206: it dissipates 0.12 W continuously. It is what lets OFF clear a latched fuse: do not raise its value'
+  R-REM-PD:
+    of: R-REM-DIV
+    value: 100k 1%
+    pins:
+    - 1
+    - 2
+    note: REM_G to ISO_INN
+  R-REM-PU:
+    of: R-REM-DIV
+    value: 100k 1%
+    pins:
+    - 1
+    - 2
+    note: ISO_INP to REM_G. With R-REM-PD the gate sits at half the converter's input with the lever LEFT
+  R-REM-SER:
+    value: 1k 1%
+    pins:
+    - 1
+    - 2
+    note: 'Between pad W-SW-B and ISO_INN. 1206: a toggle lug touching the panel (GND, 12 V above ISO_INN) puts
+      12 V across it, 0.15 W, and nothing else happens'
+  SW-POWER:
+    value: NKK M2011SD4G01
+    pins:
+    - COM
+    - 'NO'
+    note: 'Panel toggle, wired: lug 2 (COM) to pad W-SW-A on REM_G, lug 3 to pad W-SW-B on SW_RTN. Lever RIGHT closes
+      2-3 = ON'
+  U-ISO:
+    value: THL 15-2412WI
+    pins:
+    - VIN_P
+    - VIN_N
+    - VOUT_P
+    - TRIM
+    - VOUT_N
+    - REMOTE
+    note: Pin 1 +Vin, 2 -Vin, 3 +Vout, 4 Trim, 5 -Vout, 6 Remote On/Off [ds TRACO-THL-15WI.pdf p.4]. Trim is left
+      open (12 V nominal). The metal case is on no pin; no copper under the body on the component side
+  W-SW-A:
+    of: W-SW
+    value: wire pad
+    pins:
+    - 1
+    note: SW-POWER lug 2 (COM), the centre lug
+  W-SW-B:
+    of: W-SW
+    value: wire pad
+    pins:
+    - 1
+    note: SW-POWER lug 3
+nets:
+  ISO_12V:
+  - port: ISO_12V
+  - C-ISO-OUT.+
+  - C-ISO-OUTC.1
+  - R-ISO-BLEED.1
+  - U-ISO.VOUT_P
+  ISO_CMP:
+  - L-CM-ISO.4
+  - L-ISO-DM.1
+  ISO_FEED:
+  - port: ISO_FEED
+  - C-ISO-PRE.1
+  - L-CM-ISO.1
+  ISO_INN:
+  - C-ISO-BULK.-
+  - C-ISO-IN.2
+  - C-REM.2
+  - L-CM-ISO.3
+  - Q-REMOTE.S
+  - R-REM-PD.2
+  - R-REM-SER.2
+  - U-ISO.VIN_N
+  ISO_INP:
+  - C-ISO-BULK.+
+  - C-ISO-IN.1
+  - C-ISO-Y.2
+  - L-ISO-DM.2
+  - R-REM-PU.1
+  - U-ISO.VIN_P
+  ISO_RTN:
+  - port: ISO_RTN
+  - C-ISO-OUT.-
+  - C-ISO-OUTC.2
+  - C-ISO-Y.1
+  - R-ISO-BLEED.2
+  - U-ISO.VOUT_N
+  N12_BUS:
+  - port: N12_BUS
+  - C-ISO-PRE.2
+  - L-CM-ISO.2
+  REMOTE:
+  - Q-REMOTE.D
+  - U-ISO.REMOTE
+  REM_G:
+  - C-REM.1
+  - Q-REMOTE.G
+  - R-REM-PD.1
+  - R-REM-PU.2
+  - SW-POWER.COM
+  - W-SW-A.1
+  SW_RTN:
+  - R-REM-SER.1
+  - SW-POWER.NO
+  - W-SW-B.1
+  TRIM:
+  - U-ISO.TRIM
+external_endpoints:
+- TRIM

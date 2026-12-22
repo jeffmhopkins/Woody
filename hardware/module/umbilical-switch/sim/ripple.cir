@@ -1,0 +1,27 @@
+* Nothing plugged in: U-FUSE on, its only load LED-PANEL, and U-ISO's output ripple on
+* its input. Does the ripple, pushed through C-FUSE-OUT (c_fo here, so a what-if can
+* change it) and the diodes' capacitance, drive IN - OUT under the reverse-current
+* comparator's threshold? The fuse (efuse.inc) is enabled and fully on from the start
+* of the window (the ripple starts at 11.5 ms and is read from 12 ms); the comparator is in the model, so a trip shows as OUT sagging to the
+* forward threshold and FLT pulling the LED out.
+BIN fin rtn V = 12 * min(time / 1m, 1) + (time > 11.5m ? {{v_rip_pk}} * sin(6.283185307 * {{f_sw}} * time) : 0)
+RRTN rtn 0 1m
+RUH fin uv {{R-UV-HI}}
+RUL uv rtn {{R-UV-LO}}
+CDV dv rtn 10n
+RIM imon rtn {{R-IMON}}
+XF fin out rtn uv dv leda imon tj lat EFUSE ilim={{i_lim}} ron={{r_on}} tpg=1m
+CFO out rtn {{c_fo}}
+CPAR out rtn 500p
+RLED out leda {{R-LED-PANEL}}
+DLED leda lk DLEDM
+.model DLEDM D(is=1e-12 n=1)
+VLED lk rtn {{v_led_off}}
+.options method=gear rshunt=1e10
+.control
+tran 100n 12.4m 12m uic
+wrdata drop.dat v(fin) - v(out)
+wrdata iled.dat i(VLED)
+quit
+.endc
+.end

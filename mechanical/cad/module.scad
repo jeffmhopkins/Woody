@@ -1,5 +1,5 @@
 // =====================================================================
-// WOODY - EURORACK MODULE (10HP A-100 panel, three boards; ADR 0023, 0024)
+// WOODY - EURORACK MODULE (10HP A-100 panel, two boards; ADR 0023, 0024, issue #61)
 //
 // DO NOT PUT NUMBERS HERE. Dimensions come from generated/module-params.scad,
 // which tools/cad.py writes from config/module.yaml - each value there carries
@@ -10,9 +10,8 @@
 //
 //   part = "assembly"      the module, 3D (default)
 //   part = "panel"         the panel as it is cut, 2D (DXF)
-//   part = "jack_board"    the jack board's outline, 2D (DXF)
-//   part = "main_board"    the main board's outline, 2D (DXF)
-//   part = "iso_board"     the iso board's outline, 2D (DXF)
+//   part = "cv_board"      the CV board's outline, 2D (DXF)
+//   part = "power_board"   the power board's outline, 2D (DXF)
 //   part = "drc"           the design-rule report, echo only
 //   part = "pcb_geom"      where every board-mounted thing is, echo only
 //   part = "art"           the printed graphics' zones and what stands on the face, echo only
@@ -50,18 +49,19 @@ T = panel_t;
 cx = W / 2;
 function zd(d) = -T - d;                   // z of a plane `d` behind the rear face
 
-// THE STACK, front to back (ADR 0023 point 2). The jack's body stands on the
-// panel's rear face and on the jack board's front face, so it sets that
+// THE STACK, front to back (issue #61: two boards). The jack's body stands on
+// the panel's rear face and on the CV board's front face, so it sets that
 // board's depth; the NE8FAV's flange stands on the rear face and its PCB face
-// on the main board, so it sets that one's.
-jb_d = jack_body_d;                        // jack board front face, behind the rear face
+// on the power board, so it sets that one's. jb_* is the CV board (the jacks'
+// plane), mb_* the power board (the NE8FAV's).
+jb_d = jack_body_d;                        // CV board front face, behind the rear face
 jb_z1 = zd(jb_d);                          // ...its z
 jb_z0 = jb_z1 - boards_t;                  // its rear face
 mb_d = ethercon_pcb_setback;
-mb_z1 = zd(mb_d);                          // main board front face
-mb_z0 = mb_z1 - boards_t;                  // main board rear face
-so_l = jb_z0 - mb_z1;                      // MECH-STANDOFF-MOD, derived (never a config value)
-pso_l = zd(0) - mb_z1;                     // MECH-PANEL-STANDOFF-MOD: the panel's rear face to the main board, derived
+mb_z1 = zd(mb_d);                          // power board front face
+mb_z0 = mb_z1 - boards_t;                  // power board rear face
+so_l = jb_z0 - mb_z1;                      // the gap between the boards, derived (never a config value); only J-LINK spans it
+pso_l = zd(0) - mb_z1;                     // MECH-PANEL-STANDOFF-MOD: the panel's rear face to the power board, derived
 
 // ---------------------------------------------------------- panel parts ----
 ec = [cx, layout_ec_y];
@@ -73,7 +73,7 @@ jacks = [for (r = [0 : jack_rows - 1], c = [0 : 1])
 // THE BOTTOM ROW IS THE NE8FAV (ADR 0024 point 11): its cable drops below
 // every control. The toggle's row is above it, and the LED is in that row, in
 // the strip beside the toggle: a panel-mount indicator in its own housing,
-// wired to a header on the main board (point 16).
+// wired to a header on the power board (point 16).
 tog = [cx, layout_toggle_y];
 led = [layout_led_side == "left" ? (ec[0] - fl[0] / 2) / 2 : (W + ec[0] + fl[0] / 2) / 2, tog[1]];
 // Neutrik's two screws: diagonally opposite, upper left and lower right seen
@@ -111,12 +111,12 @@ tog_proud = toggle_bushing_l - T;          // bushing stood in front of the pane
 // its chrome head on the face, its M5 housing through the panel and held by
 // its nut behind - with its leads cut short and soldered to CBL-LED-PANEL, a
 // two-wire lead that turns down and plugs into J-LED-PANEL, a JST B2B-XH-A on
-// the main board's front face below it. What stands behind the panel, and
+// the power board's front face below it. What stands behind the panel, and
 // where the wires run, is derived and DRC'd.
 led_back = -led_body_l;                    // z of the housing's back (the head's shoulder is the front face)
 led_tail_z = led_back - led_tail_l;        // z of the sleeved joints' end
-led_tail_room = led_tail_z - mb_z1;        // derived: air between them and the main board's front face
-hdr = led - [0, led_header_below];         // J-LED-PANEL, on the main board's front face
+led_tail_room = led_tail_z - mb_z1;        // derived: air between them and the power board's front face
+hdr = led - [0, led_header_below];         // J-LED-PANEL, on the power board's front face
 hdr_top = mb_z1 + led_header[2];           // the mated XHP-2's top, where the wires leave it
 hdr_room = zd(0) - hdr_top;                // derived: from there to the panel's rear face
 hdr_rect = ["r", hdr - [led_header[0], led_header[1]] / 2, hdr + [led_header[0], led_header[1]] / 2];
@@ -130,7 +130,7 @@ function plen(q, i = 0) = i >= len(q) - 1 ? 0 : norm(q[i + 1] - q[i]) + plen(q, 
 lead_run = led_tail_l + plen(lead_path) + 2 * lead_w;     // the lead as laid, joint to crimp
 lead_spare = led_cable_l - lead_run;
 
-// Power header J-PWR-EURO on the main board's rear face, long axis along y.
+// Power header J-PWR-EURO on the power board's rear face, long axis along y.
 pw = power_at;
 pw_seat = mb_z0 - power_floor;             // where the seated socket's face stops
 pw_top = pw_seat - power_socket_h;         // the socket's back (with strain relief)
@@ -141,12 +141,13 @@ depth_max_rear = -rib_back - T;            // the deepest thing, behind the rear
 b_x0 = boards_side_margin;
 b_x1 = W - boards_side_margin;
 b_y0 = rail_band;
-b_y1 = H - rail_band;
-// THE JACK BOARD IS A PLAIN RECTANGLE (ADR 0024 point 15, the owner,
-// 2026-10-01): full width, from just below the bottom jack row's footprints
-// to the top edge the main board shares. SW-POWER's body and the NE8FAV are
-// below it; nothing passes through it.
+b_y1 = H - rail_band - boards_rail_clear;   // the CV board's top edge (the power board's top is pb_y1)
+// THE CV BOARD IS A PLAIN RECTANGLE: full width, from just below the bottom
+// jack row's footprints to boards.rail_clear below the top rail band. SW-POWER's body and the NE8FAV
+// are below it; nothing passes through it. THE POWER BOARD is one too: from
+// the bottom rail band up to boards.power_y1, just past J-LINK.
 jb_y0 = boards_jack_y0;
+pb_y1 = boards_power_y1;
 // THE UMBILICAL'S DROP ZONE (ADR 0024 point 11), on the panel's face: the
 // mated NE8MX's grip, and the strip its width that the plug and its cable
 // hang in, from the axis down past the panel's bottom edge. How far in front
@@ -157,44 +158,29 @@ plug_reach = ethercon_plug_l_min - ethercon_pcb_setback - T;   // the plug's bac
 umb_bend_r = ethercon_umb_bend_k * ethercon_umb_od;
 // The tallest thing on the face (the knob, unless the toggle's lever is longer).
 front = max(knob_gap + knob_h, tog_proud + lev_len * cos(lev_ang), ethercon_tab_front - T, led_proud, jack_bushing_l - T);
-b2b_w = (b2b_rows - 1) * b2b_pitch;
-b2b_l = (b2b_pins - 1) * b2b_pitch;
-b2b_pin_l = b2b_protrude + boards_t + so_l + boards_t + b2b_tail;   // J-B2B-MOD's pins, derived
-// U-ISO (ADR 0027) on the main board's rear face; its pins' tails out of the front face.
-// A trimmer's envelope [x, y, height]: a 3296 (trim) or TRIM-RESP's 3224W (trim_smd).
-function trim_sz(t) = t[2] == "trim_smd" ? tall_trim_smd : tall_trim;
-iso_tail = iso_pin_l - boards_t;           // derived: the pins stand this far out of the front face
-iso_rect = rect_c(iso_at, iso_body[0], iso_body[1]);
-// A toroid's envelope on the board: its terminals' cross, turned by f[8]
-// degrees - the square that holds the terminals' outer corners, or the body,
-// whichever is wider: [x, y, "toroid", span, height, refdes, body d, terminal w, rot].
-function toroid_half(f) = max(f[6] / 2, let(a = f[8], t = [f[3] / 2, f[7] / 2])
-    max([for (q = [[t[0], t[1]], [t[0], -t[1]], [t[1], t[0]], [-t[1], t[0]]]) abs(q[0] * cos(a) - q[1] * sin(a))]));
-iso_filter_env = [for (f = iso_filter) [f[5], f[2] == "can" ? ["c", [f[0], f[1]], f[3] / 2]
-                                          : f[2] == "toroid" ? rect_c([f[0], f[1]], 2 * toroid_half(f), 2 * toroid_half(f))
-                                          : rect_c([f[0], f[1]], f[3], f[3])]];
-// THE ISO BOARD (ADR 0023 point 2, amended 2026-10-03): U-ISO and its filter on a
-// third board, BEHIND the main board, on the stock spacers uncut. Its outline is
-// derived: the boards' side edges; its bottom edge boards.part_clear above the
-// NE8FAV's tails (the same 12.35 the tails' envelope below uses); a notch at its
-// lower right that J-PWR-EURO and its mated socket stand in; its top a leaf.
-ib_gap = standoff_stock_l;                 // main board rear face to iso board front face
-ib_z1 = mb_z0 - ib_gap;                    // iso board front face (toward the main board)
-ib_z0 = ib_z1 - boards_t;                  // its rear face, where U-ISO and its filter stand
-ib_y0 = ec[1] + 12.35 + boards_part_clear;
-// the notch: J-PWR-EURO's body, its footprint's courtyard round it (0.5, as the layout draws it) and boards.part_clear
-ib_notch = [pw[0] - power_w / 2 - 0.5 - boards_part_clear, pw[1] + power_l / 2 + 0.5 + boards_part_clear];
-ib_poly = [[b_x0, ib_y0], [ib_notch[0], ib_y0], ib_notch, [b_x1, ib_notch[1]], [b_x1, iso_board_y1], [b_x0, iso_board_y1]];
-ib_rects = [["r", [b_x0, ib_y0], [ib_notch[0], iso_board_y1]], ["r", [b_x0, ib_notch[1]], [b_x1, iso_board_y1]]];   // the L as two rectangles
+lk_w = (link_rows - 1) * link_pitch;
+lk_l = (link_pins - 1) * link_pitch;
+lk_pin_l = link_protrude + boards_t + so_l + boards_t + link_tail;   // J-LINK's pins, derived
+lk_ins = link_pitch / 2;                   // the insulator's overhang past the end pins' centres, and a pad's allowance
+lk_body = rect_c(link_at, lk_w + link_pitch, lk_l + link_pitch);
+lk_pads = rect_c(link_at, lk_w + link_pad_d, lk_l + link_pad_d);
+// U-ISO, the Traco converter, on the power board's rear face; its pins' tails out of the front face.
+conv_tail = conv_pin_l - boards_t;         // derived: the pins stand this far out of the front face
+conv_rect = rect_c(conv_at, conv_body[0], conv_body[1]);
+conv_tails = [for (i = [0 : len(conv_pins) - 1]) [str("U-ISO tail ", i + 1), ["c", conv_at + conv_pins[i], conv_pin_d]]];   // a fillet's radius
+// The tall parts' envelopes: [refdes, shape], and their heights, by face.
+function tall_env(t) = t[2] == "can" ? ["c", [t[0], t[1]], t[3] / 2] : rect_c([t[0], t[1]], t[3], t[4]);
+tall_rear = [for (t = tall_at) if (t[7] == "rear") t];
+tall_front = [for (t = tall_at) if (t[7] == "front") t];
+// SW-BW on the CV board's rear face: its body about the pin line, its lugs' pads at the ends.
+sw_len = max(sw_bw_body[0], sw_bw_lugs + link_pad_d);
+sw_rect = rect_c(sw_bw_at, sw_len, sw_bw_body[1]);
+sw_z = jb_z0 - sw_bw_body[2];              // the body's top, behind the CV board
 function in_rect(A, R) = A[0] == "c" ? min(A[1][0] - A[2] - R[1][0], R[2][0] - A[1][0] - A[2], A[1][1] - A[2] - R[1][1], R[2][1] - A[1][1] - A[2])
                                      : min(A[1][0] - R[1][0], R[2][0] - A[2][0], A[1][1] - R[1][1], R[2][1] - A[2][1]);
-function in_ib(A) = max([for (R = ib_rects) in_rect(A, R)]);   // how far inside the iso board's outline (< 0: out)
-// J-B2B-ISO: 2 x b2b_iso.pins, long axis along x; insulator on the main board's rear face.
-b2bi_l = (b2b_iso_pins - 1) * b2b_pitch;   // along x
-b2bi_w = (b2b_iso_rows - 1) * b2b_pitch;   // along y
-b2bi_rect = rect_c(b2b_iso_at, b2bi_l + 2.54, b2bi_w + 2.54);
-b2bi_pin_l = b2b_tail + boards_t + ib_gap + boards_t + b2b_protrude;   // J-B2B-ISO's pins, derived
-// The power ribbon's fold over the socket: the region behind the main board's rear face it lies in, and how far back it starts.
+cvb = ["r", [b_x0, jb_y0], [b_x1, b_y1]];   // the CV board
+pwb = ["r", [b_x0, b_y0], [b_x1, pb_y1]];   // the power board
+// The power ribbon's fold over the socket: the region behind the power board's rear face it lies in, and how far back it starts.
 fold = [pw[0] + power_socket_w / 2 - power_ribbon_w, b_y0, pw[0] + power_socket_w / 2, pw[1] + power_socket_l / 2];
 fold_h = mb_z0 - pw_top;
 
@@ -241,7 +227,7 @@ module section_2d() {
     }
 }
 // The exploded view pulls layers apart along z: the panel and what is on its
-// face forward, the main board and what is behind it back.
+// face forward, the power board and what is behind it back.
 function ex(layer) = explode * layer;
 
 // ================================================================ 2D ======
@@ -271,24 +257,13 @@ module panel_2d() {
 }
 
 module standoff_holes_2d(set) { for (s = set) translate(s) circle(d = standoff_hole_d); }
-module jack_board_2d() {
-    difference() {
-        translate([b_x0, jb_y0]) square([b_x1 - b_x0, b_y1 - jb_y0]);
-        standoff_holes_2d(standoff_at);
-    }
+module cv_board_2d() {
+    translate([b_x0, jb_y0]) square([b_x1 - b_x0, b_y1 - jb_y0]);
 }
-module main_board_2d() {
+module power_board_2d() {
     difference() {
-        translate([b_x0, b_y0]) square([b_x1 - b_x0, b_y1 - b_y0]);
-        standoff_holes_2d(standoff_at);
+        translate([b_x0, b_y0]) square([b_x1 - b_x0, pb_y1 - b_y0]);
         standoff_holes_2d(panel_standoff_at);
-        standoff_holes_2d(iso_board_standoff_at);
-    }
-}
-module iso_board_2d() {
-    difference() {
-        polygon(ib_poly);
-        standoff_holes_2d(iso_board_standoff_at);
     }
 }
 
@@ -323,7 +298,7 @@ module panel_3d() {
     }
 }
 
-// -- the jack board and what it carries (layer 0) --
+// -- the CV board and what it carries (layer 0) --
 // PJ398SM ON ITS SIDE (ADR 0024): pins across the panel, the sleeve (pin 1)
 // toward the panel's nearer side edge. Along a 13 mm column the footprint's
 // pin line (fp_u below) does not fit; across, it does.
@@ -376,7 +351,7 @@ module knob_3d(name, p) {
 // with the LED recessed in it, the housing through the panel, its nut and
 // lock washer on the rear face, and the housing's back. Then CBL-LED-PANEL:
 // the cut leads' sleeved joints and the lead, down into J-LED-PANEL's
-// housing on the main board (drawn with the main board's layer).
+// housing on the power board (drawn with the power board's layer).
 module led_3d() {
     P(C_METAL, false, "LED-PANEL") difference() {
         union() {
@@ -397,38 +372,37 @@ module led_3d() {
     }
 }
 module jack_board_3d() {
-    P(C_PCB, false, "jack board") slab(jb_z0, jb_z1) jack_board_2d();
+    P(C_PCB, false, "cv board") slab(jb_z0, jb_z1) cv_board_2d();
     for (j = jacks) jack_3d(j);
     for (i = [0 : 2]) { pot_3d(layout_pots[i], pots[i]); knob_3d(layout_pots[i], pots[i]); }
-    // Standoff screws' heads on the jack board's front face.
-    for (i = [0 : len(standoff_at) - 1])
-        P(C_METAL, false, str("standoff screw front ", i + 1)) cyl(standoff_at[i], m3_head_d, jb_z1, jb_z1 + m3_head_k);
-    // J-B2B-MOD's posts out of the jack board's front face, for the fillet.
-    P(C_BRASS, false, "J-B2B-MOD posts front") b2b_pins(jb_z1, jb_z1 + b2b_protrude);
+    // J-LINK's posts out of the CV board's front face, for the fillet.
+    P(C_BRASS, false, "J-LINK posts front") link_posts(jb_z1, jb_z1 + link_protrude);
+    // SW-BW on the rear face, its knob pointing back (thrown to one end, the worst case for what is beside it).
+    P(C_BLACK, false, "SW-BW") {
+        box(sw_bw_at[0] - sw_bw_body[0] / 2, sw_bw_at[1] - sw_bw_body[1] / 2, jb_z0, sw_bw_at[0] + sw_bw_body[0] / 2, sw_bw_at[1] + sw_bw_body[1] / 2, sw_z);
+        box(sw_bw_at[0] - sw_bw_knob[0] * 1.5, sw_bw_at[1] - sw_bw_knob[1] / 2, sw_z + EPS, sw_bw_at[0] + sw_bw_knob[0] * 1.5, sw_bw_at[1] + sw_bw_knob[1] / 2, sw_z - sw_bw_knob[2]);
+    }
 }
-module b2b_pins(z0, z1) {
-    for (r = [0 : b2b_rows - 1], k = [0 : b2b_pins - 1])
-        translate([b2b_at[0] - b2b_w / 2 + r * b2b_pitch - 0.32, b2b_at[1] - b2b_l / 2 + k * b2b_pitch - 0.32, min(z0, z1)])
+module link_posts(z0, z1) {
+    for (r = [0 : link_rows - 1], k = [0 : link_pins - 1])
+        translate([link_at[0] - lk_w / 2 + r * link_pitch - 0.32, link_at[1] - lk_l / 2 + k * link_pitch - 0.32, min(z0, z1)])
             cube([0.64, 0.64, abs(z1 - z0)]);
 }
 
 // -- between the boards (layer -1) --
 module between_3d() {
     translate([0, 0, ex(-1)]) {
-        for (i = [0 : len(standoff_at) - 1])
-            P(C_NYLON, false, str("standoff ", i + 1)) translate([standoff_at[i][0], standoff_at[i][1], mb_z1])
-                difference() { cylinder(d = standoff_af / cos(30), h = so_l, $fn = 6); translate([0, 0, -1]) cylinder(d = standoff_hole_d - 0.7, h = so_l + 2); }
-        // The main board's two low mounting points: a spacer from the panel's rear face, on its stud.
+        // The power board's two low mounting points: a spacer from the panel's rear face, on its stud.
         for (i = [0 : len(panel_standoff_at) - 1])
             P(C_METAL, false, str("panel standoff ", i + 1)) translate([panel_standoff_at[i][0], panel_standoff_at[i][1], mb_z1])
                 difference() { cylinder(d = standoff_af / cos(30), h = pso_l, $fn = 6); translate([0, 0, -1]) cylinder(d = standoff_hole_d - 0.2, h = pso_l + 2); }
-        P(C_BLACK, false, "J-B2B-MOD") box(b2b_at[0] - b2b_w / 2 - 1.27, b2b_at[1] - b2b_l / 2 - 1.27, mb_z1,
-                                          b2b_at[0] + b2b_w / 2 + 1.27, b2b_at[1] + b2b_l / 2 + 1.27, mb_z1 + b2b_insulator_h);
-        P(C_BRASS, false, "J-B2B-MOD pins") b2b_pins(mb_z1 + b2b_insulator_h, jb_z0);
+        P(C_BLACK, false, "J-LINK") box(link_at[0] - lk_w / 2 - 1.27, link_at[1] - lk_l / 2 - 1.27, mb_z1,
+                                          link_at[0] + lk_w / 2 + 1.27, link_at[1] + lk_l / 2 + 1.27, mb_z1 + link_insulator_h);
+        P(C_BRASS, false, "J-LINK pins") link_posts(mb_z1 + link_insulator_h, jb_z0);
     }
 }
 
-// -- the main board and what it carries (layer -2) --
+// -- the power board and what it carries (layer -2) --
 module ec_env() {
     // NE8FAV (ADR 0021/0023): the 25 x 25 body from the flange face to the PCB
     // face, the nose in the bore, the PUSH tab's stem inside the bore's circle
@@ -444,15 +418,13 @@ module ec_env() {
 }
 module main_board_3d() {
     translate([0, 0, ex(-2)]) {
-        P(C_PCB2, false, "main board") slab(mb_z0, mb_z1) main_board_2d();
+        P(C_PCB2, false, "power board") slab(mb_z0, mb_z1) power_board_2d();
         P(C_EC, false, "J-UMBILICAL") {
             if (vendor) translate([ec[0], ec[1], zd(0)]) import("vendor/ne8fav.stl");
             else ec_env();
         }
         P(C_METAL, false, "J-UMBILICAL tails") box(ec[0] - 9.28, ec[1] - 11.0, mb_z0, ec[0] + 9.28, ec[1] + 12.35, zd(ethercon_pcb_setback + ethercon_tails));
-        P(C_BRASS, false, "J-B2B-MOD tails") b2b_pins(mb_z0, mb_z0 - b2b_tail);
-        for (i = [0 : len(standoff_at) - 1])
-            P(C_METAL, false, str("standoff screw rear ", i + 1)) cyl(standoff_at[i], m3_head_d, mb_z0, mb_z0 - m3_head_k);
+        P(C_BRASS, false, "J-LINK tails") link_posts(mb_z0, mb_z0 - link_tail);
         for (i = [0 : len(panel_standoff_at) - 1])
             P(C_METAL, false, str("panel standoff screw rear ", i + 1)) cyl(panel_standoff_at[i], m3_head_d, mb_z0, mb_z0 - m3_head_k);
         // J-LED-PANEL, the JST B2B-XH-A with the lead's XHP-2 mated, on the front face; its pins' tails on the rear.
@@ -463,54 +435,18 @@ module main_board_3d() {
             box(pw[0] - power_w / 2, pw[1] - power_l / 2, mb_z0, pw[0] + power_w / 2, pw[1] + power_l / 2, mb_z0 - power_h);
             box(pw[0] - power_socket_w / 2 - 0.1, pw[1] - power_socket_l / 2 - 0.1, pw_seat, pw[0] + power_socket_w / 2 + 0.1, pw[1] + power_socket_l / 2 + 0.1, mb_z0 - power_h - 1);
         }
-        // Tall parts: envelopes for the depth and clash checks, not placements.
-        for (i = [0 : len(tall_at) - 1]) let(t = tall_at[i]) {
-            if (t[2] == "cap") P(C_CAP, false, str("tall cap ", i + 1)) cyl([t[0], t[1]], tall_cap_d, mb_z0, mb_z0 - tall_cap_h);
-            else let(sz = trim_sz(t)) P(C_TRIM, false, str("tall trimmer ", i + 1)) box(t[0] - sz[0] / 2, t[1] - sz[1] / 2, mb_z0, t[0] + sz[0] / 2, t[1] + sz[1] / 2, mb_z0 - sz[2]);
+        // Tall parts: envelopes for the depth, height and clash checks, where the placement study put them.
+        for (t = tall_at) let(z0 = t[7] == "rear" ? mb_z0 : mb_z1, z1 = t[7] == "rear" ? mb_z0 - t[5] : mb_z1 + t[5]) {
+            if (t[2] == "can") P(C_CAP, false, t[6]) cyl([t[0], t[1]], t[3], z0, z1);
+            else P(C_BLACK, false, t[6]) box(t[0] - t[3] / 2, t[1] - t[4] / 2, z0, t[0] + t[3] / 2, t[1] + t[4] / 2, z1);
         }
-        // J-B2B-ISO (ADR 0023, amended 2026-10-03): the insulator on the rear face, the tails out of the front.
-        P(C_BLACK, false, "J-B2B-ISO") box(b2bi_rect[1][0], b2bi_rect[1][1], mb_z0, b2bi_rect[2][0], b2bi_rect[2][1], mb_z0 - b2b_insulator_h);
-        P(C_BRASS, false, "J-B2B-ISO tails") b2bi_pins(mb_z1, mb_z1 + b2b_tail);
-        for (i = [0 : len(iso_board_standoff_at) - 1])
-            P(C_METAL, false, str("iso standoff screw front ", i + 1)) cyl(iso_board_standoff_at[i], m3_head_d, mb_z1, mb_z1 + m3_head_k);
-    }
-}
-module b2bi_pins(z0, z1) {
-    for (r = [0 : b2b_iso_rows - 1], k = [0 : b2b_iso_pins - 1])
-        translate([b2b_iso_at[0] - b2bi_l / 2 + k * b2b_pitch - 0.32, b2b_iso_at[1] - b2bi_w / 2 + r * b2b_pitch - 0.32, min(z0, z1)])
-            cube([0.64, 0.64, abs(z1 - z0)]);
-}
-
-// -- the iso board and what it carries (layer -2.5; ADR 0023 point 2, amended 2026-10-03) --
-// U-ISO, RECOM RPA20-2412SAW (ADR 0027), and its filter on the iso board's REAR
-// face; U-ISO's pins' tails out of its front face, into the gap; the spacers
-// from the main board's rear face; J-B2B-ISO's posts through it.
-module iso_board_3d() {
-    translate([0, 0, ex(-2.5)]) {
-        P(C_PCB2, false, "iso board") slab(ib_z0, ib_z1) iso_board_2d();
-        P(C_METAL, false, "U-ISO") box(iso_at[0] - iso_body[0] / 2, iso_at[1] - iso_body[1] / 2, ib_z0,
-                                       iso_at[0] + iso_body[0] / 2, iso_at[1] + iso_body[1] / 2, ib_z0 - iso_body[2]);
-        P(C_BRASS, false, "U-ISO tails") for (q = iso_pins) cyl(iso_at + q, iso_pin_d, ib_z1, ib_z1 + iso_tail, 16);
-        for (f = iso_filter)
-            if (f[2] == "can") P(C_CAP, false, f[5]) cyl([f[0], f[1]], f[3], ib_z0, ib_z0 - f[4]);
-            // a toroid: the body, and its four terminals on a cross at the board (2 tall, an estimate - the drawing does not dimension it)
-            else if (f[2] == "toroid") P(C_BLACK, false, f[5]) union() {
-                cyl([f[0], f[1]], f[6], ib_z0, ib_z0 - f[4]);
-                translate([f[0], f[1], ib_z0 - 2]) rotate(f[8]) for (r = [0, 90]) rotate(r) translate([-f[3] / 2, -f[7] / 2, 0]) cube([f[3], f[7], 2]);
-            }
-            else P(C_BLACK, false, f[5]) box(f[0] - f[3] / 2, f[1] - f[3] / 2, ib_z0, f[0] + f[3] / 2, f[1] + f[3] / 2, ib_z0 - f[4]);
-        for (i = [0 : len(iso_board_standoff_at) - 1]) {
-            P(C_METAL, false, str("iso standoff ", i + 1)) translate([iso_board_standoff_at[i][0], iso_board_standoff_at[i][1], ib_z1])
-                difference() { cylinder(d = standoff_af / cos(30), h = ib_gap, $fn = 6); translate([0, 0, -1]) cylinder(d = standoff_hole_d - 0.2, h = ib_gap + 2); }
-            P(C_METAL, false, str("iso standoff screw rear ", i + 1)) cyl(iso_board_standoff_at[i], m3_head_d, ib_z0, ib_z0 - m3_head_k);
-        }
-        // in the gap, and out of the iso board's rear for the fillet (through the board is its own hole)
-        P(C_BRASS, false, "J-B2B-ISO pins") b2bi_pins(mb_z0 - b2b_insulator_h, ib_z1);
-        P(C_BRASS, false, "J-B2B-ISO posts rear") b2bi_pins(ib_z0, ib_z0 - b2b_protrude);
+        // U-ISO, the Traco converter: its body on the rear face, its six pins' tails out of the front.
+        P(C_METAL, false, "U-ISO") box(conv_rect[1][0], conv_rect[1][1], mb_z0, conv_rect[2][0], conv_rect[2][1], mb_z0 - conv_body[2]);
+        P(C_BRASS, false, "U-ISO tails") for (q = conv_pins) cyl(conv_at + q, conv_pin_d, mb_z1, mb_z1 + conv_tail, 16);
     }
 }
 // The toggle is panel-mounted and wired (ADR 0023): body on the panel's rear
-// face, below the jack board's bottom edge; lever thrown to
+// face, below the CV board's bottom edge; lever thrown to
 // ON (layout.toggle_on), its terminal field along the throw.
 module toggle_3d() {
     P(C_METAL, false, "SW-POWER") {
@@ -544,7 +480,6 @@ module assembly() {
     jack_board_3d();
     between_3d();
     main_board_3d();
-    iso_board_3d();
     toggle_3d();
     led_3d();
     power_plug_3d();
@@ -728,36 +663,35 @@ module drc_report() {
     drc(T >= panel_standoff_stud_sheet_min && ps_edge >= panel_standoff_stud_edge_min, "panel studs: sheet and edge distance (PEM)", [T, ps_edge],
         str("mm: the panel against the stud's ", panel_standoff_stud_sheet_min, " minimum sheet; each stud's centre to the nearest panel edge against PEM's ", panel_standoff_stud_edge_min));
 
-    // ---- the stack
+    // ---- the stack (issue #61: two boards, nothing between them but J-LINK)
     echo("DRC", "INFO", "stack depths behind the panel's rear face", [jb_d, jb_d + boards_t, mb_d, mb_d + boards_t],
-         "mm: jack board front and rear, main board front and rear - set by the PJ398SM's body and the NE8FAV's setback");
-    drc(so_l > 0, "standoff length (derived)", so_l, "mm between the boards = the NE8FAV's setback less the jack's body and the jack board (MECH-STANDOFF-MOD)");
-    face = standoff_stock_l - so_l;
-    drc(abs(face) > standoff_tol ? (face > 0) : true, "standoff faced from stock", [standoff_stock_l, face],
-        str("mm: the stock length, and what comes off it (a stock part is +/-", standoff_tol, "; face it and measure it, as the key boards' spacer)"));
+         "mm: CV board front and rear, power board front and rear - set by the PJ398SM's body and the NE8FAV's setback");
+    drc(so_l > link_insulator_h + boards_part_clear, "gap between the boards (derived)", [so_l, so_l - link_insulator_h],
+        "mm: the CV board's rear face to the power board's front = the NE8FAV's setback less the jack's body and the CV board; and from J-LINK's insulator, on the power board, to the CV board. No spacer stands in it: the jack nuts hold the CV board, the NE8FAV's screws and the two panel standoffs the power board, J-LINK's posts join them");
     pface = panel_standoff_stock_l - pso_l;
     drc(pso_l > 0 && (abs(pface) > standoff_tol ? (pface > 0) : true), "panel standoff length (derived), faced from stock", [pso_l, panel_standoff_stock_l, pface],
-        "mm: the panel's rear face to the main board's front face = the NE8FAV's setback (MECH-PANEL-STANDOFF-MOD); the stock length (tbd); what comes off it. The NE8FAV fixes that gap, so the spacer must match it, not set it");
+        "mm: the panel's rear face to the power board's front face = the NE8FAV's setback (MECH-PANEL-STANDOFF-MOD); the stock length (tbd); what comes off it. The NE8FAV fixes that gap, so the spacer must match it, not set it");
     echo("DRC", "INFO", "panel stud in its spacer", [panel_standoff_stud_l - T, pso_l - (panel_standoff_stud_l - T)],
-         "mm: the stud's shank behind the panel's rear face (its length code taken from the flush head, PEM FH), and what is left of the spacer's length for the main board's screw");
-    drc(undef, "J-B2B-MOD pin length (derived)", b2b_pin_l,
-        str("mm = ", b2b_protrude, " proud of the jack board + ", boards_t, " + the gap + ", boards_t, " + ", b2b_tail, " out of the main board"));
-    drc(undef, "J-B2B-ISO pin length (derived)", b2bi_pin_l,
-        str("mm = ", b2b_tail, " out of the main board's front + ", boards_t, " + the gap (the stock spacer, ", ib_gap, ") + ", boards_t, " + ", b2b_protrude,
-            " out of the iso board's rear; the insulator on the main board's rear face"));
+         "mm: the stud's shank behind the panel's rear face (its length code taken from the flush head, PEM FH), and what is left of the spacer's length for the power board's screw");
+    drc(undef, "J-LINK pin length (derived)", lk_pin_l,
+        str("mm = ", link_protrude, " proud of the CV board + ", boards_t, " + the gap + ", boards_t, " + ", link_tail, " out of the power board; a stock header's pin is cut to it or bought to it"));
 
     // ---- the boards
-    drc(b_y0 >= rail_band && b_y1 <= H - rail_band, "boards inside the rail band", [b_y0, b_y1], "mm, the boards' bottom and top edges (rail.band is tbd)");
+    drc(b_y0 >= rail_band && b_y1 <= H - rail_band, "boards inside the rail band", [b_y0, b_y1], "mm, the power board's bottom edge and the CV board's top (rail.band is tbd)");
     drc(b_x0 >= 0 && b_x1 <= W, "boards inside the panel's width", [b_x0, W - b_x1], "mm inside each side edge");
-    echo("DRC", "INFO", "board outlines", [[b_x0, jb_y0, b_x1, b_y1], [b_x0, b_y0, b_x1, b_y1]],
-         "mm: [x0, y0, x1, y1] of the jack board, a plain rectangle (ADR 0024 point 15), and of the main board");
-    // The jack board ends just below the bottom jack row and above everything in the toggle's row.
+    echo("DRC", "INFO", "board outlines", [[b_x0, jb_y0, b_x1, b_y1], [b_x0, b_y0, b_x1, pb_y1]],
+         "mm: [x0, y0, x1, y1] of the CV board and of the power board, both plain rectangles");
+    // The CV board ends just below the bottom jack row and above everything in the toggle's row.
     jfp_bot = min([for (j = jacks) j[1][1] - fp_a]);
     tog_top = tog[1] + tog_body[1] / 2;
     drc(jfp_bot - jb_y0 >= boards_copper_edge - 1e-6 && jb_y0 - tog_top >= boards_toggle_clear - 1e-6 && jb_y0 >= ec[1] + fl[1] / 2 + boards_part_clear,
-        "jack board bottom edge", [jb_y0, jfp_bot - jb_y0, jb_y0 - tog_top, jb_y0 - ec[1] - fl[1] / 2],
+        "CV board bottom edge", [jb_y0, jfp_bot - jb_y0, jb_y0 - tog_top, jb_y0 - ec[1] - fl[1] / 2],
         str("mm: the edge (boards.jack_y0); the bottom jack row's footprints above it (boards.copper_edge ", boards_copper_edge, "); it above SW-POWER's body (boards.toggle_clear ",
             boards_toggle_clear, ") and above the NE8FAV's body - nothing passes through the board"));
+    // The power board ends just above J-LINK: the overlap is what the header needs, and no more.
+    drc(pb_y1 - lk_body[2][1] >= boards_copper_edge - 1e-6 && lk_pads[1][1] - jb_y0 >= boards_copper_edge, "power board top edge",
+        [pb_y1, pb_y1 - lk_body[2][1], lk_pads[1][1] - jb_y0, pb_y1 - jb_y0],
+        "mm: the edge (boards.power_y1); J-LINK's insulator below it; J-LINK's bottom pads above the CV board's bottom edge; and the two boards' overlap");
     drc(tog[1] - tog_body[1] / 2 >= ec[1] + fl[1] / 2 + boards_part_clear, "SW-POWER's body above the NE8FAV's", tog[1] - tog_body[1] / 2 - ec[1] - fl[1] / 2,
         "mm between the two bodies, behind the panel");
     // Behind the panel, inside the rail's depth: nothing may reach into the band.
@@ -767,7 +701,6 @@ module drc_report() {
                      ["J-UMBILICAL", ec[1] - fl[1] / 2 - ethercon_peg_below, ec[1] + fl[1] / 2],
                      ["LED-PANEL nut", led[1] - led_nut_d / 2, led[1] + led_nut_d / 2],
                      ["J-LED-PANEL", hdr_rect[1][1], hdr_rect[2][1]]],
-                    [for (s = standoff_at) ["standoff screw head", s[1] - m3_head_d / 2, s[1] + m3_head_d / 2]],
                     [for (s = panel_standoff_at) ["panel standoff", s[1] - standoff_af / cos(30) / 2, s[1] + standoff_af / cos(30) / 2]]);
     rb = [for (b = behind) [min(b[1] - rail_band, H - rail_band - b[2]), b[0]]];
     rbm = minv([for (r = rb) r[0]]);
@@ -777,99 +710,13 @@ module drc_report() {
     // panel's rear face, as modelled. NKK's D4 hardware has a second hex nut
     // [ds NKK-SERIES-M-TOGGLE.pdf p.7]; it is NOT fitted behind the panel,
     // where it would move the body back by toggle.nut_h.
-    drc(tl >= 0 && tl - toggle_nut_h >= 0, "toggle's lugs in front of the main board", [tl, tl - toggle_nut_h],
-        "mm between the lugs' ends and the main board's front face - room for the wires' bends - with the body on the panel's rear face (ONE nut, on the front: fit it so); and if the D4 kit's second nut were fitted behind the panel, toggle.nut_h less (do not)");
-    // Standoffs: two between the boards above the pots, two from the panel to
-    // the main board low down (ADR 0024 point 15), clear of everything on each face.
-    sp = [for (s = standoff_at) [s, ["r", s - [standoff_af / cos(30), standoff_af] / 2, s + [standoff_af / cos(30), standoff_af] / 2]]];
-    psp = [for (s = panel_standoff_at) [s, ["c", s, standoff_af / cos(30) / 2]]];
-    jb_face = concat([for (j = jacks) [j[0], jack_body_rect(j[1])]],
-                     [for (i = [0 : 2]) [layout_pots[i], ["r", pots[i] + [-pot_body[2] / 2, pot_body[0]], pots[i] + [pot_body[2] / 2, pot_body[1]]]]],
-                     [["J-B2B-MOD", rect_c(b2b_at, b2b_w + 2.54, b2b_l + 2.54)]]);
-    heads = [for (s = standoff_at) ["standoff screw head", ["c", s, m3_head_d / 2]]];
-    rheads = concat(heads, [for (s = panel_standoff_at) ["panel standoff screw head", ["c", s, m3_head_d / 2]]]);
-    hf = worst(heads, jb_face);
-    drc(hf[0] >= boards_part_clear, "standoff screw heads clear of the jack board's front-face parts", hf[0], str("mm (", hf[2], ")"));
-    j_edge = minv([for (s = standoff_at) min(s[0] - b_x0, b_x1 - s[0], s[1] - jb_y0, b_y1 - s[1]) - m3_head_d / 2]);
-    m_edge = minv([for (s = panel_standoff_at) min(s[0] - b_x0, b_x1 - s[0], s[1] - b_y0, b_y1 - s[1]) - m3_head_d / 2]);
-    drc(min(j_edge, m_edge) >= boards_copper_edge, "standoff screw heads inside the boards' edges", [j_edge, m_edge],
-        "mm, a head's edge to the nearest board edge: the standoffs between the boards (on the jack board), the panel standoffs (on the main board)");
-    mb_tall = concat([["J-PWR-EURO", rect_c(pw, power_w, power_l)]],
-                     [for (i = [0 : len(tall_at) - 1]) let(t = tall_at[i]) [str("tall ", t[2], " ", i + 1),
-                        t[2] == "cap" ? ["c", [t[0], t[1]], tall_cap_d / 2] : rect_c([t[0], t[1]], trim_sz(t)[0], trim_sz(t)[1])]]);
-    ib_spacers = [for (i = [0 : len(iso_board_standoff_at) - 1]) [str("iso standoff ", i + 1), ["c", iso_board_standoff_at[i], standoff_af / cos(30) / 2]]];
-    mb_rear = concat(mb_tall,
-                     [["J-UMBILICAL tails", ["r", ec + [-9.28, -11.0], ec + [9.28, 12.35]]],
-                      ["J-B2B-MOD tails", rect_c(b2b_at, b2b_w + 2.54, b2b_l + 2.54)],
-                      ["J-LED-PANEL tails", rect_c(hdr, led_header_pitch + 1.7, 2.0)],
-                      ["J-B2B-ISO", b2bi_rect]], ib_spacers);
+    drc(tl >= 0 && tl - toggle_nut_h >= 0, "toggle's lugs in front of the power board", [tl, tl - toggle_nut_h],
+        "mm between the lugs' ends and the power board's front face - room for the wires' bends - with the body on the panel's rear face (ONE nut, on the front: fit it so); and if the D4 kit's second nut were fitted behind the panel, toggle.nut_h less (do not)");
 
-    // ---- the iso board (ADR 0023 point 2, amended 2026-10-03)
-    ib_parts = concat([["U-ISO", iso_rect]], iso_filter_env);
-    ibe = [for (e = ib_parts) [e[0], in_ib(e[1])]];
-    drc(min([for (e = ibe) e[1]]) >= boards_copper_edge - 1e-6, "U-ISO and its filter on the iso board", ibe,
-        "mm, each envelope's edge inside the iso board's outline, against boards.copper_edge (L-CM-ISO's turned 45 degrees: config/module.yaml iso.filter)");
-    ib_rear = concat(ib_parts, [for (s = iso_board_standoff_at) ["iso standoff screw head", ["c", s, m3_head_d / 2]]],
-                     [["J-B2B-ISO posts", rect_c(b2b_iso_at, b2bi_l + b2b_pad_d, b2bi_w + b2b_pad_d)]]);
-    ibr = worst(ib_rear, ib_rear, true);
-    drc(ibr[0] >= boards_part_clear, "iso board rear-face parts clear of each other", ibr[0], str("mm (", ibr[1], " / ", ibr[2], ")"));
-    ibh = minv([for (s = iso_board_standoff_at) in_ib(["c", s, m3_head_d / 2])]);
-    drc(ibh >= boards_copper_edge, "iso standoff screw heads inside the iso board's edges", ibh, "mm, a head's edge to the nearest edge of the iso board");
-    ibp = in_ib(rect_c(b2b_iso_at, b2bi_l + b2b_pad_d, b2bi_w + b2b_pad_d));
-    drc(ibp >= boards_copper_edge, "J-B2B-ISO's pads inside the iso board", ibp, "mm, the pads' edge to the iso board's nearest edge");
-    drc(iso_tail + iso_board_under_h + boards_part_clear <= ib_gap, "iso board gap", [ib_gap, iso_tail, iso_board_under_h],
-        str("mm: the gap (the stock spacer, uncut), U-ISO's tails out of the iso board's front, and the most a main board rear-face part may stand under it (iso_board.under_h) - tails + parts + boards.part_clear inside the gap"));
-    drc(ib_gap > b2b_insulator_h + boards_part_clear, "J-B2B-ISO's insulator in the gap", ib_gap - b2b_insulator_h, "mm from its top to the iso board's front face");
-    // Nothing on the main board's rear face that stands taller than under_h may be under the iso board.
-    mt = [for (t = concat(mb_tall, [["J-UMBILICAL tails", ["r", ec + [-9.28, -11.0], ec + [9.28, 12.35]]]])) [t[0], -in_ib(t[1])]];
-    drc(min([for (t = mt) t[1]]) >= boards_part_clear, "main board's tall rear-face parts clear of the iso board", mt,
-        "mm in plan from each (J-PWR-EURO, the bulk caps, the trimmers, the NE8FAV's tails) to the iso board's outline");
-    // The power ribbon folds over the socket, behind the main board: where the iso board is under it, its parts must stay below the fold.
-    ib_fold = [for (e = concat(ib_parts, [["J-B2B-ISO posts", rect_c(b2b_iso_at, b2bi_l, b2bi_w)]]))
-               if (gap2(e[1], ["r", [fold[0], fold[1]], [fold[2], fold[3]]]) < 0) e[0]];
-    ib_fold_h = max(concat([0], [for (e = ib_parts) if (gap2(e[1], ["r", [fold[0], fold[1]], [fold[2], fold[3]]]) < 0)
-                                   let(f = [for (g = iso_filter) if (g[5] == e[0]) g]) len(f) ? f[0][4] : iso_body[2]],
-                           [for (x = ib_fold) if (x == "J-B2B-ISO posts") b2b_protrude]));
-    drc(ib_gap + boards_t + ib_fold_h + boards_part_clear <= fold_h, "iso board under the power ribbon's fold", [ib_fold, ib_gap + boards_t + ib_fold_h, fold_h],
-        "mm: the iso board's parts under the fold in plan, how far back the tallest of them reaches from the main board's rear face, and where the fold starts");
-    hr = worst(rheads, mb_rear);
-    drc(hr[0] >= boards_part_clear, "standoff screw heads clear of the main board's rear-face parts", hr[0], str("mm (", hr[2], ")"));
-    rr = worst(mb_rear, mb_rear, true);
-    drc(rr[0] >= boards_part_clear, "main board rear-face parts clear of each other", rr[0], str("mm (", rr[1], " / ", rr[2], ")"));
-    // Every trimmer is adjusted from BEHIND with the module out of the rack:
-    // its slot faces away from the board, and nothing but the power ribbon
-    // is behind the rear face. A screwdriver's shaft goes straight in, so a
-    // TALLER part beside it must stand off by the shaft's radius - checked
-    // against each trimmer's centre (the slot is inside the body), and the
-    // ribbon's fold must not be over it.
-    let(tr = [for (i = [0 : len(tall_at) - 1]) let(t = tall_at[i]) if (t[2] != "cap") [i, t]],
-        // the iso board's parts stand behind the iso board: taller, from the main board's rear face, by the gap and the board
-        hts = concat([for (i = [0 : len(tall_at) - 1]) let(t = tall_at[i]) t[2] == "cap" ? tall_cap_h : trim_sz(t)[2]],
-                     [ib_gap + boards_t + iso_body[2]], [for (f = iso_filter) ib_gap + boards_t + f[4]], [ib_gap + boards_t, ib_gap + boards_t]),
-        envs = concat([for (i = [0 : len(tall_at) - 1]) let(t = tall_at[i]) t[2] == "cap" ? ["c", [t[0], t[1]], tall_cap_d / 2] : rect_c([t[0], t[1]], trim_sz(t)[0], trim_sz(t)[1])],
-                      [iso_rect], [for (e = iso_filter_env) e[1]], ib_rects),
-        acc = [for (q = tr) let(t = q[1], h = trim_sz(t)[2],
-                   d = min(concat([for (k = [0 : len(envs) - 1]) if (k != q[0] && hts[k] > h) gap2(["c", [t[0], t[1]], 0], envs[k])], [1e9])),
-                   under = t[0] > fold[0] && t[0] < fold[2] && t[1] > fold[1] && t[1] < fold[3])
-                 [str(t[2], " ", q[0] + 1), under ? -1 : d - rules_driver_d / 2]])
-        drc(min([for (a = acc) a[1]]) >= 0, "trimmers adjustable from behind", acc,
-            str("mm from each trimmer's centre to the nearest TALLER rear-face part - the iso board and what stands on it counted from the main board's rear face - less a ", rules_driver_d, " mm screwdriver's radius (rules.driver_d), with the module out of the rack; -1 = under the power ribbon's fold"));
-    mb_front = [["J-UMBILICAL body", ["r", ec - fl / 2, ec + fl / 2]], ["J-B2B-MOD", rect_c(b2b_at, b2b_w + 2.54, b2b_l + 2.54)]];
-    sf = worst([for (s = sp) ["standoff", s[1]]], mb_front);
-    drc(sf[0] >= boards_part_clear, "standoffs clear of the NE8FAV and J-B2B-MOD between the boards", sf[0], str("mm (", sf[2], ")"));
-    // The panel standoffs stand in the whole depth from the panel to the main
-    // board: clear of the NE8FAV's body and pegs, the toggle's body and lugs,
-    // LED-PANEL's nut, J-LED-PANEL, and below the jack board.
-    p_front = [["J-UMBILICAL body", ["r", ec - fl / 2 - [0, ethercon_peg_below], ec + fl / 2]],
-               ["SW-POWER body", rect_c(tog, tog_body[0], tog_body[1])],
-               ["LED-PANEL nut", ["c", led, led_nut_d / 2]],
-               ["J-LED-PANEL", hdr_rect],
-               ["jack board", ["r", [b_x0, jb_y0], [b_x1, b_y1]]]];
-    pf = worst([for (s = psp) ["panel standoff", s[1]]], p_front);
-    drc(pf[0] >= boards_part_clear, "panel standoffs clear of the NE8FAV, SW-POWER, the LED and the jack board", pf[0], str("mm (", pf[2], "), across the corners of the hex"));
+    // ---- the CV board's faces
     jfp = [for (j = jacks) [str(j[0], " footprint"), jack_fp_rect(j[1])]];
-    bj = worst([["J-B2B-MOD pads", rect_c(b2b_at, b2b_w + b2b_pad_d, b2b_l + b2b_pad_d)]], jfp);
-    drc(bj[0] >= boards_part_clear, "J-B2B-MOD's pads clear of the jacks' footprints", bj[0], str("mm (", bj[2], "), between the two jack columns"));
+    bj = worst([["J-LINK pads", lk_pads]], jfp);
+    drc(bj[0] >= boards_part_clear, "J-LINK's pads clear of the jacks' footprints", bj[0], str("mm (", bj[2], "), between the two jack columns"));
     jj = worst(jfp, jfp, true);
     drc(jj[0] >= boards_part_clear, "jack footprints clear of each other", jj[0],
         str("mm (", jj[1], " / ", jj[2], "): body and pads, ", fp_u[1] - fp_u[0], " along the pin line, which lies across the panel"));
@@ -877,42 +724,96 @@ module drc_report() {
         "mm: a PJ398SM's footprint along its pin line, against the column's pitch - pins down the column would put one jack's sleeve pad on the next one's tip pad");
     jpe = min([for (j = jacks) let(r = jack_fp_rect(j[1])) min(r[1][0] - b_x0, b_x1 - r[2][0])]);
     drc(jpe >= boards_copper_edge, "jack pads inside the board's side edges", jpe, "mm, a sleeve pad's edge to the board's edge");
+    // SW-BW is through-hole on the REAR face: its pins come out of the front,
+    // so it cannot stand behind a jack's or a pot's body, nor on their pads.
+    cv_front = concat([for (j = jacks) [j[0], jack_fp_rect(j[1])]],
+                      [for (i = [0 : 2]) [layout_pots[i], ["r", pots[i] + [-pot_body[2] / 2, pot_body[0]], pots[i] + [pot_body[2] / 2, pot_body[1]]]]],
+                      [for (i = [0 : 2]) [str(layout_pots[i], " pins"), rect_c(pots[i] + [0, pot_pins[0]], 2 * pot_pins[1] + link_pad_d, link_pad_d)]],
+                      [["J-LINK pads", lk_pads]]);
+    sf = worst([["SW-BW", sw_rect]], cv_front);
+    drc(sf[0] >= boards_part_clear - 1e-6 && in_rect(sw_rect, cvb) >= boards_copper_edge && sw_rect[1][1] - pb_y1 >= boards_part_clear, "SW-BW on the CV board's rear face",
+        [sf[0], in_rect(sw_rect, cvb), sw_rect[1][1] - pb_y1],
+        str("mm: its body and lugs to the nearest jack, pot or pad in plan (", sf[2], ") - its pins come out of the front face; to the board's nearest edge; and its lower edge above the power board's top edge, so its knob is reached from behind"));
+    echo("DRC", "INFO", "SW-BW's knob", [jb_d + boards_t + sw_bw_body[2] + sw_bw_knob[2], mb_d + boards_t - (jb_d + boards_t + sw_bw_body[2] + sw_bw_knob[2])],
+         "mm: the knob's end behind the panel's rear face, and how far that is in FRONT of the power board's rear face (> 0: it stands a little below the power board's back, beside its top edge)");
+
+    // ---- the power board's faces
+    psp = [for (s = panel_standoff_at) [s, ["c", s, standoff_af / cos(30) / 2]]];
+    rheads = [for (s = panel_standoff_at) ["panel standoff screw head", ["c", s, m3_head_d / 2]]];
+    m_edge = minv([for (s = panel_standoff_at) min(s[0] - b_x0, b_x1 - s[0], s[1] - b_y0, pb_y1 - s[1]) - m3_head_d / 2]);
+    drc(m_edge >= boards_copper_edge, "panel standoff screw heads inside the power board's edges", m_edge, "mm, a head's edge to the nearest board edge");
+    tails_r = ["r", ec + [-9.28, -11.0], ec + [9.28, 12.35]];
+    mb_rear = concat([["J-PWR-EURO", rect_c(pw, power_w, power_l)], ["U-ISO", conv_rect]],
+                     [for (t = tall_rear) [t[6], tall_env(t)]],
+                     [["J-UMBILICAL tails", tails_r],
+                      ["J-LINK tails", lk_pads],
+                      ["J-LED-PANEL tails", rect_c(hdr, led_header_pitch + link_pad_d, link_pad_d)]],
+                     [for (i = [0 : len(sw_pads_at) - 1]) [str("W-SW pad ", i + 1), ["c", sw_pads_at[i], sw_pads_pad_d / 2]]]);
+    rr = worst(mb_rear, mb_rear, true);
+    drc(rr[0] >= boards_part_clear, "power board rear-face parts clear of each other", rr[0], str("mm (", rr[1], " / ", rr[2], "): U-ISO, J-PWR-EURO, the tall parts, and every tail and wire pad that comes out of that face"));
+    hr = worst(rheads, mb_rear);
+    drc(hr[0] >= boards_part_clear, "panel standoff screw heads clear of the power board's rear-face parts", hr[0], str("mm (", hr[2], ")"));
+    re_in = [for (e = concat([["J-PWR-EURO", rect_c(pw, power_w, power_l)], ["U-ISO", conv_rect], ["J-LINK", lk_body]], [for (t = tall_at) [t[6], tall_env(t)]])) [e[0], in_rect(e[1], pwb)]];
+    drc(min([for (e = re_in) e[1]]) >= boards_copper_edge - 1e-6, "power board parts inside its outline", re_in, "mm, each envelope's edge inside the power board's nearest edge, against boards.copper_edge");
+    // Under the ribbon's fold, a rear-face part must stay below it.
+    fold_r = ["r", [fold[0], fold[1]], [fold[2], fold[3]]];
+    uf = concat([if (gap2(conv_rect, fold_r) < 0) ["U-ISO", conv_body[2]]], [for (t = tall_rear) if (gap2(tall_env(t), fold_r) < 0) [t[6], t[5]]]);
+    drc(max(concat([0], [for (u = uf) u[1]])) + boards_part_clear <= fold_h, "power board rear-face parts under the ribbon's fold", [uf, fold_h],
+        "mm: each part the fold passes over with its height, and where the fold starts behind the rear face");
+    // The front face: the NE8FAV, J-LED-PANEL, J-LINK's insulator, the front tall
+    // parts, and U-ISO's tails, which stand out of it among what is panel-mounted.
+    p_front = [["J-UMBILICAL body", ["r", ec - fl / 2 - [0, ethercon_peg_below], ec + fl / 2]],
+               ["SW-POWER body", rect_c(tog, tog_body[0], tog_body[1])],
+               ["LED-PANEL nut", ["c", led, led_nut_d / 2]],
+               ["J-LED-PANEL", hdr_rect]];
+    pf = worst([for (s = psp) ["panel standoff", s[1]]], concat(p_front, [["CV board", cvb]]));
+    drc(pf[0] >= boards_part_clear, "panel standoffs clear of the NE8FAV, SW-POWER, the LED and the CV board", pf[0], str("mm (", pf[2], "), across the corners of the hex"));
+    mb_front_low = concat(conv_tails, [for (t = tall_front) [t[6], tall_env(t)]], [["J-LINK", lk_body]]);
+    ct = worst(conv_tails, concat(p_front, [for (s = psp) ["panel standoff", s[1]]], [for (t = tall_front) [t[6], tall_env(t)]], [["J-LINK", lk_body]]));
+    drc(ct[0] >= boards_part_clear, "U-ISO's tails, out of the power board's front face", [ct[0], conv_tail, tl - conv_tail],
+        str("mm: the nearest tail to a front-face or panel-mounted part in plan (", ct[1], " / ", ct[2], "); a tail's length uncut; and SW-POWER's lugs' ends above a tail's end - no tail is under the toggle, by the row's turn (config/module.yaml conv.pins)"));
+    cj = so_l - conv_tail - (jack_tails - boards_t);
+    drc(cj >= boards_part_clear, "U-ISO's tails under the CV board", [cj, pb_y1 - conv_rect[2][1], conv_rect[2][1] - jb_y0],
+        "mm: a tail's end to a jack's tail's end if the two stood one behind the other (the input row is under the bottom jack row); U-ISO's body below the power board's top edge; and how much of the body is behind the CV board");
+    ft = [for (t = tall_front) [t[6], pso_l - t[5], gap2(tall_env(t), cvb) < 0 ? so_l - t[5] : pso_l - t[5]]];
+    tf = worst([for (t = tall_front) [t[6], tall_env(t)]], concat(p_front, [for (s = psp) ["panel standoff", s[1]]], conv_tails));
+    drc(len(tall_front) == 0 || (min([for (f = ft) f[2]]) >= boards_part_clear && tf[0] >= boards_part_clear), "power board front-face tall parts", [ft, tf[0]],
+        str("mm: each with what is left above it to the panel's rear face and to whatever is over it (the CV board, where it is under it); and the nearest front-face part in plan (", tf[2], ")"));
     // LED-PANEL behind the panel (ADR 0024 point 16): its nut, housing and
-    // sleeved joints stand in the gap between the panel and the main board,
-    // below the jack board; the lead turns down there to J-LED-PANEL.
-    // what stands out of the main board's front face low down: J-B2B-ISO's tails, the iso standoffs' screw heads
-    mb_front_low = concat([["J-B2B-ISO tails", rect_c(b2b_iso_at, b2bi_l + b2b_pad_d, b2bi_w + b2b_pad_d)]],
-                          [for (s = iso_board_standoff_at) ["iso standoff screw head", ["c", s, m3_head_d / 2]]]);
-    drc(led_tail_room >= 3 * led_wire_d, "LED-PANEL behind the panel: in front of the main board", [led_body_l - T, led_tail_l, led_tail_room],
-        str("mm: the housing behind the panel's rear face, the cut leads' sleeved joints behind it, and what is left to the main board's front face - room for the lead's wires to turn (3 x led.wire_d, ",
+    // sleeved joints stand in the gap between the panel and the power board,
+    // below the CV board; the lead turns down there to J-LED-PANEL.
+    drc(led_tail_room >= 3 * led_wire_d, "LED-PANEL behind the panel: in front of the power board", [led_body_l - T, led_tail_l, led_tail_room],
+        str("mm: the housing behind the panel's rear face, the cut leads' sleeved joints behind it, and what is left to the power board's front face - room for the lead's wires to turn (3 x led.wire_d, ",
             3 * led_wire_d, "); uncut, the leads would reach through the board"));
     lc = worst([["LED-PANEL nut", ["c", led, led_nut_d / 2]], ["LED-PANEL tail", ["c", led, led_tail_d / 2]]],
-               concat([["jack board", ["r", [b_x0, jb_y0], [b_x1, b_y1]]], ["SW-POWER body", rect_c(tog, tog_body[0], tog_body[1])],
+               concat([["CV board", cvb], ["SW-POWER body", rect_c(tog, tog_body[0], tog_body[1])],
                        ["J-UMBILICAL body", ["r", ec - fl / 2, ec + fl / 2]], ["J-LED-PANEL", hdr_rect]],
-                      [for (s = psp) ["panel standoff", s[1]]], mb_front_low));
-    drc(lc[0] >= boards_part_clear, "LED-PANEL behind the panel: clear of the jack board, SW-POWER, the NE8FAV, the panel standoffs and J-LED-PANEL", lc[0],
+                      [for (s = psp) ["panel standoff", s[1]]], [for (t = tall_front) [t[6], tall_env(t)]]));
+    drc(lc[0] >= boards_part_clear, "LED-PANEL behind the panel: clear of the CV board, SW-POWER, the NE8FAV, the panel standoffs and J-LED-PANEL", lc[0],
         str("mm in plan (", lc[1], " / ", lc[2], "); led.nut_d is tbd"));
     he = min(hdr_rect[1][0] - b_x0, b_x1 - hdr_rect[2][0], hdr_rect[1][1] - b_y0);
     hc = worst([["J-LED-PANEL", hdr_rect]], concat(mb_front_low, [["J-UMBILICAL body", ["r", ec - fl / 2, ec + fl / 2]]],
                                                   [for (s = panel_standoff_at) ["panel standoff head keep-out", ["c", s, m3_head_d / 2 + boards_part_clear]]]));
-    drc(he >= boards_copper_edge && hc[0] >= boards_part_clear, "J-LED-PANEL on the main board's front face", [he, hc[0]],
+    drc(he >= boards_copper_edge && hc[0] >= boards_part_clear, "J-LED-PANEL on the power board's front face", [he, hc[0]],
         str("mm: the mated header's body to the board's edge (boards.copper_edge ", boards_copper_edge, "), and to the nearest front-face part (", hc[2], ")"));
     drc(hdr_room >= 3 * led_wire_d, "J-LED-PANEL's mated housing behind the panel: room for the lead to turn", [led_header[2], hdr_room],
-        "mm: the B2B-XH-A with its XHP-2 mated above the main board's front face, and what is left to the panel's rear face for the wires leaving its top (3 x led.wire_d)");
+        "mm: the B2B-XH-A with its XHP-2 mated above the power board's front face, and what is left to the panel's rear face for the wires leaving its top (3 x led.wire_d)");
     lp = ["r", [led[0] - lead_w / 2, hdr[1]], [led[0] + lead_w / 2, led[1]]];
-    lw = worst([["CBL-LED-PANEL", lp]], concat(mb_front_low, [["SW-POWER body", rect_c(tog, tog_body[0], tog_body[1])]],
+    lw = worst([["CBL-LED-PANEL", lp]], concat(conv_tails, [["SW-POWER body", rect_c(tog, tog_body[0], tog_body[1])]],
                                               [for (s = psp) ["panel standoff", s[1]]]));
-    drc(lw[0] >= boards_part_clear && lead_spare >= 0, "CBL-LED-PANEL's run, LED to header", [lw[0], lead_run, lead_spare],
-        str("mm: the lead's two wires, in plan, to the nearest part they pass (", lw[2], "); the run as laid, joint to crimp; and what is left of led.cable_l (",
+    // The lead leaves the mated housing's top and runs to the LED above everything on the board: where it
+    // passes a tail of U-ISO in plan, it passes OVER it, by the housing's height less the tail's.
+    drc((lw[0] >= boards_part_clear || led_header[2] - conv_tail >= boards_part_clear) && lead_spare >= 0, "CBL-LED-PANEL's run, LED to header", [lw[0], led_header[2] - conv_tail, lead_run, lead_spare],
+        str("mm: the lead's two wires, in plan, to the nearest thing they pass (", lw[2], "); how far above a U-ISO tail's end the lead runs (it leaves the mated housing's top; the clash check measures the solids); the run as laid, joint to crimp; and what is left of led.cable_l (",
             led_cable_l, ") to fold into the gap once the board is home"));
 
     // ---- depth
-    ds = [["the mated power socket with its ribbon folded over it", depth_max_rear],
-          ["J-PWR-EURO shroud", mb_d + boards_t + power_h],
-          ["tallest bulk cap (tbd height)", mb_d + boards_t + tall_cap_h],
-          ["trimmer", mb_d + boards_t + tall_trim[2]],
-          ["NE8FAV tails", mb_d + ethercon_tails],
-          ["the iso board's tallest part", mb_d + boards_t + ib_gap + boards_t + max(concat([iso_body[2]], [for (f = iso_filter) f[4]]))]];
+    ds = concat([["the mated power socket with its ribbon folded over it", depth_max_rear],
+                 ["J-PWR-EURO shroud", mb_d + boards_t + power_h],
+                 ["U-ISO", mb_d + boards_t + conv_body[2]],
+                 ["NE8FAV tails", mb_d + ethercon_tails],
+                 ["SW-BW's knob", jb_d + boards_t + sw_bw_body[2] + sw_bw_knob[2]]],
+                [for (t = tall_rear) [t[6], mb_d + boards_t + t[5]]]);
     dmax = max([for (d = ds) d[1]]);
     // Not a rule since 2026-09-30 - the owner: "Don't worry about module depth." Reported, not judged.
     echo("DRC", "INFO", "depth behind the panel, against the Intellijel Palette", [dmax, case_depth_max - dmax],
@@ -994,64 +895,45 @@ module panel_art() {
 // (seen from the front, mm); KiCad's view of either board from the panel is
 // this with y negated.
 module pcb_geometry() {
-    for (b = [["module-jack", b_x0, jb_y0, b_x1, b_y1], ["module-main", b_x0, b_y0, b_x1, b_y1]])
+    for (b = [["module-cv", b_x0, jb_y0, b_x1, b_y1], ["module-power", b_x0, b_y0, b_x1, pb_y1]])
         echo("PCB", b[0], "board", "outline", b[1], b[2], b[3], b[4]);
-    echo("PCB", "module-iso", "board", "outline", ib_poly);
-    echo("PCB", "module-jack", "board", "thickness", boards_t, "depth", jb_d, "side", "jacks and pots on the front (toward the panel); a plain rectangle, no cut-out");
-    echo("PCB", "module-main", "board", "thickness", boards_t, "depth", mb_d, "side", "NE8FAV, J-LED-PANEL and J-B2B-MOD's insulator on the front; power header, J-B2B-ISO's insulator, trimmers, bulk caps on the rear");
-    echo("PCB", "module-iso", "board", "thickness", boards_t, "depth", mb_d + boards_t + ib_gap, "side", "U-ISO and its filter on the REAR (away from the main board); J-B2B-ISO's posts through it; the front faces the main board's rear across the gap");
-    for (j = jacks) echo("PCB", "module-jack", "jack", j[0], j[1][0], j[1][1], jsgn(j[1]) > 0 ? 180 : 0,
+    echo("PCB", "module-cv", "board", "thickness", boards_t, "depth", jb_d, "side", "jacks and pots on the front (toward the panel); SW-BW and every SMD part on the rear; a plain rectangle, no hole");
+    echo("PCB", "module-power", "board", "thickness", boards_t, "depth", mb_d, "side", "NE8FAV, J-LED-PANEL and J-LINK's insulator on the front; power header, U-ISO, the input filter and the bulk caps on the rear");
+    for (j = jacks) echo("PCB", "module-cv", "jack", j[0], j[1][0], j[1][1], jsgn(j[1]) > 0 ? 180 : 0,
                          "PJ398SM on its side: the angle (deg, from +x) from the barrel to the sleeve pad; pins 3, 2, 1 at this many mm along it", [-jack_pins[0], -jack_pins[1], -jack_pins[2]]);
-    for (i = [0 : 2]) echo("PCB", "module-jack", "pot", layout_pots[i], pots[i][0], pots[i][1], 0, "R0904N, pins down at dy", pot_pins[0], "pitch", pot_pins[1]);
-    echo("PCB", "module-main", "connector", "J-LED-PANEL", hdr[0], hdr[1], 0, "JST B2B-XH-A, top entry, FRONT face, row along x: pin 1 (LED_ANODE) on the left seen from the panel, pin 2 (AGND_MOD) on the right; pitch", led_header_pitch, "; mated height", led_header[2]);
-    echo("PCB", "module-main", "panel", "LED-PANEL", led[0], led[1], "panel-mounted (Dialight 605), its lead plugged into J-LED-PANEL; its sleeved joints end", led_tail_room, "in front of the main board");
-    for (i = [0 : len(standoff_at) - 1]) {
-        echo("PCB", "module-jack", "standoff", str("MECH-STANDOFF-MOD ", i + 1), standoff_at[i][0], standoff_at[i][1], standoff_hole_d, m3_head_d, so_l);
-        echo("PCB", "module-main", "standoff", str("MECH-STANDOFF-MOD ", i + 1), standoff_at[i][0], standoff_at[i][1], standoff_hole_d, m3_head_d, so_l);
-    }
+    for (i = [0 : 2]) echo("PCB", "module-cv", "pot", layout_pots[i], pots[i][0], pots[i][1], 0, "R0904N, pins down at dy", pot_pins[0], "pitch", pot_pins[1]);
+    echo("PCB", "module-cv", "connector", "SW-BW", sw_bw_at[0], sw_bw_at[1], 0, "REAR face, long axis along x, the knob pointing back; lugs", sw_bw_lugs, "apart on the pin line; body", sw_bw_body, "; knob", sw_bw_knob);
+    echo("PCB", "module-power", "connector", "J-LED-PANEL", hdr[0], hdr[1], 0, "JST B2B-XH-A, top entry, FRONT face, row along x: pin 1 (LED_A) on the left seen from the panel, pin 2 on the right; pitch", led_header_pitch, "; mated height", led_header[2]);
+    echo("PCB", "module-power", "panel", "LED-PANEL", led[0], led[1], "panel-mounted (Dialight 605), its lead plugged into J-LED-PANEL; its sleeved joints end", led_tail_room, "in front of the power board");
     for (i = [0 : len(panel_standoff_at) - 1])
-        echo("PCB", "module-main", "standoff", str("MECH-PANEL-STANDOFF-MOD ", i + 1), panel_standoff_at[i][0], panel_standoff_at[i][1], standoff_hole_d, m3_head_d, pso_l);
-    for (i = [0 : len(iso_board_standoff_at) - 1]) for (b = ["module-main", "module-iso"])
-        echo("PCB", b, "standoff", str("MECH-STANDOFF-ISO ", i + 1), iso_board_standoff_at[i][0], iso_board_standoff_at[i][1], standoff_hole_d, m3_head_d, ib_gap);
-    for (b = ["module-main", "module-iso"])
-        echo("PCB", b, "connector", "J-B2B-ISO", b2b_iso_at[0], b2b_iso_at[1], 0, b2b_iso_rows, b2b_iso_pins, b2b_pitch,
-             b == "module-main" ? "long axis along x, pin 1 at the bottom left seen from the panel, its pair above it; TOP side (F.Cu), NOT mirrored - the insulator is on this board's rear, but each pin is one straight conductor through both boards, so both KiCad top views (panel views) take the same unmirrored pin map"
-                                : "long axis along x, pin 1 at the bottom left seen from the panel, its pair above it; top side (F.Cu), the posts through this board from the main board's side");
-    for (b = ["module-jack", "module-main"])
-        echo("PCB", b, "connector", "J-B2B-MOD", b2b_at[0], b2b_at[1], 0, b2b_rows, b2b_pins, b2b_pitch,
-             b == "module-jack" ? "long axis along y, pin 1 at the top left; TOP side (F.Cu), NOT mirrored - the header's body is on this board's rear, but each pin is one straight conductor through both boards, so pin k sits at the same panel-frame place on both, and both KiCad top views are panel views: the same unmirrored pin map as the main board. Placed on B.Cu it mirrors, and every net lands one column over"
-                                : "long axis along y, pin 1 at the top left; top side (F.Cu), the insulator on this face");
-    echo("PCB", "module-main", "connector", "J-UMBILICAL", ec[0], ec[1], 0, "NE8FAV, latch up");
-    echo("PCB", "module-main", "connector", "J-PWR-EURO", pw[0], pw[1], 0, "rear face, long axis along y, pin 1 (-12 V) at the bottom");
-    for (i = [0 : len(tall_at) - 1]) echo("PCB", "module-main", "tall", tall_at[i][2], tall_at[i][0], tall_at[i][1], "rear face, an envelope - the layout places these");
-    echo("PCB", "module-iso", "tall", "U-ISO", iso_at[0], iso_at[1], "rear face, RPA20-2412SAW body", iso_body, "; pins' tails out of the front face", iso_tail);
-    for (f = iso_filter) if (f[2] == "toroid")
-        echo("PCB", "module-iso", "tall", f[5], f[0], f[1], str("rear face, woody:L_CommonModeChoke_Bourns_PM3700 turned ", f[8], " degrees (its span over the terminals, ", f[3], ", does not fit square here); an envelope - the layout places it"));
-        else echo("PCB", "module-iso", "tall", f[5], f[0], f[1], "rear face, an envelope - the layout places these");
-    echo("PCB", "module-main", "panel", "SW-POWER", tog[0], tog[1], str("panel-mounted, wired, ONE nut on the front (the body on the panel's rear face; the D4 kit's second nut not fitted); lever ON ", layout_toggle_on, ", lugs in a line along the throw; lugs end"), zd(toggle_body[2] + toggle_lugs) - mb_z1, "in front of the main board");
+        echo("PCB", "module-power", "standoff", str("MECH-PANEL-STANDOFF-MOD ", i + 1), panel_standoff_at[i][0], panel_standoff_at[i][1], standoff_hole_d, m3_head_d, pso_l);
+    for (b = ["module-cv", "module-power"])
+        echo("PCB", b, "connector", "J-LINK", link_at[0], link_at[1], 0, link_rows, link_pins, link_pitch,
+             b == "module-cv" ? "long axis along y, pin 1 at the top left; TOP side (F.Cu), NOT mirrored - the header's body is on the power board, but each pin is one straight conductor through both boards, so pin k sits at the same panel-frame place on both, and both KiCad top views are panel views: the same unmirrored pin map as the power board. Placed on B.Cu it mirrors, and every net lands one column over. No body on this board: only the posts, proud of the front face"
+                              : "long axis along y, pin 1 at the top left; top side (F.Cu), the insulator on this face");
+    echo("PCB", "module-power", "connector", "J-UMBILICAL", ec[0], ec[1], 0, "NE8FAV, latch up");
+    echo("PCB", "module-power", "connector", "J-PWR-EURO", pw[0], pw[1], 0, "rear face, long axis along y, pin 1 (-12 V) at the bottom");
+    echo("PCB", "module-power", "connector", "U-ISO", conv_at[0], conv_at[1], 0, "REAR face, Traco THL 15-2412WI; its pins 1..6 at these offsets in the panel frame", conv_pins, "; body", conv_body, "; tails out of the front face", conv_tail);
+    for (i = [0 : len(sw_pads_at) - 1])
+        echo("PCB", "module-power", "connector", str("W-SW-", i == 0 ? "A" : "B"), sw_pads_at[i][0], sw_pads_at[i][1], 0, "wire pad, SW-POWER's lead soldered from the rear");
+    for (t = tall_at) echo("PCB", "module-power", "tall", t[6], t[0], t[1], str(t[7], " face, an envelope ", t[5], " tall - the layout places these"));
+    echo("PCB", "module-power", "panel", "SW-POWER", tog[0], tog[1], str("panel-mounted, wired, ONE nut on the front (the body on the panel's rear face; the D4 kit's second nut not fitted); lever ON ", layout_toggle_on, ", lugs in a line along the throw; lugs end"), zd(toggle_body[2] + toggle_lugs) - mb_z1, "in front of the power board");
     // Keep-outs: what each face must leave clear, and the height it allows.
-    for (j = jacks) echo("PCB", "module-jack", "keepout", str("barrel ", j[0]), j[1][0], j[1][1], 3.0, "d, no copper under the barrel (Thonk's PJ398SM note)");
-    for (b = ["module-jack", "module-main", "module-iso"])
-        for (s = b == "module-main" ? concat(standoff_at, panel_standoff_at, iso_board_standoff_at) : b == "module-iso" ? iso_board_standoff_at : standoff_at)
-        echo("PCB", b, "keepout", "standoff head", s[0], s[1], m3_head_d + 2 * boards_part_clear,
-             b == "module-jack" ? "d, no parts and no copper but the mount's own pad, which is AGND_MOD (metal standoffs; power-entry.md Grounding)"
-                                : "d, no parts and no copper but the mount's own pad, on no net (metal standoffs; power-entry.md Grounding)");
-    echo("PCB", "module-main", "keepout", "front: under the jack board", b_x0, jb_y0, b_x1, b_y1, so_l - pot_legs + boards_t - boards_part_clear,
-         "max part height on the front face where the pots' legs are; ", so_l - (jack_tails - boards_t) - boards_part_clear, " under a jack's tails");
-    echo("PCB", "module-jack", "keepout", "rear: toward the main board", b_x0, jb_y0, b_x1, b_y1, so_l - boards_part_clear, "max part height on the rear face, less whatever the main board puts under it");
-    echo("PCB", "module-main", "keepout", "front: SW-POWER wiring", tog[0] - tog_body[0] / 2, tog[1] - tog_body[1] / 2, tog[0] + tog_body[0] / 2, tog[1] + tog_body[1] / 2,
+    for (j = jacks) echo("PCB", "module-cv", "keepout", str("barrel ", j[0]), j[1][0], j[1][1], 3.0, "d, no copper under the barrel (Thonk's PJ398SM note)");
+    for (s = panel_standoff_at)
+        echo("PCB", "module-power", "keepout", "standoff head", s[0], s[1], m3_head_d + 2 * boards_part_clear, "d, no parts and no copper but the mount's own pad, on no net (metal standoffs)");
+    echo("PCB", "module-power", "keepout", "front: under the CV board", b_x0, jb_y0, b_x1, pb_y1, so_l - (jack_tails - boards_t) - boards_part_clear,
+         "max part height on the front face under the CV board (a jack's tails stand out of it)");
+    echo("PCB", "module-cv", "keepout", "rear: over the power board", b_x0, jb_y0, b_x1, pb_y1, so_l - boards_part_clear, "max part height on the rear face where the power board is behind it, less whatever the power board puts under it;", so_l - conv_tail - boards_part_clear, "over one of U-ISO's tails");
+    for (i = [0 : len(conv_pins) - 1]) let(q = conv_at + conv_pins[i]) if (q[1] > jb_y0)
+        echo("PCB", "module-cv", "keepout", str("rear: over U-ISO tail ", i + 1), q[0], q[1], 2 * conv_pin_d + 2 * boards_part_clear, "d, max part height", so_l - conv_tail - boards_part_clear);
+    echo("PCB", "module-cv", "keepout", "front: behind the panel", b_x0, jb_y0, b_x1, b_y1, jb_d - boards_part_clear, "max part height on the front face, between the jacks' and pots' bodies");
+    echo("PCB", "module-power", "keepout", "front: SW-POWER wiring", tog[0] - tog_body[0] / 2, tog[1] - tog_body[1] / 2, tog[0] + tog_body[0] / 2, tog[1] + tog_body[1] / 2,
          zd(toggle_body[2] + toggle_lugs) - mb_z1, "the lugs' ends above the front face");
-    echo("PCB", "module-main", "keepout", "front: under LED-PANEL", led[0] - led_nut_d / 2, led[1] - led_nut_d / 2, led[0] + led_nut_d / 2, led[1] + led_nut_d / 2,
+    echo("PCB", "module-power", "keepout", "front: under LED-PANEL", led[0] - led_nut_d / 2, led[1] - led_nut_d / 2, led[0] + led_nut_d / 2, led[1] + led_nut_d / 2,
          led_tail_room - boards_part_clear, "max part height on the front face under the LED's housing and its sleeved joints");
-    echo("PCB", "module-main", "keepout", "rear: ribbon fold", fold[0], fold[1], fold[2], fold[3], fold_h, "max part height on the rear face under the ribbon (the socket's back)");
-    for (R = ib_rects)
-        echo("PCB", "module-main", "keepout", "rear: under the iso board", R[1][0], R[1][1], R[2][0], R[2][1], iso_board_under_h,
-             "max part height on the rear face under the iso board (iso_board.under_h); U-ISO's tails stand out of the iso board's front into the same gap");
-    for (R = ib_rects)
-        echo("PCB", "module-iso", "keepout", "front: toward the main board", R[1][0], R[1][1], R[2][0], R[2][1], iso_board_under_h,
-             "max part height on the front face (it faces the main board's rear, across the gap)");
-    echo("PCB", "module-iso", "keepout", "rear: ribbon fold", fold[0], fold[1], fold[2], fold[3], fold_h - ib_gap - boards_t - boards_part_clear,
-         "max part height on the rear face under the power ribbon's fold (it starts this far behind the iso board)");
+    echo("PCB", "module-power", "keepout", "rear: ribbon fold", fold[0], fold[1], fold[2], fold[3], fold_h, "max part height on the rear face under the ribbon (the socket's back)");
+    echo("PCB", "module-power", "keepout", "rear: under U-ISO", conv_rect[1][0], conv_rect[1][1], conv_rect[2][0], conv_rect[2][1], 0, "no part, and no copper or via on the rear layer (Traco: 'avoid routing PCB traces under the converter')");
 }
 
 // ============================================================== figure ====
@@ -1061,9 +943,8 @@ module legend_2d() { for (l = legend) translate(l[1][1]) square(l[1][2] - l[1][1
 if (!figure) {
     if (part == "assembly") assembly();
     else if (part == "panel") panel_2d();
-    else if (part == "jack_board") jack_board_2d();
-    else if (part == "main_board") main_board_2d();
-    else if (part == "iso_board") iso_board_2d();
+    else if (part == "cv_board") cv_board_2d();
+    else if (part == "power_board") power_board_2d();
     else if (part == "drc") drc_report();
     else if (part == "pcb_geom") pcb_geometry();
     else if (part == "art") panel_art();

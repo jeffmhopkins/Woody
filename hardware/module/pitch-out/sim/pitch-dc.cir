@@ -1,0 +1,27 @@
+* Pitch output, DC: the transfer over the DAC's window into three loads at once. Three copies
+* of the stage on the same VREF and DAC sources: XA into r_load (a VCO input), XB into
+* r_heavy, XC into nothing. A TRANSIENT THAT WALKS, not a DC sweep: TI's OPAx197 model finds
+* no operating point on this stage away from jack 0 V (ngspice falls back to a transient op
+* and reports the jack at 0.08 V for -2 V), so the DAC source starts at v_dac0 (jack 0 V)
+* and is ramped to v_lo, v_mid and v_hi, each held for t_dc and read at the end of its hold.
+VPOS pos 0 {{v_pos}}
+VNEG neg 0 {{v_neg}}
+VREF vref 0 {{v_ref}}
+VD dac 0 PWL(0 {{v_dac0}} {{t_dc_a}} {{v_lo}} {{t_dc}} {{v_lo}} {{t_dc_b}} {{v_mid}} {{t_dc2}} {{v_mid}} {{t_dc2_b}} {{v_hi}} {{t_dc3}} {{v_hi}})
+XA vref dac pos neg ja aa ba PITCHOUT
+XB vref dac pos neg jb ab bb PITCHOUT
+XC vref dac pos neg jc ac bc PITCHOUT
+RLA ja 0 {{r_load}}
+RLB jb 0 {{r_heavy}}
+RLC jc 0 {{r_open}}
+.options method=gear rshunt=1e10 reltol=1e-6 vntol=1e-8
+.control
+tran 20u {{t_dc3}} 0 20u
+wrdata ja.dat v(ja)
+wrdata jb.dat v(jb)
+wrdata jc.dat v(jc)
+wrdata ab.dat v(ab)
+wrdata ba.dat v(ba)
+quit
+.endc
+.end

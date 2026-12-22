@@ -1,0 +1,39 @@
+* SCLK and MOSI from the instrument's pads to U-RX's inputs. The instrument's side hangs
+* from its own ground ig, v_goff above the module's: each pad (a source behind r_drv,
+* edge tr_drv) with U-TVS-SPI on the pad side, its R-SPI-SER and trace; then pair 4/5 of
+* the cable, SCLK and MOSI TWISTED TOGETHER and returning on the other pairs - two
+* coupled lines (ngspice CPL: the odd mode z_diff/2 from the cable's datasheet, the even
+* mode 2 z_cm, swept); at the module the trace and U-ESD-SPI (c_mod), each line's
+* R-SPI-PD to GND at the cable node (srx, mrx), then R-RX and C-RX to U-RX's Schmitt
+* input (sin, min) and its capacitance. SCLK runs at f_clk from low (mode 1). MOSI is
+* held at mosi0; with opp = 1 it changes to mosi1 on SCLK's second rising edge.
+VGO ig 0 {{v_goff}}
+VS spad ig PULSE(0 {{vdd}} {{t_r1}} {{tr_drv}} {{tr_drv}} {{t_hi}} {{t_per}})
+RDS spad sa {{r_drv}}
+CTSP sa ig {{c_tvs}}
+RSS sa sj {{R-SPI-SER}}
+CIS sj ig {{c_inst}}
+VM mpad ig PWL(0 {{mosi0}} {{t_r2}} {{mosi0}} {{t_r2_e}} {{mosi1}})
+RDM mpad ma {{r_drv}}
+CTMP ma ig {{c_tvs}}
+RSM ma mj {{R-SPI-SER}}
+CIM mj ig {{c_inst}}
+P1 sj mj ig srx mrx 0 PAIR
+.model PAIR CPL length={{len}} R={{r_per_m}} 0 {{r_per_m}} L={{l_s}} {{l_m}} {{l_s}} G=0 0 0 C={{c_s}} {{c_m}} {{c_s}}
+CMS srx 0 {{c_mod}}
+RPS srx 0 {{R-SPI-PD}}
+RRS srx sin {{R-RX}}
+CFS sin 0 {{C-RX}}
+CRS sin 0 {{c_rx}}
+CMM mrx 0 {{c_mod}}
+RPM mrx 0 {{R-SPI-PD}}
+RRM mrx min {{R-RX}}
+CFM min 0 {{C-RX}}
+CRM min 0 {{c_rx}}
+.control
+tran 50p {{t_end}}
+wrdata sin.dat v(sin)
+wrdata min.dat v(min)
+quit
+.endc
+.end

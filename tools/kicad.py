@@ -262,7 +262,7 @@ def export_circuit(d):
         if not pins:
             continue
         # a net named on a sub-sheet of a circuit drawn as two pages (one per board -
-        # module/pitch-stage) carries its sheet path: the circuit's name is the last part
+        # module/pitch-out) carries its sheet path: the circuit's name is the last part
         bare = kname if kname.startswith(("unconnected-", "Net-(")) else kname.rsplit("/", 1)[-1]
         if kname.startswith("unconnected-") or kname.startswith("Net-("):
             if len(pins) == 1:
@@ -716,13 +716,13 @@ def check_chain_main_parts(bnet, doc, loom, rel):
 
 
 # A header soldered through two boards is one conductor per pin: pin k on one board is pin k
-# on the other (ADR 0023). Each pair of boards it joins, by BOM row.
-THROUGH = {"J-B2B-MOD": ("module-main", "module-jack"), "J-B2B-ISO": ("module-main", "module-iso")}
+# on the other (ADR 0023; the module's boards and header are ADR 0032's). Each pair of boards it joins, by BOM row.
+THROUGH = {"J-LINK": ("module-cv", "module-power")}
 SPI_LINK = os.path.join(ROOT, "hardware", "interfaces", "spi-link", "netlist.yaml")
 
 
 def check_through(board_docs):
-    """J-B2B-MOD, J-B2B-ISO: every pin on the same net, by name, on both boards it is soldered into, and
+    """J-LINK: every pin on the same net, by name, on both boards it is soldered into, and
     no pin left open on one board that the other uses. A pin moved on one sheet only is a
     wrong conductor on the other board, which no ERC sees - each board is clean alone."""
     docs = dict(board_docs)
@@ -765,8 +765,13 @@ UMBILICAL_ENDS = [
     ("main-board", "J-UMB", "J-UMB"),
     ("umb-adapter", "J-UMB-SKT", "J-UMB-SKT"),
     ("umb-adapter", "J-UMBILICAL-INST", "J-UMB-INST"),
-    ("module-main", "J-UMBILICAL", "J-UMB-MOD"),
+    ("module-power", "J-UMBILICAL", "J-UMB-MOD"),
 ]
+# The umbilical's names for two conductors are not the names of the nets they land on at the
+# module: conductor 8 (DIG_GND) is the module's one ground, GND, and conductor 6 (PWR_GND) is
+# the isolated return, ISO_RTN, which module/umbilical-switch's sheet joins under both names
+# (its ports). A KiCad net has one name, and J-LINK needs GND to be GND (check_through).
+UMBILICAL_ALIAS = {"module-power": {"DIG_GND": "GND", "PWR_GND": "ISO_RTN"}}
 
 
 def check_umbilical(board_docs):
@@ -785,7 +790,7 @@ def check_umbilical(board_docs):
         for net, members in link["nets"].items():
             for p in members:
                 if isinstance(p, str) and p.startswith(part + "."):
-                    want[p.split(".", 1)[1]] = net
+                    want[p.split(".", 1)[1]] = UMBILICAL_ALIAS.get(bname, {}).get(net, net)
         js = [r for r, c in doc["components"].items() if c.get("of") == row]
         if len(js) != 1:
             problems.append(f"umbilical: {bname} has {len(js)} {row} parts, not one")

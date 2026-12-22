@@ -1,0 +1,70 @@
+* The instrument's LED row PWM, reflected through U-ISO onto the rack's +-12 V and into
+* this module's own analog rails. A power-on, not an operating point: everything starts
+* at 0 V (uic), the rack ramps over t_ramp, U-ISO soft-starts, the fuse is a resistor
+* (on), the instrument's loads come up with their supply, and the LED row's current - a
+* square wave of i_led at f_pwm, half duty, all LEDs in phase (the worst) - starts at
+* t_led. The ripple is read over the last t_win.
+*   rack.inc: the rack, PTC-ISO, D-ISO and U-ISO's input filter. uiso.inc: U-ISO.
+*   The umbilical: +12 V on one conductor, the return on PWR_GND and DIG_GND in parallel
+*   (NT-ISO joins them here, the instrument joins them there).
+*   The instrument: Q-INRUSH on (r_on_q), C-STRIP-BULK, L-BUCK-IN, C-BUCK-IN, the buck
+*   as constant power, its other 12 V loads as a current.
+*   The analog rails: PTC-P12/N12, D-P12/N12, C-BULK-P12/N12 and the CV board's draw.
+Vramp ramp 0 PWL(0 0 {{t_ramp}} 1)
+XR hp0 hn0 tapp tapn ramp RACK rpsu={{r_psu}} crack={{c_rack}} esrrack={{esr_rack}} rbus={{r_bus_rail}} rrib={{r_rib_rail}} lrib={{l_rib}}
+VPR hp0 hp 0
+VNR hn0 hn 0
+XF hp hn inp inn ISOFILT rptc={{r_ptc_iso}} cpre={{c_pre_e}} lcm={{l_cm}} kcm={{k_cm}} rcm={{r_cm_dcr}} rcore={{r_cm_core}} cw={{c_cm_w}} ldm={{L-ISO-DM}} rdm={{r_ldm}} cbulk={{C-ISO-BULK}} esrbulk={{esr_bulk}} cin={{c_in_e}}
+XU inp inn iso rtn rem UISO vnom={{v_iso}} eta={{eta}} inl={{i_nl}} tss={{t_ss}} ilim={{i_ocp}} rout={{r_out}} cin={{c_uiso_in}} cout={{c_uiso_out}}
+RTIE rtn 0 1m
+* C-ISO-OUT, C-ISO-OUTC, R-ISO-BLEED
+COUT iso co1 {{C-ISO-OUT}}
+RCOUT co1 rtn {{esr_out}}
+COUTC iso rtn {{c_outc_e}}
+RBL iso rtn {{R-ISO-BLEED}}
+* the fuse, on; the umbilical
+RFUSE iso out {{r_on_fuse}}
+RCP out cp1 {{r_cable}}
+LCP cp1 inp12 {{l_cable}}
+RCN ig cn1 {{r_cable_ret}}
+LCN cn1 rtn {{l_cable}}
+* the instrument
+RQ inp12 ins {{r_on_q}}
+CSTRIP ins cs1 {{c_strip}}
+RCSTRIP cs1 ig {{r_strip}}
+LBIN ins lb1 {{L-BUCK-IN}}
+RLBIN lb1 cbk {{r_lbin}}
+CBUCK cbk cb1 {{C-BUCK-IN}}
+RCBUCK cb1 ig {{esr_buck}}
+BBUCK cbk ig I = {{p_buck}} * v(cbk,ig) / max(v(cbk,ig), 9)**2
+BOTH ins ig I = {{i_other}} * min(1, max(v(ins,ig), 0) / 11)
+ILED ins ig PULSE(0 {{i_led}} {{t_led}} 1u 1u {{t_on_led}} {{t_pwm}})
+* the analog rails
+RPTCP hp d1a {{r_ptc_rail}}
+D1 d1a p12 DSS14
+C1 p12 c1a {{C-BULK-RAIL}}
+RC1 c1a 0 {{esr_rail}}
+BLP p12 0 I = {{i_cv_pos}} * min(1, max(v(p12), 0) / 10)
+RPTCN d3k hn {{r_ptc_rail}}
+D3 n12 d3k DSS14
+C3 0 c3a {{C-BULK-RAIL}}
+RC3 c3a n12 {{esr_rail}}
+BLN 0 n12 I = {{i_cv_neg}} * min(1, max(-v(n12), 0) / 10)
+.model DSS14 D(Is={{d_is}} N={{d_n}} Rs={{d_rs}} Cjo=110p BV=40)
+.options method=gear rshunt=1e10
+.control
+tran {{t_step}} {{t_end}} 0 {{t_step}} uic
+wrdata hp.dat v(hp)
+wrdata hn.dat v(hn)
+wrdata hdr.dat v(hp) - v(hn)
+wrdata tapp.dat v(tapp)
+wrdata tapn.dat v(tapn)
+wrdata p12.dat v(p12)
+wrdata n12.dat v(n12)
+wrdata iso.dat v(iso) - v(rtn)
+wrdata ins.dat v(ins) - v(ig)
+wrdata vin.dat v(inp) - v(inn)
+wrdata irack.dat i(VPR)
+quit
+.endc
+.end

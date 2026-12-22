@@ -1,0 +1,244 @@
+# GENERATED from hardware/module/breath-receive/breath-receive.kicad_sch by tools/kicad.py - DO NOT EDIT.
+# The KiCad sheet is authoritative for this circuit: edit it in KiCad 9, then run
+#   python3 tools/kicad.py export hardware/module/breath-receive
+# Every note and argument that used to live in this file is on the sheet
+# (part fields, sheet text) or on breath-receive.md.
+
+circuit: module/breath-receive
+title: Breath receive
+page: breath-receive.md
+ports:
+  BREATH_SENSE:
+    dir: in
+    from: interfaces/breath-sense-link
+    figure: sensor-full-scale
+  AGND_SENSE:
+    dir: in
+    from: interfaces/breath-sense-link
+    figure: umbilical-pinmap
+  BR_N0:
+    dir: out
+    to: module/breath-shape
+  DAC_ZERO:
+    dir: in
+    from: module/dac
+  P12A:
+    dir: in
+    from: module/cv-supply
+  N12A:
+    dir: in
+    from: module/cv-supply
+  GND:
+    dir: ref
+    from: module/rail-entry
+components:
+  C-DEC-RX-N:
+    of: C-DEC-100N
+    value: 100nF
+    pins:
+    - 1
+    - 2
+    note: U-INAMP pin 5 to GND
+  C-DEC-RX-P:
+    of: C-DEC-100N
+    value: 100nF
+    pins:
+    - 1
+    - 2
+    note: U-INAMP pin 8 to GND
+  C-RX-BW-MID:
+    value: 3.9nF 5%
+    pins:
+    - 1
+    - 2
+    note: RX_N to SW-BW throw 2. C0G
+  C-RX-BW-NARROW:
+    value: 15nF 5%
+    pins:
+    - 1
+    - 2
+    note: RX_N to SW-BW throw 1. C0G
+  C-RX-CM-AGND:
+    of: C-RX-CM
+    value: 33pF 1%
+    pins:
+    - 1
+    - 2
+    note: RX_P to GND, beside its twin, same trace length
+  C-RX-CM-BREATH:
+    of: C-RX-CM
+    value: 33pF 1%
+    pins:
+    - 1
+    - 2
+    note: 'RX_N to GND. C0G, 1 %: the pair''s match is the link''s CMRR above 1 kHz'
+  C-RX-DIFF:
+    value: 680pF 5%
+    pins:
+    - 1
+    - 2
+    note: 'RX_N to RX_P, at the in-amp''s pins. C0G. Fixed: the WIDE position''s corner and the RF filter in every
+      position'
+  C-RX-REF:
+    value: 1nF 5%
+    pins:
+    - 1
+    - 2
+    note: REF to GND at pin 6. C0G. Half the DAC's 2 nF capacitive-load limit
+  D-RX-AGND:
+    of: D-RX-CLAMP
+    value: BAV199
+    pins:
+    - A1
+    - K2
+    - COM
+    note: as D-RX-BREATH, pin 3 on RX_P
+  D-RX-BREATH:
+    of: D-RX-CLAMP
+    value: BAV199
+    pins:
+    - A1
+    - K2
+    - COM
+    note: SOT-23 pin 1 A1 to N12A, pin 2 K2 to P12A, pin 3 (K1 and A2) on RX_N [ds NEXPERIA-BAV199.pdf p.1]
+  R-RX-AGND:
+    of: R-RX-SER
+    value: 10k 0.1%
+    pins:
+    - 1
+    - 2
+    note: J-LINK's AGND_SENSE pin to the in-amp's +IN node
+  R-RX-BIAS-AGND:
+    of: R-RX-BIAS
+    value: 1M 1%
+    pins:
+    - 1
+    - 2
+    note: RX_P to GND
+  R-RX-BIAS-BREATH:
+    of: R-RX-BIAS
+    value: 1M 1%
+    pins:
+    - 1
+    - 2
+    note: 'RX_N to GND: the bias return'
+  R-RX-BLEED-MID:
+    of: R-RX-BLEED
+    value: 10M 1%
+    pins:
+    - 1
+    - 2
+    note: 'across SW-BW''s throw-2 contact: the idle capacitor follows the signal, so switching it in makes no step'
+  R-RX-BLEED-NARROW:
+    of: R-RX-BLEED
+    value: 10M 1%
+    pins:
+    - 1
+    - 2
+    note: across SW-BW's throw-1 contact
+  R-RX-BREATH:
+    of: R-RX-SER
+    value: 10k 0.1%
+    pins:
+    - 1
+    - 2
+    note: J-LINK's BREATH_SENSE pin to the in-amp's -IN node, first part after the header
+  SW-BW:
+    value: SS-13D07VG4
+    pins:
+    - C
+    - T1
+    - T2
+    - T3
+    - FRAME
+    note: 'SP3T slide, vertical, through-hole, on the board''s rear face with its knob standing away from the board
+      [ds SHOUHAN-SS-13D07VG4.pdf p.4]. C is the terminal 4 mm from its neighbour; T1, T2, T3 follow at 2 mm pitch.
+      T1 = NARROW (15 nF), T2 = MID (3.9 nF), T3 = WIDE (nothing). FRAME is the two steel lugs, on GND. WHICH TERMINAL
+      IS THE COMMON IS NOT ON THE DRAWING: meter the bought part before the board is released (breath-receive.md,
+      Open)'
+  U-INAMP:
+    value: AD8226ARZ
+    pins:
+    - -IN
+    - RG1
+    - RG2
+    - +IN
+    - -VS
+    - REF
+    - VOUT
+    - +VS
+    note: 'SOIC-8 pins 1-8 in that order [ds ADI-AD8226.pdf p.1]. G = 1: RG1 and RG2 open. BREATH ON -IN, AGND ON
+      +IN: the output falls with breath. Footprint-compatible: INA821ID, INA826AID, AD8422ARZ'
+nets:
+  AGND_SENSE:
+  - port: AGND_SENSE
+  - R-RX-AGND.1
+  BREATH_SENSE:
+  - port: BREATH_SENSE
+  - R-RX-BREATH.1
+  BR_N0:
+  - port: BR_N0
+  - U-INAMP.VOUT
+  BW_MID:
+  - C-RX-BW-MID.2
+  - R-RX-BLEED-MID.1
+  - SW-BW.T2
+  BW_NARROW:
+  - C-RX-BW-NARROW.2
+  - R-RX-BLEED-NARROW.1
+  - SW-BW.T1
+  BW_WIDE:
+  - SW-BW.T3
+  DAC_ZERO:
+  - port: DAC_ZERO
+  - C-RX-REF.1
+  - U-INAMP.REF
+  INAMP_RG1:
+  - U-INAMP.RG1
+  INAMP_RG2:
+  - U-INAMP.RG2
+  RX_N:
+  - C-RX-BW-MID.1
+  - C-RX-BW-NARROW.1
+  - C-RX-CM-BREATH.1
+  - C-RX-DIFF.1
+  - D-RX-BREATH.COM
+  - R-RX-BIAS-BREATH.1
+  - R-RX-BREATH.2
+  - U-INAMP.-IN
+  RX_P:
+  - C-RX-CM-AGND.1
+  - C-RX-DIFF.2
+  - D-RX-AGND.COM
+  - R-RX-AGND.2
+  - R-RX-BIAS-AGND.1
+  - R-RX-BLEED-MID.2
+  - R-RX-BLEED-NARROW.2
+  - SW-BW.C
+  - U-INAMP.+IN
+  GND:
+  - port: GND
+  - C-DEC-RX-N.2
+  - C-DEC-RX-P.2
+  - C-RX-CM-AGND.2
+  - C-RX-CM-BREATH.2
+  - C-RX-REF.2
+  - R-RX-BIAS-AGND.2
+  - R-RX-BIAS-BREATH.2
+  - SW-BW.FRAME
+  N12A:
+  - port: N12A
+  - C-DEC-RX-N.1
+  - D-RX-AGND.A1
+  - D-RX-BREATH.A1
+  - U-INAMP.-VS
+  P12A:
+  - port: P12A
+  - C-DEC-RX-P.1
+  - D-RX-AGND.K2
+  - D-RX-BREATH.K2
+  - U-INAMP.+VS
+external_endpoints:
+- BW_WIDE
+- INAMP_RG1
+- INAMP_RG2

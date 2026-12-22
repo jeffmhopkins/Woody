@@ -1,0 +1,21 @@
+# The rules for depends_on edges are in hardware/README.md,
+# "circuit.yaml and its depends_on edges".
+
+id: module/spi-receive
+title: SPI receiver — SCLK, MOSI and CS_MOD from the umbilical to the DAC
+last_reviewed: '2026-12-22'
+depends_on:
+- adr:0032
+- fig:spi-series-r
+- fig:umbilical-pinmap
+- refdes:U-ESD-SPI
+- refdes:R-SPI-PD
+- refdes:R-PU-CS
+- refdes:R-RX
+- refdes:C-RX
+- refdes:U-RX
+- refdes:C-DEC-RX
+- refdes:R-OUT
+- circuit:interfaces/spi-link
+- circuit:module/rail-entry
+- circuit:module/dac

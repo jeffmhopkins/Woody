@@ -2,16 +2,15 @@
 # boundary.
 #
 # WHY IT IS AT THIS LEVEL. A per-circuit netlist.yaml can only declare its own
-# side of a boundary-crossing net. Across 23 circuits that is up to 23
-# half-declarations with NOBODY OWNING THE NET - so two circuits can spell it
+# side of a boundary-crossing net. Across the circuits that is one
+# half-declaration each with NOBODY OWNING THE NET - so two circuits can spell it
 # differently, two can both claim to drive it, and one can name a peer that
 # never names it back. None of that is visible from inside either circuit. It
 # is the same shape as every other defect here: a fact stated in several
 # places and owned in none.
 #
-# SEEDED FROM THE 23 `## Interfaces` TABLES, which are the prose version of
-# this file: 164 rows, 114 distinct node spellings, 29 nets named by more than
-# one circuit. Those tables stay - they carry the reasoning - but this file is
+# The `## Interfaces` tables on the circuit pages are the prose version of
+# this file. Those tables stay - they carry the reasoning - but this file is
 # what a tool reads.
 #
 # THE RULES, enforced by tools/check-netlist.py:
@@ -218,7 +217,7 @@ nets:
   # --- the dev board's pins that drive the chain ------------------------
 
   # SHARED HOST. The same clock and data reach the MCP3202 on this board and
-  # the DAC8568 two metres away; only the chip selects differ, IO34 for the
+  # the DAC two metres away; only the chip selects differ, IO34 for the
   # module and IO39 for the ADC. IO34 is not here because it crosses no
   # boundary: it runs from the MCU pin to a series resistor that
   # carrier/carrier also owns.
@@ -383,7 +382,7 @@ nets:
   AGND_INST:
     kind: reference
     carries: "Instrument analog star. Carries no power current - that is the whole point of it"
-    figure: dig-gnd-topology
+    figure: ground-tie
     origin: carrier/power-entry-instrument
     reference:
       - carrier/breath-adc
@@ -393,21 +392,21 @@ nets:
   BREATH_SENSE:
     kind: signal
     domain: analog
-    carries: "The sensor's buffered output down the umbilical, through the instrument-side R1"
+    carries: "The sensor's buffered output down the umbilical, through the instrument-side R1; at the module it crosses the power board from the etherCON to J-LINK and reaches R-RX-BREATH on the CV board"
     figure: sensor-full-scale
     driver: interfaces/breath-sense-link
-    receivers: [module/breath-receive-stage, interfaces/spi-link]
+    receivers: [module/breath-receive, interfaces/spi-link]
 
   AGND_SENSE:
     kind: signal
     domain: analog
     carries: >
       The instrument's analog star arriving through the instrument-side R1b.
-      A SIGNAL, NOT A GROUND - it drives the in-amp's IN+ through R2 and is
-      what makes the measurement differential. DO NOT MERGE IT WITH AGND_MOD.
+      A SIGNAL, NOT A GROUND - it drives U-INAMP's +IN through R-RX-AGND and is
+      what makes the measurement differential. DO NOT MERGE IT WITH GND.
     figure: umbilical-pinmap
     driver: interfaces/breath-sense-link
-    receivers: [module/breath-receive-stage, interfaces/spi-link]
+    receivers: [module/breath-receive, interfaces/spi-link]
 
   # ======================================================================
   # UMBILICAL: SPI and power
@@ -419,7 +418,7 @@ nets:
     carries: "SPI clock, instrument to module, through R-SPI-SER"
     figure: spi-series-r
     driver: carrier/carrier
-    receivers: [interfaces/spi-link, module/digital-and-supervision]
+    receivers: [interfaces/spi-link, module/spi-receive]
     note: "THE DRIVER IS THE DEV BOARD, not the link. R-SPI-SER and U-TVS-SPI are drawn on carrier.md and placed by carrier/carrier, and interfaces/spi-link is the connector and the cable in between - a pass-through, which this schema records as a receiver"
 
   MOSI:
@@ -428,7 +427,7 @@ nets:
     carries: "SPI data, instrument to module"
     figure: spi-series-r
     driver: carrier/carrier
-    receivers: [interfaces/spi-link, module/digital-and-supervision]
+    receivers: [interfaces/spi-link, module/spi-receive]
 
   CS_MOD:
     kind: signal
@@ -436,35 +435,33 @@ nets:
     carries: "Module chip select"
     figure: spi-series-r
     driver: carrier/carrier
-    receivers: [interfaces/spi-link, module/digital-and-supervision]
+    receivers: [interfaces/spi-link, module/spi-receive]
 
   DIG_GND:
     kind: reference
-    carries: "Digital return, instrument to module - J-UMB pin 8, CS_MOD's pair partner"
-    figure: dig-gnd-topology
-    origin: module/power-entry
-    reference: [interfaces/spi-link, module/digital-and-supervision, carrier/carrier]
+    carries: "Conductor 8, CS_MOD's pair partner. At the module it is the module's GND, which meets ISO_RTN (PWR_GND) at NT-ISO beside the etherCON and nowhere else"
+    figure: ground-tie
+    origin: module/umbilical-switch
+    reference: [interfaces/spi-link, carrier/carrier]
     note: >
       AT THE INSTRUMENT END IT IS THE MAIN BOARD'S GROUND: tied to PWR_GND at
       J-UMB (ADR 0018), which carrier/carrier declares by putting this port on
-      its PWR_GND net. The name is kept because at the module end conductor 8
-      is its own net: a layer-2 plane that meets PWR_GND at the etherCON
-      (NT-UMB-MOD, the mirror of the instrument's NT-DIG) and the module's star
-      through NT-DIG-MOD, and nothing else (dig-gnd-topology, ADR 0027).
+      its PWR_GND net. At the module end module/umbilical-switch declares it by
+      putting this port on its GND net: conductor 8 lands on the module's one
+      ground at the etherCON (ground-tie, ADR 0032).
 
   UMBILICAL_POS12:
     kind: power
-    carries: "The +12 V exported to the instrument, downstream of the load switch, as far as Q-INRUSH's source at J-UMB"
+    carries: "The +12 V exported to the instrument, from U-FUSE's output as far as Q-INRUSH's source at J-UMB"
     figure: umbilical-current
-    driver: module/umbilical-load-switch
+    driver: module/umbilical-switch
     receivers:
       - carrier/power-entry-instrument
       - interfaces/spi-link
-      - module/panel-led
     note: >
-      module/link-supervision was a receiver here and is not one: its page says
-      "Not fitted" against every row, including the presence detect that gated
-      OE_MOD from this node. A deleted circuit is not a receiver.
+      At the module this node is U-FUSE's output, C-FUSE-OUT, D-UMB-CLAMP,
+      D-TVS-UMB, the panel LED's resistor and the etherCON's contact; nothing
+      else may be added to it (umbilical-switch.md, Layout).
 
       At the instrument this node is J-UMB pin 3, D-REVSHUNT, D-TVS-PWR and
       Q-INRUSH's source and gate network, and nothing that stores charge: the
@@ -487,10 +484,9 @@ nets:
 
   PWR_GND:
     kind: reference
-    carries: "Power return for the exported rail - U-ISO's isolated 0V at the module (ADR 0027) - and the carrier's whole pour"
-    origin: module/power-entry
+    carries: "Return of the exported 12 V - the isolated converter's output return (ISO_RTN) at the module (ADR 0027, ADR 0032) - and the carrier's whole pour"
+    origin: module/umbilical-switch
     reference:
-      - module/umbilical-load-switch
       - carrier/power-entry-instrument
       - interfaces/spi-link
       - carrier/service-uart
@@ -513,222 +509,224 @@ nets:
       an instrument analog star.
 
   # ======================================================================
-  # MODULE: power
+  # MODULE: power board (ADR 0032)
   # ======================================================================
 
-  ISO_POS12:
-    kind: power
-    carries: "The isolated +12 V U-ISO makes for the instrument (ADR 0027), ahead of the load switch; returns on PWR_GND"
-    driver: module/power-entry
-    receivers: [module/umbilical-load-switch]
-    note: >
-      Until 2026-09-30 the load switch took the Eurorack +12 V as it arrives
-      (BUS_POS12_RAW, now a net inside module/power-entry). It takes the
-      converter's output instead, so the instrument's current is drawn from
-      the rack rail to rail and none of it returns through the rack's ground.
-
-  MODULE_ANALOG_POS12:
-    kind: power
-    carries: "Module analog +12 V, downstream of D1 and FB1"
-    driver: module/power-entry
-    receivers:
-      - module/breath-output-stage
-      - module/breath-receive-stage
-      - module/mod-channels
-      - module/pitch-stage
-      - module/breath-response-shaper
-
-  MODULE_ANALOG_NEG12:
-    kind: power
-    carries: "Module analog -12 V, downstream of D3 and FB3"
-    driver: module/power-entry
-    receivers:
-      - module/breath-output-stage
-      - module/breath-receive-stage
-      - module/mod-channels
-      - module/pitch-stage
-      - module/breath-response-shaper
-
-  LOGIC_5V:
-    kind: power
-    carries: "The module's own 5 V, U-REG-LOGIC from the analog +12 V. The SPI receiver U-RX-MOD and R-PULL-CS only; the level shifter U-LVL-MOD is on DAC_AVDD"
-    driver: module/power-entry
-    receivers: [module/digital-and-supervision]
-    note: "Replaces BUS_5V (2026-09-30): the bus +5 V is not used, and J-PWR-EURO's +5 V pins are no-connects"
-
-  DAC_AVDD:
-    kind: power
-    carries: "Local LT3042 rail (U-REG-DAC) for the DAC8568, its SPI buffer U-LVL-MOD and the breath stages' ratiometric pots. For headroom: the DAC's 5.000 V full scale is set by its reference and needs AVDD above it (ADR 0005)"
-    figure: dac-rail
-    driver: module/power-entry
-    receivers:
-      - module/dac8568
-      - module/breath-output-stage
-      - module/breath-receive-stage
-      - module/digital-and-supervision   # U-LVL-MOD's VCC (C-DEC-LVL) and R-PULL-SYNC: nothing driving the DAC's pins sits above its supply
-
-  AGND_MOD:
+  GND:
     kind: reference
-    carries: "Module analog star"
-    figure: dig-gnd-topology
-    origin: module/power-entry
+    carries: "The module's one ground: J-PWR-EURO's six ground pins, both boards' planes, J-LINK's ground pins, the jacks' sleeves"
+    figure: ground-tie
+    origin: module/rail-entry
     reference:
-      - module/breath-output-stage
-      - module/breath-receive-stage
-      - module/dac8568
-      - module/mod-channels
-      - module/panel-led
-      - module/pitch-stage
-      - module/breath-response-shaper
+      - module/spi-receive
+      - module/umbilical-switch
+      - module/cv-supply
+      - module/dac
+      - module/pitch-out
+      - module/mod-out
+      - module/breath-receive
+      - module/breath-shape
     note: >
-      AGND_MOD meets the Eurorack ground (BUS_GND, the star, inside
-      module/power-entry) only through NT-AGND-MOD, and DIG_GND and PWR_GND
-      only by way of the star - the tracked figure dig-gnd-topology.
-      This file records which circuits reference the net.
+      One net and one plane per board, partitioned by placement. It meets
+      ISO_RTN at NT-ISO and nowhere else (ground-tie). module/instrument-supply
+      is not listed: nothing of the converter's output side touches it, and its
+      input side is drawn rail to rail (ISO_FEED, N12_BUS).
+
+  P12:
+    kind: power
+    carries: "The rack's +12 V after PTC-P12 and D-P12, to the CV board over J-LINK"
+    figure: module-rail-window
+    driver: module/rail-entry
+    receivers: [module/cv-supply]
+
+  N12:
+    kind: power
+    carries: "The rack's -12 V after PTC-N12 and D-N12, to the CV board over J-LINK"
+    figure: module-rail-window
+    driver: module/rail-entry
+    receivers: [module/cv-supply]
+
+  3V3:
+    kind: power
+    carries: "The module's logic supply, U-REG-3V3 from P12: U-RX on the power board and, over J-LINK, the DAC's VIO filter on the CV board"
+    driver: module/rail-entry
+    receivers: [module/spi-receive, module/cv-supply]
+
+  ISO_FEED:
+    kind: power
+    carries: "The converter's positive feed: the rack's +12 V after PTC-ISO and D-ISO"
+    figure: converter-input
+    driver: module/rail-entry
+    receivers: [module/instrument-supply]
+
+  N12_BUS:
+    kind: power
+    carries: "The converter's negative feed: the rack's -12 V straight from J-PWR-EURO pins 1-2, ahead of PTC-N12"
+    figure: converter-input
+    driver: module/rail-entry
+    receivers: [module/instrument-supply]
+
+  ISO_12V:
+    kind: power
+    carries: "U-ISO's output, floating, ahead of U-FUSE; returns on ISO_RTN"
+    figure: iso-supply
+    driver: module/instrument-supply
+    receivers: [module/umbilical-switch]
+
+  ISO_RTN:
+    kind: reference
+    carries: "U-ISO's output return. It is PWR_GND at the etherCON and meets GND only at NT-ISO"
+    figure: ground-tie
+    origin: module/instrument-supply
+    reference: [module/umbilical-switch]
+
+  SCLK_B:
+    kind: signal
+    domain: digital
+    carries: "SCLK squared by U-RX, through R-OUT-SCLK, to the DAC's SCLK over J-LINK. SPI mode 1: data is latched on the falling edge"
+    figure: spi-frame-contract
+    driver: module/spi-receive
+    receivers: [module/dac]
+    note: "NOT SCLK, which is the umbilical conductor on the receiver's input side"
+
+  MOSI_B:
+    kind: signal
+    domain: digital
+    carries: "MOSI squared by U-RX, through R-OUT-MOSI, to the DAC's SDI over J-LINK"
+    figure: spi-frame-contract
+    driver: module/spi-receive
+    receivers: [module/dac]
+
+  CS_B:
+    kind: signal
+    domain: digital
+    carries: "CS_MOD squared by U-RX, through R-OUT-CS, to the DAC's chip select over J-LINK, active low; its rising edge executes the frame"
+    figure: spi-frame-contract
+    driver: module/spi-receive
+    receivers: [module/dac]
 
   # ======================================================================
-  # MODULE: DAC and CV
+  # MODULE: CV board (ADR 0032)
   # ======================================================================
 
-  # THREE NETS, NOT ONE BUNDLE. They were one entry, SPI_DAC, with a note
-  # saying to split them when a page needed them separately; the DAC netlist
-  # is that page - each lands on its own pin and they cannot share a net.
-  # interfaces/spi-link is a receiver on all three because the DAC-side three
-  # of the five R-SPI-PULL sit on them and are that circuit's rows.
+  P12A:
+    kind: power
+    carries: "Filtered +12 V for every op-amp and the in-amp on the CV board (R-FILT-P12 and its bulk)"
+    figure: cv-board-current
+    driver: module/cv-supply
+    receivers: [module/pitch-out, module/mod-out, module/breath-receive, module/breath-shape]
 
-  SCLK_DAC:
-    kind: signal
-    domain: digital
-    carries: "Buffered serial clock, level shifter to DAC"
-    driver: module/digital-and-supervision
-    receivers: [module/dac8568]
-    note: "NOT SCLK, which is the umbilical conductor on the buffer's input side"
+  N12A:
+    kind: power
+    carries: "Filtered -12 V, likewise (R-FILT-N12)"
+    figure: cv-board-current
+    driver: module/cv-supply
+    receivers: [module/pitch-out, module/mod-out, module/breath-receive, module/breath-shape]
 
-  DIN:
-    kind: signal
-    domain: digital
-    carries: "Buffered serial data, level shifter to DAC"
-    driver: module/digital-and-supervision
-    receivers: [module/dac8568]
+  AVDD:
+    kind: power
+    carries: "The DAC's analog supply from U-REG-AVDD; nothing else may load it"
+    figure: avdd-rail
+    driver: module/cv-supply
+    receivers: [module/dac]
 
-  SYNC:
-    kind: signal
-    domain: digital
-    carries: "Buffered frame sync (the DAC's chip select), level shifter to DAC"
-    driver: module/digital-and-supervision
-    receivers: [module/dac8568]
+  VIO:
+    kind: power
+    carries: "The DAC's logic supply: 3V3 through R-VIO and C-VIO, to U-DAC's VIO pin only"
+    driver: module/cv-supply
+    receivers: [module/dac]
 
-  VREFOUT:
-    kind: signal
-    domain: analog
-    carries: "The DAC's own reference output, buffered before use"
-    driver: module/dac8568
-    receivers: [module/pitch-stage]
-
-  DAC_CH1:
+  VREF:
     kind: signal
     domain: analog
-    carries: "Pitch channel"
-    figure: dac-rail
-    driver: module/dac8568
-    receivers: [module/pitch-stage]
+    carries: "The DAC's reference pin; one high-impedance load only (R-VREF-IN into the follower)"
+    driver: module/dac
+    receivers: [module/pitch-out]
 
-  # FOUR NETS, NOT ONE. They were one entry, DAC_CH2_5, which no layout could
-  # have used: each channel drives its own mod channel's R-OPAMP-IN.
-
-  DAC_CH2:
+  VREF_BUF:
     kind: signal
     domain: analog
-    carries: "Mod 1 channel"
-    driver: module/dac8568
-    receivers: [module/mod-channels]
+    carries: "The DAC's reference buffered by U-PITCH section B: the pitch stage's offset, and the input REF5 is doubled from"
+    driver: module/pitch-out
+    receivers: [module/breath-shape]
 
-  DAC_CH3:
+  DAC_PITCH:
     kind: signal
     domain: analog
-    carries: "Mod 2 channel"
-    driver: module/dac8568
-    receivers: [module/mod-channels]
+    carries: "DAC OUT0, the pitch code"
+    figure: dac-channel-map
+    driver: module/dac
+    receivers: [module/pitch-out]
 
-  DAC_CH4:
+  # FOUR NETS, NOT ONE BUNDLE: each channel lands on its own stage's R-IN-MODn.
+
+  DAC_MOD1:
     kind: signal
     domain: analog
-    carries: "Mod 3 channel"
-    driver: module/dac8568
-    receivers: [module/mod-channels]
+    carries: "DAC OUT1, mod 1 (a larger code is a lower jack voltage)"
+    figure: dac-channel-map
+    driver: module/dac
+    receivers: [module/mod-out]
 
-  DAC_CH5:
+  DAC_MOD2:
     kind: signal
     domain: analog
-    carries: "Mod 4 channel"
-    driver: module/dac8568
-    receivers: [module/mod-channels]
+    carries: "DAC OUT2, mod 2"
+    figure: dac-channel-map
+    driver: module/dac
+    receivers: [module/mod-out]
 
-  DAC_CH7:
+  DAC_MOD3:
     kind: signal
     domain: analog
-    carries: "Shared mod offset reference"
-    figure: mod-reference
-    driver: module/dac8568
-    receivers: [module/mod-channels]
+    carries: "DAC OUT3, mod 3"
+    figure: dac-channel-map
+    driver: module/dac
+    receivers: [module/mod-out]
 
-  BREATH_INAMP_OUT:
+  DAC_MOD4:
     kind: signal
     domain: analog
-    carries: "In-amp output, the receiver's recovered breath signal"
-    figure: inamp-full-scale
-    driver: module/breath-receive-stage
-    receivers: [module/breath-response-shaper]
+    carries: "DAC OUT4, mod 4"
+    figure: dac-channel-map
+    driver: module/dac
+    receivers: [module/mod-out]
 
-  BREATH_SHAPED:
+  DAC_MODREF:
     kind: signal
     domain: analog
-    carries: "The in-amp output after the response shaper - equal to it at POT-RESP's centre detent - into POT-GAIN"
-    driver: module/breath-response-shaper
-    receivers: [module/breath-output-stage]
-    note: >
-      Crosses to the jack board on J-B2B-MOD pin 1. The shaper is fitted
-      (2026-09-30): it sits between the in-amp and the gain attenuator, where
-      the scale is fixed, so POT-GAIN cannot move its knee.
+    carries: "DAC OUT6, held at midscale by firmware: the offset all four mod stages subtract from"
+    figure: dac-channel-map
+    driver: module/dac
+    receivers: [module/mod-out]
 
-  BREATH_OUT:
+  DAC_ZERO:
     kind: signal
     domain: analog
-    carries: "The breath summer's output (U-BREATH-OPA OUTB), inside its feedback loop and ahead of R-OUT-PROT - what the breath jack carries"
-    driver: module/breath-output-stage
-    receivers: [module/breath-receive-stage]
-    note: >
-      The breath LED's driver reads it (#32, 2026-10-04): R-LEDB-TOP/R-LEDB-BOT
-      into U-REF-BUF B. Both ends are on module-main; it never crosses
-      J-B2B-MOD. Not BREATH_SENSE (the umbilical conductor) and not the jack
-      (JACK_TIP, behind R-OUT-PROT).
+    carries: "DAC OUT5: nulls the sensor's pedestal at U-INAMP's REF pin. No series resistance"
+    figure: dac-channel-map
+    driver: module/dac
+    receivers: [module/breath-receive]
+
+  BR_N0:
+    kind: signal
+    domain: analog
+    carries: "The in-amp's output: DAC_ZERO minus the link gain times the breath pair. Zero at rest, NEGATIVE with breath"
+    figure: breath-link-gain
+    driver: module/breath-receive
+    receivers: [module/breath-shape]
 
   # ======================================================================
   # MODULE: panel
   # ======================================================================
   #
-  # THERE ARE NO PANEL NETS. BREATH_JACK, PITCH_JACK and MOD1..4_JACK were
-  # six entries here with module/panel as their receiver, and panel.md says
-  # plainly of every one of them: "A panel cutout. The net is that circuit's."
-  # The far end of each is a J-CV, which is a PART - so the net ends inside
-  # the circuit that drives it, and the six jacks are now placed in
-  # pitch-stage, breath-output-stage and mod-channels. The panel owns holes.
-
-# ----------------------------------------------------------------------
-# RETIRED. Kept so that a page naming one of these is understood rather than
-# treated as a missing net, and so nobody re-adds it from an old drawing.
-# ----------------------------------------------------------------------
-retired:
-  BUS_5V:
-    was: "Eurorack +5 V after FB4/C4, for the level shifter"
-    why: >
-      The module makes its own 5 V (LOGIC_5V, U-REG-LOGIC) and does not use the
-      bus +5 V (owner, 2026-09-30); J-PWR-EURO's +5 V pins are no-connects.
-  OE_MOD:
-    was: "Four buffer enables, gated by a presence comparator"
-    why: >
-      NOT FITTED. The comparator is deleted - its threshold sat inside the
-      breath signal's own range, it locked out every standalone-module
-      milestone, and it failed toward 'present'. OE is tied enabled. What it
-      was protecting against is what the five R-SPI-PULL and R-PULL-CS are for.
-    named_by: [module/link-supervision, module/digital-and-supervision, interfaces/spi-link]
+  # THERE ARE NO PANEL NETS. Each jack is a J-CV, which is a PART, so the net
+  # at its tip ends inside the circuit that drives it: PITCH_OUT in
+  # module/pitch-out, MOD1_OUT..MOD4_OUT in module/mod-out, BREATH_OUT in
+  # module/breath-shape. The panel owns holes.
+  #
+  # J-LINK IS NOT A CIRCUIT'S PART EITHER. The header between the two boards is
+  # a board-level row (hardware/module/bom.csv); the nets that cross it are the
+  # ones above whose driver and receivers sit on different boards - P12, N12,
+  # 3V3, GND, SCLK_B, MOSI_B, CS_B, BREATH_SENSE, AGND_SENSE - and its pin
+  # allocation is hardware/module/module.md's.

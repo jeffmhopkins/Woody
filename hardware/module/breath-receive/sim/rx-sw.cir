@@ -1,0 +1,31 @@
+* SW-BW moved after a note. The sensor sits at v_blow, falls to rest at t_fall, and at t_sw
+* the NARROW contact closes (a switch, r_contact closed). The idle 15 nF has been following
+* the pair through R-RX-BLEED-NARROW (r_bleed here, so the same deck runs it without);
+* what it has not yet followed arrives at BR_N0 as a step when the contact closes.
+VPOS pos 0 {{v_pos}}
+VNEG neg 0 {{v_neg}}
+VZ ref 0 {{v_zero}}
+VS src 0 PWL(0 {{v_blow}} {{t_fall}} {{v_blow}} {{t_fall_e}} {{v_rest}})
+RIB src cb {{r_inst_b}}
+RIA 0 ca {{r_inst_a}}
+RSB cb rxn {{R-RX-BREATH}}
+RSA ca rxp {{R-RX-AGND}}
+RBB rxn 0 {{R-RX-BIAS-BREATH}}
+RBA rxp 0 {{R-RX-BIAS-AGND}}
+CMB rxn 0 {{C-RX-CM-BREATH}}
+CMA rxp 0 {{C-RX-CM-AGND}}
+CDF rxn rxp {{C-RX-DIFF}}
+CNAR rxn bwn {{C-RX-BW-NARROW}}
+RBLN bwn rxp {{r_bleed}}
+S1 bwn rxp ctl 0 SWC
+VCTL ctl 0 PWL(0 0 {{t_sw}} 0 {{t_sw_e}} 1)
+.model SWC SW(VT=0.5 VH=0.1 RON={{r_contact}} ROFF=1e13)
+XIA rxn rxp ref out pos neg AD8226B
+RL out 0 {{r_load_rx}}
+.options rshunt=1e14
+.control
+tran 20u {{t_end}} 0 20u
+wrdata out.dat v(out)
+quit
+.endc
+.end

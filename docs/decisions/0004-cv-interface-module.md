@@ -4,7 +4,7 @@
 2026-09-30 (the instrument's supply, ADR 0027, twice; the bus +5 V unused,
 ADR 0023 point 3; the panel's rows, ADR 0024 point 11) and 2026-10-01 (the DAC
 rail's regulator, three times, ending at the LT3042; the level shifter on
-`DAC_AVDD`; the power diagram, pre-layout review A3-12; the jacks' labels).
+`DAC_AVDD`; the power diagram, pre-layout review A3-12; the jacks' labels). **Amended 2026-12-21**: superseded for the module by [ADR 0032](0032-the-module-designed-again.md) (the module's circuits), the *Amendment* section of that date.
 
 ## Context
 
@@ -1130,3 +1130,18 @@ reopened — genuinely attractive. The cost is two more contact interfaces in
 every signal, including the +12 V path and the analog pair. A solder-tag or
 PCB-mount variant avoids that and costs a fiddlier assembly. **Decide with the
 datasheets in hand at E12 and M7**, not now.
+
+## Amendment, 2026-12-21 — superseded for the module by ADR 0032
+
+The owner had the module designed again on 2026-12-21. For the module,
+[ADR 0032](0032-the-module-designed-again.md) supersedes this record's module circuits: the DAC and its rail, the
+level shifter and receiver, the pitch and mod stages, the supervision and
+the ground star, and the *Amendment, 2026-10-04* that made breath's
+band-limit a panel toggle. **What stands:** the module as the instrument's
+CV interface, the one-way SPI link with `MISO` deleted, the umbilical and
+its conductor map (`umbilical-pinmap`, which this record still owns), and
+everything at the instrument's end. The wrong-lead table above was drawn
+before the etherCON's contacts were renumbered (ADR 0021, 2026-11-22);
+`hardware/interfaces/spi-link`, *The wrong lead*, holds its open state.
+Values and part names above that describe the old module are the record of
+that design; the live ones are on the pages under `hardware/module/`.

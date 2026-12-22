@@ -1,0 +1,218 @@
+# The four mod outputs as netlisted, with TI's OPAx197 model for all four sections of U-QB,
+# on cv-supply's filtered rails, beside the pitch output (pitch-out.lib) so that what the
+# mods do to the pitch jack is measured rather than argued. Values from the netlists: this
+# circuit's, pitch-out's and cv-supply's. Run:
+#   python3 tools/sim.py run hardware/module/mod-out/sim
+title: Mod outputs - range and zero, DAC loading, clip, step, corner and loop, short and patch, crosstalk into pitch
+values:
+  netlist:
+    - hardware/module/mod-out/netlist.yaml
+    - hardware/module/pitch-out/netlist.yaml
+    - hardware/module/cv-supply/netlist.yaml
+models:
+  - datasheets/analog/OPAx197-ti-pspice-sboma34d.lib
+include: [../../pitch-out/sim/pitch-out.lib]
+params_from:
+  - hardware/module/pitch-out/sim/sims.yaml
+spiceinit: [set ngbehavior=psa]
+
+params:
+  v_pos:    {value: 11.5,  source: "P12 at J-LINK, ahead of R-FILT-P12: the module's +12 V after rail-entry's PTC and Schottky [a round working point inside module-rail-window, 0.18 V under that figure's typical]; the *-supply, short and patch sims vary it"}
+  v_neg:    {value: -11.5, source: "N12 at J-LINK, as v_pos"}
+  c_bulk_f: {value: 0.5,   source: "what a 10 uF 25 V X7R 1206 keeps of its marked value at 11.5 V of DC bias [from memory: about half; cv-supply.md, Filter, says what decides it]"}
+  v_pitch:  {value: 4.75,  source: "the pitch DAC held at the top of its window, jack +7 V: the note with the longest lever on a reference or rail disturbance"}
+  v_modref: {value: 2.5,   source: "DAC_MODREF (OUT6) at midscale, its power-on code, which firmware re-writes and otherwise leaves alone (dac.md, Channel map)"}
+  r_dac:    {value: 0.085, source: "the DAC's DC output impedance at midscale [ds TI-DAC80508.pdf p.8]"}
+  v_full:   {value: 4.99992, source: "DAC full scale, 2 x 2.5 V x 65535/65536 [calc]"}
+  v_a0:     {value: 2.5}
+  v_a1:     {value: 2.5}
+  v_b0:     {value: 2.5,   source: "channels 2-4 at midscale: 0 V at their jacks"}
+  v_b1:     {value: 2.5}
+  r_j1:     {value: 100.0e3, source: "channel 1's jack load: one module input, 100 kohm [assumption: typical Eurorack]"}
+  r_j:      {value: 100.0e3, source: "channels 2-4's jack loads"}
+  t_step:   {value: 0.5e-3}
+  t_edge:   {value: 1.0e-6, source: "as pitch-out/sim's t_edge"}
+  t_end:    {value: 4.0e-3}
+  t_stepsize: {value: 1.0e-6}
+  t_x:      {value: 1.0,   source: "when channel 1's jack is joined to v_ext: after t_end (never) unless a sim sets it"}
+
+derived:
+  c_bulk_e: "v['C-BULK-P12A-1'] * v['c_bulk_f']"
+  t_x_e: "v['t_x'] + 1e-6"
+  t_pre: "v['t_step'] - 1e-5"
+  t_fin: "0.995 * v['t_end']"
+  k1: "v['R-FB-MOD1'] / v['R-IN-MOD1']"
+  tap1: "v['v_modref'] * v['R-TAP-BOT'] / (v['R-TAP-TOP'] + v['R-TAP-BOT'])"
+
+vary:
+  R-IN-MOD1: {tol: from-value}
+  R-FB-MOD1: {tol: from-value}
+  R-TAP-TOP: {tol: from-value}
+  R-TAP-BOT: {tol: from-value}
+  C-FB-MOD1: {tol: [-0.05, 0.05], source: "C0G +-5 % (the J of the part number on the BOM row)"}
+  v_pos:     {tol: [-0.08, 0.09], source: "10.6 to 12.5 V ahead of the filter: wider than module-rail-window in play (a low bus behind a just-tripped PTC, to the bus maximum); that figure's every-jack-shorted corner is lower and is not a state the range is asked of"}
+  v_neg:     {tol: [-0.08, 0.09], source: "as v_pos"}
+
+sims:
+  - name: range
+    # channel 1 from code 0 to full scale, the others at midscale, every jack into 100 kohm
+    deck: mod.cir
+    set: {v_a0: 0.0, v_a1: 4.99992, t_step: 5.0e-3, t_end: 10.0e-3, t_stepsize: 2.0e-6}
+    vary: [R-IN-MOD1, R-FB-MOD1, R-TAP-TOP, R-TAP-BOT]
+    measures: [out_code0, out_codefs, jack_code0, jack_codefs, span_out, span_jack, idac_code0, idac_codefs, itap]
+    post:
+      out_code0: "at(w['o1'], p['t_pre'])"
+      out_codefs: "at(w['o1'], p['t_fin'])"
+      jack_code0: "at(w['j1'], p['t_pre'])"
+      jack_codefs: "at(w['j1'], p['t_fin'])"
+      span_out: "at(w['o1'], p['t_pre']) - at(w['o1'], p['t_fin'])"
+      span_jack: "at(w['j1'], p['t_pre']) - at(w['j1'], p['t_fin'])"
+      idac_code0: "at(w['idac'], p['t_pre'])"
+      idac_codefs: "at(w['idac'], p['t_fin'])"
+      itap: "at(w['itap'], p['t_fin'])"
+    asserts:
+      - expr: "abs(nom['out_code0'] - 10) < 2e-3 and abs(nom['out_codefs'] + 10) < 2e-3"
+        why: "the page's law with nominal parts, MODn_OUT = 4 x (DAC_MODREF - DAC_MODn): +10.000 V at code 0 and -10.000 V at full scale, at the amplifier's output"
+      - expr: "max['span_out'] < 20.05 and min['span_out'] > 19.95"
+        why: "the span at the amplifier's output stays inside 20 V +-0.25 % at every corner of the four 0.1 % resistors that set it (mod-out.md, Tolerance)"
+      - expr: "abs(nom['jack_code0'] - 9.901) < 5e-3 and abs(nom['jack_codefs'] + 9.901) < 5e-3"
+        why: "R-OUT-MOD is outside the loop: into 100 kohm the jack reads 1 % low, +-9.90 V (mod-out.md, At the jack)"
+      - expr: "max['idac_code0'] < 0 and min['idac_code0'] > -0.11e-3 and min['idac_codefs'] > 0 and max['idac_codefs'] < 0.11e-3"
+        why: "each mod channel's DAC pin sinks under 0.11 mA at code 0 and sources under 0.11 mA at full scale: two orders inside the DAC's +-10 mA load-regulation range [ds TI-DAC80508.pdf p.8]"
+      - expr: "max['itap'] < 20e-6"
+        why: "DAC_MODREF carries the tap divider alone, under 20 uA, whatever the four channels do"
+  - name: zero
+    # every channel at midscale, as at power-on
+    deck: mod.cir
+    set: {t_end: 2.0e-3}
+    vary: [R-IN-MOD1, R-FB-MOD1, R-TAP-TOP, R-TAP-BOT]
+    measures: [jack_zero]
+    post:
+      jack_zero: "at(w['j1'], p['t_fin'])"
+    asserts:
+      - expr: "abs(nom['jack_zero']) < 1e-3 and max['jack_zero'] < 10e-3 and min['jack_zero'] > -10e-3"
+        why: "with every DAC channel at its power-on midscale the jack is at 0 V, within 10 mV at every resistor corner (mod-out.md, Tolerance): the reset state needs no write"
+  - name: range-supply
+    deck: mod.cir
+    set: {v_a0: 0.0, v_a1: 4.99992, t_step: 5.0e-3, t_end: 10.0e-3, t_stepsize: 2.0e-6}
+    vary: [v_pos, v_neg]
+    measures: [out_code0, out_codefs]
+    post:
+      out_code0: "at(w['o1'], p['t_pre'])"
+      out_codefs: "at(w['o1'], p['t_fin'])"
+    asserts:
+      - expr: "min['out_code0'] > 9.998 and max['out_codefs'] < -9.998"
+        why: "both ends of the range are reached with the rails anywhere from 10.6 to 12.5 V ahead of the filter: +-10 V does not clip"
+  - name: clip
+    # DAC_MODREF wrongly at full scale (a corrupted frame) with channel 1 at code 0: the stage is
+    # asked for +20 V. Then channel 1 goes to full scale, which asks for 0 V
+    deck: mod.cir
+    set: {v_modref: 4.99992, v_a0: 0.0, v_a1: 4.99992, t_step: 3.0e-3, t_end: 8.0e-3, t_stepsize: 2.0e-6}
+    vary: []
+    measures: [out_clip, rail, out_after, t_recover, undershoot]
+    post:
+      out_clip: "at(w['o1'], p['t_pre'])"
+      rail: "at(w['pos'], p['t_pre'])"
+      out_after: "at(w['o1'], p['t_fin'])"
+      t_recover: "settling(w['o1'], p['t_step'], p['t_end'], 0.05)"
+      undershoot: "at(w['o1'], p['t_fin']) - trough(w['o1'], p['t_step'], p['t_end'])"
+    asserts:
+      - expr: "nom['out_clip'] > nom['rail'] - 0.3 and nom['out_clip'] < nom['rail']"
+        why: "asked for more than the rail, the amplifier stops within 0.3 V of P12A and goes no further: at rails of 11.4 V the clip is about +11.3 V"
+      - expr: "nom['t_recover'] < 2.0e-3 and nom['undershoot'] < 0.05"
+        why: "and comes out of the clip in under 2 ms with no undershoot past where it is going: no latch, no phase reversal"
+  - name: step
+    # a 1 V step at the jack into a destination and up to 100 nF
+    deck: mod.cir
+    set: {v_a0: 2.5, v_a1: 2.25}
+    sweep: {c_load: [0, 1nF, 22nF, 100nF]}
+    vary: [C-FB-MOD1, R-FB-MOD1]
+    measures: [overshoot_pct, t_settle]
+    post:
+      overshoot_pct: "overshoot(w['j1'], p['t_step'], p['t_end'])"
+      t_settle: "settling(w['j1'], p['t_step'], p['t_end'], 0.01)"
+    asserts:
+      - expr: "max['overshoot_pct'] < 1"
+        why: "the load is outside the loop behind R-OUT-MOD: a step into any capacitance is an RC charge, with no overshoot"
+      - expr: "max['t_settle'] < 1.2e-3"
+        why: "and is within 1 % in under 1.2 ms, the reconstruction corner's own settling plus R-OUT-MOD against the load"
+  - name: corner
+    deck: mod-ac.cir
+    vary: [C-FB-MOD1, R-FB-MOD1]
+    measures: [f3db, gain_db]
+    post:
+      gain_db: "at(w['g'], 10)"
+      f3db: "cross(w['g'], at(w['g'], 10) - 3.0103, 10)"
+    asserts:
+      - expr: "min['f3db'] > 1800 and max['f3db'] < 2150"
+        why: "the reconstruction corner is 1.95 kHz, within the capacitor's 5 % (mod-out.md, The corner)"
+  - name: loop
+    deck: mod-loop.cir
+    sweep: {c_load: [0, 22nF, 100nF]}
+    vary: [C-FB-MOD1]
+    measures: [pm, fc]
+    post:
+      pm: "phase_margin(w['tdb'], w['tph'])"
+      fc: "crossover(w['tdb'])"
+    asserts:
+      - expr: "min['pm'] - 10 > 45"
+        why: "the loop's phase margin clears 45 degrees after the +-10 degree screen at every load"
+  - name: short
+    # channel 1 driven to either end, its jack then shorted to ground
+    deck: mod.cir
+    set: {t_step: 0.2e-3, t_x: 3.0e-3, t_end: 6.0e-3, v_ext: 0.0, r_ext: 0.0}
+    sweep: {v_a1: [0.0, 4.99992]}
+    vary: [v_pos, v_neg]
+    measures: [p_ro, i_o, out_short]
+    post:
+      p_ro: "at(w['pro'], p['t_fin'])"
+      i_o: "abs(at(w['io'], p['t_fin']))"
+      out_short: "abs(at(w['o1'], p['t_fin']))"
+    asserts:
+      - expr: "max['p_ro'] < 0.11 and max['i_o'] < 0.0105"
+        why: "a shorted mod jack at full output is 10 mA and 0.10 W in R-OUT-MOD, a sixth of its 0.66 W rating [ds PANASONIC-ERJ-P08-ANTI-SURGE-THICK-FILM.pdf p.1], indefinitely"
+      - expr: "min['out_short'] > 9.99"
+        why: "and the amplifier still holds its 10 V at every rail corner: a shorted jack does not clip the stage or disturb its neighbours"
+  - name: patch
+    # channel 1 at either end, its jack joined to another module's stiff output at a bus rail
+    deck: mod.cir
+    set: {t_step: 0.2e-3, t_x: 3.0e-3, t_end: 6.0e-3, r_ext: 0.0}
+    sweep: {v_a1: [0.0, 4.99992], v_ext: [1, -1]}
+    vary: [v_pos, v_neg]
+    measures: [p_ro, i_o]
+    post:
+      p_ro: "at(w['pro'], p['t_fin'])"
+      i_o: "abs(at(w['io'], p['t_fin']))"
+    asserts:
+      - expr: "max['p_ro'] < 0.66"
+        why: "against a stiff output at the opposite bus rail R-OUT-MOD stays under its 0.66 W rating [ds PANASONIC-ERJ-P08-ANTI-SURGE-THICK-FILM.pdf p.1]"
+      - expr: "max['i_o'] < 0.03"
+        why: "and the amplifier carries under half its 65 mA short-circuit current [ds OPA2197.pdf p.8]"
+  - name: crosstalk
+    # all four mods from code 0 to full scale in one edge, +10 V to -10 V, into 100 kohm each;
+    # the pitch jack holding +7 V on the same rails
+    deck: mod.cir
+    set: {v_a0: 0.0, v_a1: 4.99992, v_b0: 0.0, v_b1: 4.99992, t_end: 6.0e-3}
+    vary: []
+    measures: [pitch_dev_uv, pitch_shift_uv, tap_dev_uv, rail_shift]
+    post:
+      pitch_dev_uv: "1e6 * max(peak(w['pj'], p['t_pre'], p['t_end']) - at(w['pj'], p['t_pre']), at(w['pj'], p['t_pre']) - trough(w['pj'], p['t_pre'], p['t_end']))"
+      pitch_shift_uv: "1e6 * (at(w['pj'], p['t_fin']) - at(w['pj'], p['t_pre']))"
+      tap_dev_uv: "1e6 * max(peak(w['tap'], p['t_pre'], p['t_end']) - at(w['tap'], p['t_pre']), at(w['tap'], p['t_pre']) - trough(w['tap'], p['t_pre'], p['t_end']))"
+      rail_shift: "at(w['pos'], p['t_fin']) - at(w['pos'], p['t_pre'])"
+    asserts:
+      - expr: "nom['pitch_dev_uv'] < 8.3"
+        why: "all four mods slewing their whole range at once move the pitch jack by under 8.3 uV, a hundredth of a cent, at any instant: the mods take nothing from VREF_BUF, and the rail they share is rejected"
+  - name: crosstalk-shorted
+    # the same edge with all four mod jacks shorted to ground: 40 mA moving from one rail to the other
+    deck: mod.cir
+    set: {v_a0: 0.0, v_a1: 4.99992, v_b0: 0.0, v_b1: 4.99992, t_end: 6.0e-3, r_j1: 1.0, r_j: 1.0}
+    vary: []
+    measures: [pitch_dev_uv, pitch_shift_uv, rail_shift]
+    post:
+      pitch_dev_uv: "1e6 * max(peak(w['pj'], p['t_pre'], p['t_end']) - at(w['pj'], p['t_pre']), at(w['pj'], p['t_pre']) - trough(w['pj'], p['t_pre'], p['t_end']))"
+      pitch_shift_uv: "1e6 * (at(w['pj'], p['t_fin']) - at(w['pj'], p['t_pre']))"
+      rail_shift: "at(w['pos'], p['t_fin']) - at(w['pos'], p['t_pre'])"
+    asserts:
+      - expr: "nom['pitch_dev_uv'] < 83"
+        why: "even with all four mod jacks shorted, so that 40 mA moves from one rail to the other in one edge, the pitch jack moves by under 83 uV, a tenth of a cent"

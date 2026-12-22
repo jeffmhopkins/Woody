@@ -1,0 +1,25 @@
+* A step at BR_N0, the stage alone: from v_a to v_b at t_step in t_edge. With v_a positive
+* the gain stage starts SATURATED (its output at the positive rail, both loop diodes off:
+* the state it rests in between notes, and before firmware's first write), and the step
+* is a note's onset. Written: the jack, x = -BR_N, the gain amplifier's own output.
+VPOS pos 0 {{v_pos}}
+VNEG neg 0 {{v_neg}}
+VBUF vbuf 0 {{v_refbuf}}
+VIN brn0 0 PWL(0 {{v_a}} {{t_step}} {{v_a}} {{t_step_e}} {{v_b}})
+* OPA is TI's OPAx197 model in every section
+.subckt OPA inp inn vp vn out
+XT inp inn vp vn out OPAx197
+.ends
+XSH brn0 vbuf pos neg jack n sq lg w off amp ref5 oa top SHAPE
+RL jack 0 {{r_load}}
+CL jack 0 {{c_load}}
+.options rshunt=1e10 temp={{temp_c}}
+.control
+tran {{t_fine}} {{t_end}} 0 {{t_fine}}
+let x = -v(n)
+wrdata jack.dat v(jack)
+wrdata x.dat x
+wrdata oa.dat v(oa)
+quit
+.endc
+.end

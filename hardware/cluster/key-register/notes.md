@@ -5,7 +5,7 @@
 number here is still true, it is in the wrong file.
 
 This is the circuit's superseded shelf, on the convention
-[`../../module/pitch-stage/notes.md`](../../module/pitch-stage/notes.md) sets.
+[`hardware/README.md`](../../README.md) sets.
 Nothing is deleted from it: a deleted superseded value stops warning the next
 person.
 

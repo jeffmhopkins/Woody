@@ -1,0 +1,780 @@
+# GENERATED from the KiCad project hardware/boards/module-power/module-power.kicad_sch by tools/kicad.py - DO NOT EDIT.
+# The flattened netlist of this board, every sub-sheet instance expanded.
+
+board: module-power
+title: Woody module power board (hardware/boards/module-power)
+components:
+  C1:
+    of: C-BULK-RAIL
+    value: 100uF
+    pins:
+    - +
+    - '-'
+    sheet: rail-entry
+  C10:
+    of: C-ISO-OUTC
+    value: 10uF
+    pins:
+    - 1
+    - 2
+    sheet: instrument-supply
+  C11:
+    of: C-ISO-OUT
+    value: 100uF
+    pins:
+    - +
+    - '-'
+    sheet: instrument-supply
+  C12:
+    of: C-FUSE-IN
+    value: 1uF
+    pins:
+    - 1
+    - 2
+    sheet: umbilical-switch
+  C13:
+    of: C-DVDT
+    value: 560nF
+    pins:
+    - 1
+    - 2
+    sheet: umbilical-switch
+  C14:
+    of: C-FUSE-OUT
+    value: 100nF
+    pins:
+    - 1
+    - 2
+    sheet: umbilical-switch
+  C15:
+    of: C-DEC-RX
+    value: 100nF
+    pins:
+    - 1
+    - 2
+    sheet: spi-receive
+  C16:
+    of: C-RX
+    value: 68pF
+    pins:
+    - 1
+    - 2
+    sheet: spi-receive
+  C17:
+    of: C-RX
+    value: 68pF
+    pins:
+    - 1
+    - 2
+    sheet: spi-receive
+  C18:
+    of: C-RX
+    value: 68pF
+    pins:
+    - 1
+    - 2
+    sheet: spi-receive
+  C2:
+    of: C-BULK-RAIL
+    value: 100uF
+    pins:
+    - +
+    - '-'
+    sheet: rail-entry
+  C3:
+    of: C-REG3-IN
+    value: 1uF
+    pins:
+    - 1
+    - 2
+    sheet: rail-entry
+  C4:
+    of: C-REG3-OUT
+    value: 4.7uF
+    pins:
+    - 1
+    - 2
+    sheet: rail-entry
+  C5:
+    of: C-ISO-CER
+    value: 4.7uF
+    pins:
+    - 1
+    - 2
+    sheet: instrument-supply
+  C6:
+    of: C-ISO-BULK
+    value: 100uF
+    pins:
+    - +
+    - '-'
+    sheet: instrument-supply
+  C7:
+    of: C-REM
+    value: 1nF
+    pins:
+    - 1
+    - 2
+    sheet: instrument-supply
+  C8:
+    of: C-ISO-CER
+    value: 4.7uF
+    pins:
+    - 1
+    - 2
+    sheet: instrument-supply
+  C9:
+    of: C-ISO-Y
+    value: 100nF
+    pins:
+    - 1
+    - 2
+    sheet: instrument-supply
+  D1:
+    of: D-RAIL
+    value: SS14
+    pins:
+    - A
+    - K
+    sheet: rail-entry
+  D2:
+    of: D-RAIL
+    value: SS14
+    pins:
+    - A
+    - K
+    sheet: rail-entry
+  D3:
+    of: D-RAIL
+    value: SS14
+    pins:
+    - A
+    - K
+    sheet: rail-entry
+  D4:
+    of: LED-PANEL
+    value: 605-2211-110F
+    pins:
+    - A
+    - K
+    sheet: umbilical-switch
+  D5:
+    of: D-UMB-CLAMP
+    value: SS14
+    pins:
+    - A
+    - K
+    sheet: umbilical-switch
+  D6:
+    of: D-TVS-UMB
+    value: SMAJ15A
+    pins:
+    - A
+    - K
+    sheet: umbilical-switch
+  F1:
+    of: PTC-ISO
+    value: SMD1812P110TF/33
+    pins:
+    - 1
+    - 2
+    sheet: rail-entry
+  F2:
+    of: PTC-RAIL
+    value: MF-MSMF020/60-2
+    pins:
+    - 1
+    - 2
+    sheet: rail-entry
+  F3:
+    of: PTC-RAIL
+    value: MF-MSMF020/60-2
+    pins:
+    - 1
+    - 2
+    sheet: rail-entry
+  H1:
+    of: MECH-PANEL-STANDOFF-MOD
+    value: M3 hole
+    pins:
+    - 1
+  H2:
+    of: MECH-PANEL-STANDOFF-MOD
+    value: M3 hole
+    pins:
+    - 1
+  J1:
+    of: J-UMBILICAL
+    value: NE8FAV
+    pins:
+    - 1
+    - 2
+    - 3
+    - 4
+    - 5
+    - 6
+    - 7
+    - 8
+  J2:
+    of: J-LINK
+    value: 2x6 2.54mm header
+    pins:
+    - 1
+    - 2
+    - 3
+    - 4
+    - 5
+    - 6
+    - 7
+    - 8
+    - 9
+    - 10
+    - 11
+    - 12
+  J3:
+    of: J-PWR-EURO
+    value: BH254V-16P
+    pins:
+    - 1
+    - 2
+    - 3
+    - 4
+    - 5
+    - 6
+    - 7
+    - 8
+    - 9
+    - 10
+    - 11
+    - 12
+    - 13
+    - 14
+    - 15
+    - 16
+    sheet: rail-entry
+  J4:
+    of: J-LED-PANEL
+    value: JST B2B-XH-A
+    pins:
+    - 1
+    - 2
+    sheet: umbilical-switch
+  L1:
+    of: L-CM-ISO
+    value: SRF0905-102Y
+    pins:
+    - 1
+    - 2
+    - 3
+    - 4
+    sheet: instrument-supply
+  L2:
+    of: L-ISO-DM
+    value: 22uH
+    pins:
+    - 1
+    - 2
+    sheet: instrument-supply
+  NT1:
+    of: NT-ISO
+    value: net tie
+    pins:
+    - 1
+    - 2
+    sheet: umbilical-switch
+  Q1:
+    of: Q-REMOTE
+    value: 2N7002K
+    pins:
+    - G
+    - S
+    - D
+    sheet: instrument-supply
+  R1:
+    of: R-3V3-BLEED
+    value: 10k 1%
+    pins:
+    - 1
+    - 2
+    sheet: rail-entry
+  R10:
+    of: R-IMON
+    value: 10k 1%
+    pins:
+    - 1
+    - 2
+    sheet: umbilical-switch
+  R11:
+    of: R-LED-PANEL
+    value: 2k2 1%
+    pins:
+    - 1
+    - 2
+    sheet: umbilical-switch
+  R12:
+    of: R-SPI-PD
+    value: 10k 1%
+    pins:
+    - 1
+    - 2
+    sheet: spi-receive
+  R13:
+    of: R-RX
+    value: 1k 1%
+    pins:
+    - 1
+    - 2
+    sheet: spi-receive
+  R14:
+    of: R-OUT
+    value: 220R 1%
+    pins:
+    - 1
+    - 2
+    sheet: spi-receive
+  R15:
+    of: R-SPI-PD
+    value: 10k 1%
+    pins:
+    - 1
+    - 2
+    sheet: spi-receive
+  R16:
+    of: R-RX
+    value: 1k 1%
+    pins:
+    - 1
+    - 2
+    sheet: spi-receive
+  R17:
+    of: R-OUT
+    value: 220R 1%
+    pins:
+    - 1
+    - 2
+    sheet: spi-receive
+  R18:
+    of: R-PU-CS
+    value: 100k 1%
+    pins:
+    - 1
+    - 2
+    sheet: spi-receive
+  R19:
+    of: R-RX
+    value: 1k 1%
+    pins:
+    - 1
+    - 2
+    sheet: spi-receive
+  R2:
+    of: R-REM-SER
+    value: 1k 1%
+    pins:
+    - 1
+    - 2
+    sheet: instrument-supply
+  R20:
+    of: R-OUT
+    value: 220R 1%
+    pins:
+    - 1
+    - 2
+    sheet: spi-receive
+  R3:
+    of: R-REM-DIV
+    value: 100k 1%
+    pins:
+    - 1
+    - 2
+    sheet: instrument-supply
+  R4:
+    of: R-REM-DIV
+    value: 100k 1%
+    pins:
+    - 1
+    - 2
+    sheet: instrument-supply
+  R5:
+    of: R-ISO-BLEED
+    value: 1k2 1%
+    pins:
+    - 1
+    - 2
+    sheet: instrument-supply
+  R6:
+    of: R-UV-HI
+    value: 154k 1%
+    pins:
+    - 1
+    - 2
+    sheet: umbilical-switch
+  R7:
+    of: R-UV-LO
+    value: 20k 1%
+    pins:
+    - 1
+    - 2
+    sheet: umbilical-switch
+  R8:
+    of: R-MODE
+    value: 402k 1%
+    pins:
+    - 1
+    - 2
+    sheet: umbilical-switch
+  R9:
+    of: R-ILIM
+    value: 13k3 1%
+    pins:
+    - 1
+    - 2
+    sheet: umbilical-switch
+  SW1:
+    of: SW-POWER
+    value: NKK M2011SD4G01
+    pins:
+    - COM
+    - 'NO'
+    sheet: instrument-supply
+  TP1:
+    of: W-SW
+    value: wire pad
+    pins:
+    - 1
+    sheet: instrument-supply
+  TP2:
+    of: W-SW
+    value: wire pad
+    pins:
+    - 1
+    sheet: instrument-supply
+  U1:
+    of: U-REG-3V3
+    value: TPS70933DBVR
+    pins:
+    - IN
+    - GND
+    - EN
+    - NC
+    - OUT
+    sheet: rail-entry
+  U2:
+    of: U-ISO
+    value: THL 15-2412WI
+    pins:
+    - VIN_P
+    - VIN_N
+    - VOUT_P
+    - TRIM
+    - VOUT_N
+    - REMOTE
+    sheet: instrument-supply
+  U3:
+    of: U-FUSE
+    value: TPS26600PWPR
+    pins:
+    - IN1
+    - IN2
+    - UVLO
+    - NC4
+    - OVP
+    - MODE
+    - SHDN
+    - RTN
+    - GND
+    - IMON
+    - ILIM
+    - DVDT
+    - NC13
+    - FLT
+    - OUT15
+    - OUT16
+    - PAD
+    sheet: umbilical-switch
+  U4:
+    of: U-RX
+    value: SN74LVC3G17DCUR
+    pins:
+    - 1A
+    - 3Y
+    - 2A
+    - GND
+    - 2Y
+    - 3A
+    - 1Y
+    - VCC
+    sheet: spi-receive
+  U5:
+    of: U-ESD-SPI
+    value: TPD4E1U06DBVR
+    pins:
+    - D1P
+    - GND
+    - D2P
+    - D2N
+    - NC
+    - D1N
+    sheet: spi-receive
+nets:
+  /3V3:
+  - C15.1
+  - C4.1
+  - J2.10
+  - R1.1
+  - R18.2
+  - U1.OUT
+  - U4.VCC
+  /AGND_SENSE:
+  - J1.7
+  - J2.1
+  /BREATH_SENSE:
+  - J1.8
+  - J2.2
+  /CS_B:
+  - J2.9
+  - R20.2
+  /CS_MOD:
+  - J1.2
+  - R18.1
+  - R19.1
+  - U5.D2N
+  /GND:
+  - C1.-
+  - C15.2
+  - C16.2
+  - C17.2
+  - C18.2
+  - C2.+
+  - C3.2
+  - C4.2
+  - J1.1
+  - J2.3
+  - J2.4
+  - J2.5
+  - J2.7
+  - J3.3
+  - J3.4
+  - J3.5
+  - J3.6
+  - J3.7
+  - J3.8
+  - NT1.2
+  - R1.2
+  - R12.2
+  - R15.2
+  - U1.GND
+  - U4.GND
+  - U5.GND
+  - U5.D1N
+  /ISO_12V:
+  - C10.1
+  - C11.+
+  - C12.1
+  - R5.1
+  - R6.1
+  - U2.VOUT_P
+  - U3.IN1
+  - U3.IN2
+  /ISO_FEED:
+  - C5.1
+  - D1.K
+  - L1.1
+  /ISO_RTN:
+  - C10.2
+  - C11.-
+  - C12.2
+  - C13.2
+  - C14.2
+  - C9.1
+  - D4.K
+  - D5.A
+  - D6.A
+  - J1.3
+  - J4.2
+  - NT1.1
+  - R10.2
+  - R5.2
+  - R7.2
+  - R8.2
+  - R9.2
+  - U2.VOUT_N
+  - U3.PAD
+  - U3.OVP
+  - U3.RTN
+  - U3.GND
+  /MOSI:
+  - J1.4
+  - R15.1
+  - R16.1
+  - U5.D2P
+  /MOSI_B:
+  - J2.12
+  - R17.2
+  /N12:
+  - C2.-
+  - D3.A
+  - J2.8
+  /N12_BUS:
+  - C5.2
+  - F3.1
+  - J3.1
+  - J3.2
+  - L1.2
+  /P12:
+  - C1.+
+  - C3.1
+  - D2.K
+  - J2.6
+  - U1.IN
+  /SCLK:
+  - J1.5
+  - R12.1
+  - R13.1
+  - U5.D1P
+  /SCLK_B:
+  - J2.11
+  - R14.2
+  /UMBILICAL_POS12:
+  - C14.1
+  - D5.K
+  - D6.K
+  - J1.6
+  - R11.1
+  - U3.OUT15
+  - U3.OUT16
+  /instrument-supply/ISO_CMP:
+  - L1.4
+  - L2.1
+  /instrument-supply/ISO_INN:
+  - C6.-
+  - C7.2
+  - C8.2
+  - L1.3
+  - Q1.S
+  - R2.2
+  - R4.2
+  - U2.VIN_N
+  /instrument-supply/ISO_INP:
+  - C6.+
+  - C8.1
+  - C9.2
+  - L2.2
+  - R3.1
+  - U2.VIN_P
+  /instrument-supply/REMOTE:
+  - Q1.D
+  - U2.REMOTE
+  /instrument-supply/REM_G:
+  - C7.1
+  - Q1.G
+  - R3.2
+  - R4.1
+  - SW1.COM
+  - TP1.1
+  /instrument-supply/SW_RTN:
+  - R2.1
+  - SW1.NO
+  - TP2.1
+  /rail-entry/ISO_F:
+  - D1.A
+  - F1.2
+  /rail-entry/N12_F:
+  - D3.K
+  - F3.2
+  /rail-entry/P12_BUS:
+  - F1.1
+  - F2.1
+  - J3.10
+  - J3.9
+  /rail-entry/P12_F:
+  - D2.A
+  - F2.2
+  /spi-receive/CS_F:
+  - C18.1
+  - R19.2
+  - U4.3A
+  /spi-receive/CS_Y:
+  - R20.1
+  - U4.3Y
+  /spi-receive/MOSI_F:
+  - C17.1
+  - R16.2
+  - U4.2A
+  /spi-receive/MOSI_Y:
+  - R17.1
+  - U4.2Y
+  /spi-receive/SCLK_F:
+  - C16.1
+  - R13.2
+  - U4.1A
+  /spi-receive/SCLK_Y:
+  - R14.1
+  - U4.1Y
+  /umbilical-switch/DVDT:
+  - C13.1
+  - U3.DVDT
+  /umbilical-switch/ILIM:
+  - R9.1
+  - U3.ILIM
+  /umbilical-switch/IMON:
+  - R10.1
+  - U3.IMON
+  /umbilical-switch/LED_A:
+  - D4.A
+  - J4.1
+  - R11.2
+  - U3.FLT
+  /umbilical-switch/MODE:
+  - R8.1
+  - U3.MODE
+  /umbilical-switch/UVLO:
+  - R6.2
+  - R7.1
+  - U3.UVLO
+  H1.1:
+  - H1.1
+  H2.1:
+  - H2.1
+  J3.11:
+  - J3.11
+  J3.12:
+  - J3.12
+  J3.13:
+  - J3.13
+  J3.14:
+  - J3.14
+  J3.15:
+  - J3.15
+  J3.16:
+  - J3.16
+  U1.EN:
+  - U1.EN
+  U1.NC:
+  - U1.NC
+  U2.TRIM:
+  - U2.TRIM
+  U3.NC13:
+  - U3.NC13
+  U3.NC4:
+  - U3.NC4
+  U3.SHDN:
+  - U3.SHDN
+  U5.NC:
+  - U5.NC
+external_endpoints:
+- H1.1
+- H2.1
+- J3.11
+- J3.12
+- J3.13
+- J3.14
+- J3.15
+- J3.16
+- U1.EN
+- U1.NC
+- U2.TRIM
+- U3.NC13
+- U3.NC4
+- U3.SHDN
+- U5.NC

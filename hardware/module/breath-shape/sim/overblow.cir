@@ -1,0 +1,44 @@
+* The transfer far past full scale, into the rails: BR_N0 ramps from v_start to v_rail, the
+* in-amp's own negative limit. WHAT THIS ANSWERS is only whether anything folds over when
+* a stage clips; the level it clips at is a rail figure, not a design value.
+* OPA HERE IS BEHAVIOURAL: TI's model does not converge through a clip in ngspice 42. It
+* therefore assumes what the datasheet states and no model here proves: an OPAx197 output
+* at its rail does not reverse phase [ds OPA2197.pdf p.11, Figure 29].
+VPOS pos 0 {{v_pos}}
+VNEG neg 0 {{v_neg}}
+VBUF vbuf 0 {{v_refbuf}}
+VIN brn0 0 PWL(0 {{v_start}} {{t_ramp}} {{v_rail}})
+* THE BEHAVIOURAL AMPLIFIER: a transconductance gm_oa into 1 nF (gain-bandwidth gbw), its
+* current limited to i_slew_oa (the slew rate), r_b_oa across the capacitor for the DC gain
+* a_ol, two diodes holding that node inside +-v_lim (so a saturated stage comes straight
+* back), a unity buffer and r_oa of output resistance.
+.subckt OPA inp inn vp vn out
+RX inpx inp 1m noisy=0
+BG 0 b I = max(min({{gm_oa}} * (v(inpx) - v(inn)), {{i_slew_oa}}), -{{i_slew_oa}})
+RB b 0 {{r_b_oa}} noisy=0
+CB b 0 1n
+DH b hi DLIM
+DL lo b DLIM
+VH hi 0 {{v_lim_d}}
+VL lo 0 -{{v_lim_d}}
+EO o 0 b 0 1
+RO o out {{r_oa}} noisy=0
+.ends
+XSH brn0 vbuf pos neg jack n sq lg w off amp ref5 oa top SHAPE
+RL jack 0 {{r_load}}
+.model DLIM D(IS=1e-12 N=1)
+.options rshunt=1e10 temp={{temp_c}}
+.control
+tran {{t_stepsize}} {{t_ramp}} 0 {{t_stepsize}}
+linearize
+let x = -v(n)
+let djk = deriv(v(jack))
+wrdata x.dat x
+wrdata jack.dat v(jack)
+wrdata amp.dat v(amp)
+wrdata djk.dat djk
+wrdata sq.dat v(sq)
+wrdata lg.dat v(lg)
+quit
+.endc
+.end
