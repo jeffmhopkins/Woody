@@ -1,0 +1,36 @@
+* The breath link's receiving network as netlisted, one subcircuit every deck places.
+* INSTRUMENT SIDE (frozen, interfaces/breath-sense-link): the sensor buffer's output `src`
+* and the instrument's analog star `ig` through 1 kohm in each leg (r_inst_b, r_inst_a);
+* the pair's capacitance (c_pair across, c_cab_b and c_cab_a to the module's ground).
+* MODULE SIDE: R-RX-BREATH / R-RX-AGND, D-RX clamps (as their capacitance and a diode to
+* each rail), R-RX-BIAS pair, C-RX-CM pair, C-RX-DIFF, the two switched capacitors through
+* SW-BW's contact (r_sw_nar, r_sw_mid: r_contact when closed, 1e12 open) with R-RX-BLEED
+* across each contact, strays c_par_n / c_par_p, and U-INAMP with BREATH on -IN.
+.subckt RXNET src ig ref out vp vn rxn rxp cb ca
+RIB src cb {{r_inst_b}}
+RIA ig ca {{r_inst_a}}
+CPAIR cb ca {{c_pair}}
+CCB cb 0 {{c_cab_b}}
+CCA ca 0 {{c_cab_a}}
+RSB cb rxn {{R-RX-BREATH}}
+RSA ca rxp {{R-RX-AGND}}
+DBH rxn vp DCLAMP
+DBL vn rxn DCLAMP
+DAH rxp vp DCLAMP
+DAL vn rxp DCLAMP
+RBB rxn 0 {{R-RX-BIAS-BREATH}}
+RBA rxp 0 {{R-RX-BIAS-AGND}}
+CMB rxn 0 {{C-RX-CM-BREATH}}
+CMA rxp 0 {{C-RX-CM-AGND}}
+CPN rxn 0 {{c_par_n}}
+CPP rxp 0 {{c_par_p}}
+CDF rxn rxp {{C-RX-DIFF}}
+CNAR rxn bwn {{C-RX-BW-NARROW}}
+RSWN bwn rxp {{r_sw_nar}}
+RBLN bwn rxp {{R-RX-BLEED-NARROW}}
+CMID rxn bwm {{C-RX-BW-MID}}
+RSWM bwm rxp {{r_sw_mid}}
+RBLM bwm rxp {{R-RX-BLEED-MID}}
+XIA rxn rxp ref out vp vn AD8226B
+.ends
+.model DCLAMP D(IS=3e-14 N=1.1 RS=2 CJO={{c_clamp}} BV=85)

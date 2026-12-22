@@ -1,0 +1,42 @@
+* Breath-correlated shift of the module's ground against the rack's, from the
+* instrument's supply current (ADR 0027). The rack as lumped copper: the PSU's two rails
+* and ground, the bus board to this module's tap, the ribbon to J-PWR-EURO. The receiving
+* module (the VCO the pitch jack drives) takes its ground at the PSU end of the bus - the
+* worst place. The pitch jack is a fixed voltage above the module's GND, so the error is
+* V(mgnd) against node 0.
+*   U-ISO draws its input power rail to rail and returns none of it in GND. Its output
+*   and the instrument float, tied to GND by NT-ISO (which carries no DC: v_tie checks)
+*   and coupled to the -12 V rail by the barrier capacitance c_iso.
+*   The module's own loads (the CV board and the 3V3 regulator) are constant.
+*   iso = 0 is the comparison: the same instrument current taken from +12 V and returned
+*   in GND, as a module without U-ISO would.
+* The instrument's current: i_q plus i_swing over one breath, a raised cosine at f_b.
+VP psu_p0 0 {{v_rail}}
+VN psu_n0 0 {{v_rail_neg}}
+RPP psu_p0 psu_p {{r_psu}}
+RPN psu_n0 psu_n {{r_psu}}
+RBP psu_p tap_p {{r_bus_rail}}
+RRP tap_p mod_p {{r_rib_rail}}
+RBN psu_n tap_n {{r_bus_rail}}
+RRN tap_n mod_n {{r_rib_rail}}
+RBG tap_g 0 {{r_bus_rail}}
+RRG mgnd tap_g {{r_rib_gnd}}
+IMP mod_p mgnd {{i_cv_pos}}
+IMN mgnd mod_n {{i_cv_neg}}
+BLOADI il 0 V = {{i_q}} + {{i_swing}}*0.5*(1-cos(6.283185307*{{f_b}}*time))
+BISO mod_p mod_n I = {{iso}} * ({{v_iso}}*V(il)/{{eta}} + {{p_nl}}) / max(V(mod_p,mod_n), 1)
+BDIR mod_p mgnd I = (1 - {{iso}}) * V(il)
+VISO iso_p iso_g {{v_iso}}
+BLOAD iso_p iso_g I = {{iso}} * V(il)
+VTIE iso_g mgnd 0
+CISO mod_n iso_g {{c_iso}}
+.options method=gear
+.control
+tran 1m {{t_gs}} 0 1m
+wrdata gnd.dat v(mgnd)
+wrdata itie.dat i(VTIE)
+wrdata railp.dat v(mod_p) - v(mgnd)
+wrdata railn.dat v(mod_n) - v(mgnd)
+quit
+.endc
+.end

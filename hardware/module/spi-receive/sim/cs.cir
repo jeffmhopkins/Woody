@@ -1,0 +1,30 @@
+* CS_MOD from the instrument's pad to U-RX's input. The instrument's side hangs from its
+* own ground ig, v_goff above the module's: the pad (a source behind r_drv, edge tr_drv),
+* R-CS-PULL-INST to its 3V3 and U-TVS-SPI on the pad side, R-SPI-SER, its trace; pair
+* 7/8 of the cable (CS_MOD against DIG_GND: one line of the pair's differential
+* impedance, ngspice CPL); at the module the trace and U-ESD-SPI (c_mod), R-PU-CS to 3V3
+* at the cable node (rx), then R-RX and C-RX to U-RX's Schmitt input (cin) and its
+* capacitance. CS falls at 50 ns (a frame starts) and rises at 700 ns (it ends).
+VGO ig 0 {{v_goff}}
+VPAD pad ig PWL(0 {{vdd}} 50n {{vdd}} {{t_fall_e}} 0 700n 0 {{t_rise_e}} {{vdd}})
+RDRV pad a {{r_drv}}
+RPUI a iv33 {{R-CS-PULL-INST}}
+VI33 iv33 ig {{vdd}}
+CTVSP a ig {{c_tvs}}
+RSER a j {{R-SPI-SER}}
+CINST j ig {{c_inst}}
+P1 j ig rx 0 UMB
+.model UMB CPL length={{len}} R={{r_per_m}} L={{l_1}} G=0 C={{c_1}}
+CMOD rx 0 {{c_mod}}
+RPUM rx v33 {{R-PU-CS}}
+V33 v33 0 {{v33}}
+RRX rx cin {{R-RX}}
+CRXF cin 0 {{C-RX}}
+CRX cin 0 {{c_rx}}
+.control
+tran 50p {{t_end}}
+wrdata rx.dat v(rx)
+wrdata cin.dat v(cin)
+quit
+.endc
+.end

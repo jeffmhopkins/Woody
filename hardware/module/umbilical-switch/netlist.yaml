@@ -1,0 +1,81 @@
+# Hand-written first netlist (tooling.md, "a new circuit starts as a hand-written
+# netlist.yaml"); becomes the export of umbilical-switch.kicad_sch once tools/sch.py
+# build has made the sheet.
+
+circuit: module/umbilical-switch
+title: Umbilical switch - electronic fuse, panel LED and the isolated return's tie
+page: umbilical-switch.md
+ports:
+  ISO_12V: {dir: in, from: module/instrument-supply}
+  ISO_RTN: {dir: ref, from: module/instrument-supply}
+  GND: {dir: ref, from: module/rail-entry}
+  UMBILICAL_POS12: {dir: out, to: interfaces/spi-link, figure: umbilical-current}
+  PWR_GND: {dir: ref, to: interfaces/spi-link}
+  DIG_GND: {dir: ref, to: interfaces/spi-link}
+components:
+  U-FUSE:
+    value: TPS26600PWPR
+    pins: [IN1, IN2, UVLO, NC4, OVP, MODE, SHDN, RTN, GND, IMON, ILIM, DVDT, NC13, FLT, OUT15, OUT16, PAD]
+    note: "HTSSOP-16 PowerPAD: 1, 2 IN; 3 UVLO; 4 N.C; 5 OVP; 6 MODE; 7 SHDN; 8 RTN; 9 GND; 10 IMON; 11 ILIM; 12 dVdT; 13 N.C; 14 FLT; 15, 16 OUT; pad to RTN [ds tps2660.pdf p.4-5]"
+  C-FUSE-IN:
+    value: 1uF
+    pins: [1, 2]
+  C-FUSE-OUT:
+    value: 100nF
+    pins: [1, 2]
+  R-UV-HI:
+    value: 154k 1%
+    pins: [1, 2]
+  R-UV-LO:
+    value: 20k 1%
+    pins: [1, 2]
+  R-MODE:
+    value: 402k 1%
+    pins: [1, 2]
+  R-ILIM:
+    value: 13k3 1%
+    pins: [1, 2]
+  R-IMON:
+    value: 10k 1%
+    pins: [1, 2]
+  C-DVDT:
+    value: 560nF
+    pins: [1, 2]
+  D-UMB-CLAMP:
+    value: SS14
+    pins: [A, K]
+    note: "Cathode on UMBILICAL_POS12, anode on ISO_RTN, at U-FUSE's OUT pins"
+  D-TVS-UMB:
+    value: SMAJ15A
+    pins: [A, K]
+    note: "Unidirectional: cathode on UMBILICAL_POS12, anode on ISO_RTN, at the etherCON's contacts 6 and 3"
+  R-LED-PANEL:
+    value: 2k2 1%
+    pins: [1, 2]
+  J-LED-PANEL:
+    value: JST B2B-XH-A
+    pins: [1, 2]
+    note: "Pin 1 = LED_A (the anode, the red wire), pin 2 = ISO_RTN (the cathode). Mark 1 and A on the silk"
+  LED-PANEL:
+    value: 605-2211-110F
+    pins: [A, K]
+    note: "On the panel, on the lead CBL-LED-PANEL plugged into J-LED-PANEL: no footprint on the board"
+  NT-ISO:
+    value: net tie
+    pins: [1, 2]
+    note: "Copper only. The one place ISO_RTN meets GND: between the etherCON's contact 3 (conductor 6) and contact 1 (conductor 8)"
+nets:
+  ISO_12V: [{port: ISO_12V}, U-FUSE.IN1, U-FUSE.IN2, C-FUSE-IN.1, R-UV-HI.1]
+  UVLO: [U-FUSE.UVLO, R-UV-HI.2, R-UV-LO.1]
+  MODE: [U-FUSE.MODE, R-MODE.1]
+  ILIM: [U-FUSE.ILIM, R-ILIM.1]
+  IMON: [U-FUSE.IMON, R-IMON.1]
+  DVDT: [U-FUSE.DVDT, C-DVDT.1]
+  LED_A: [U-FUSE.FLT, R-LED-PANEL.2, J-LED-PANEL.1, LED-PANEL.A]
+  UMBILICAL_POS12: [{port: UMBILICAL_POS12}, U-FUSE.OUT15, U-FUSE.OUT16, C-FUSE-OUT.1, D-UMB-CLAMP.K, D-TVS-UMB.K, R-LED-PANEL.1]
+  ISO_RTN: [{port: ISO_RTN}, {port: PWR_GND}, U-FUSE.RTN, U-FUSE.GND, U-FUSE.PAD, U-FUSE.OVP, C-FUSE-IN.2, C-FUSE-OUT.2, R-UV-LO.2, R-MODE.2, R-ILIM.2, R-IMON.2, C-DVDT.2, D-UMB-CLAMP.A, D-TVS-UMB.A, J-LED-PANEL.2, LED-PANEL.K, NT-ISO.1]
+  GND: [{port: GND}, {port: DIG_GND}, NT-ISO.2]
+  FUSE_SHDN: [U-FUSE.SHDN]
+  FUSE_NC4: [U-FUSE.NC4]
+  FUSE_NC13: [U-FUSE.NC13]
+external_endpoints: [FUSE_SHDN, FUSE_NC4, FUSE_NC13]

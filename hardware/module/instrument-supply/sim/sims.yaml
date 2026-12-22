@@ -1,0 +1,281 @@
+# The instrument's supply: U-ISO (Traco THL 15-2412WI) from the rack's +-12 V, its input
+# filter, its toggle and its bleed. Five questions, one deck each:
+#   isz.cir     is the input filter damped against the converter's negative input
+#               resistance, and what does its switching ripple leave on the rack's rails
+#   ledpwm.cir  what the instrument's LED row PWM leaves on the rack's rails and on this
+#               module's own analog rails
+#   cm.cir      how much of the converter's common-mode current crosses NT-ISO into GND
+#   onoff.cir   the toggle: off at rack power-on, on, off again, and how long the output
+#               takes to fall under the fuse's reset threshold
+#   gshift.cir  what the instrument's current swing does to the module's ground
+# U-ISO is behavioural (uiso.inc, built from its datasheet); the rack is lumped copper
+# with assumed values (rack.inc). Values from the netlists the decks span. Run:
+#   python3 tools/sim.py run hardware/module/instrument-supply/sim
+title: Instrument supply - input filter, LED PWM on the rack, common mode, toggle and bleed
+values:
+  netlist:
+    - hardware/module/instrument-supply/netlist.yaml
+    - hardware/module/rail-entry/netlist.yaml
+    - hardware/carrier/power-entry-instrument/netlist.yaml
+include: [uiso.inc, rack.inc]
+
+params:
+  # --- the rack (all assumptions: no rack is specified)
+  r_psu:      {value: 0.05, source: "the rack PSU's output resistance below a few kHz, per rail [assumption: a regulated Eurorack supply, tens of milliohms] (vary: 10 to 200 mohm)"}
+  c_rack:     {value: 100.0e-6, source: "the PSU's and the other modules' decoupling, per rail [assumption]"}
+  esr_rack:   {value: 0.1, source: "its ESR [assumption]"}
+  r_bus_rail: {value: 0.031, source: "a bus-board trace, 1 oz, 4 mm wide, 0.25 m [calc: 1.72e-8 x 0.25 / (0.004 x 35e-6)]"}
+  r_rib_rail: {value: 0.050, source: "one rail's two ribbon conductors and their contacts [calc: 28 AWG 0.232 ohm/m x 0.3 m / 2 + 2 x 15 mohm / 2]"}
+  r_rib_gnd:  {value: 0.017, source: "the ribbon's six ground conductors [calc: 0.232 x 0.3 / 6 + 2 x 15 mohm / 6]"}
+  l_rib:      {value: 0.3e-6, source: "one rail's ribbon conductors, ~0.3 m [assumption: ~1 uH/m] (vary: 0.1 to 1 uH)"}
+  l_rib_gnd:  {value: 0.1e-6, source: "the ribbon's six ground conductors [assumption: a third of l_rib]"}
+  v_rail:     {value: 12.0}
+  v_rail_neg: {value: -12.0}
+  # --- rail-entry's parts in the converter's branch and the analog entries
+  r_ptc_iso:  {value: 0.11, source: "PTC-ISO (SMD1812P110TF/33) fitted: 0.05 ohm min, 0.25 ohm max an hour after a trip [ds pttc-smd1812.pdf p.2] (vary)"}
+  r_ptc_rail: {value: 0.4, source: "PTC-P12 / PTC-N12 (MF-MSMF020/60) fitted, Rmin 0.40 ohm [datasheets/discrete-and-power/BOURNS-MF-MSMF.pdf p.1]"}
+  d_is:       {value: 7.7e-7, source: "D-ISO, D-P12, D-N12 (SS14), BEHAVIOURAL: n = 1.1 and Rs = 0.1 ohm assumed, Is set so the diode drops the datasheet's maximum, 0.50 V at 1 A [datasheets/discrete-and-power/SS14.pdf p.1; calc: 0.50 = 1.1 x 0.02585 ln(1/Is) + 0.1]. It gives 0.38 V at 0.22 A"}
+  d_n:        {value: 1.1}
+  d_rs:       {value: 0.1}
+  r_d_iso:    {value: 0.23, source: "D-ISO's small-signal resistance at the converter's 0.22 A [calc: 1.1 x 0.02585 / 0.22 + 0.1]"}
+  r_d_rail:   {value: 1.3, source: "D-P12 / D-N12's at the CV board's ~24 mA [calc: 1.1 x 0.02585 / 0.024 + 0.1]"}
+  esr_rail:   {value: 0.26, source: "C-BULK-RAIL (UCM1E101MCL1GS): 0.26 ohm max at 100 kHz [datasheets/discrete-and-power/NICHICON-UCM-SERIES-UCM1E101MCL1GS.pdf p.2]"}
+  i_cv_pos:   {value: 0.024, source: "the CV board's draw from P12 with nothing shorted, 22 mA (module/cv-supply, Budget), and the 3V3 regulator's load, ~2 mA"}
+  i_cv_neg:   {value: 0.015, source: "the CV board's draw from N12 (module/cv-supply, Budget)"}
+  # --- the input filter
+  l_cm:       {value: 1.0e-3, source: "L-CM-ISO (SRF0905-102Y), 1 mH each winding at 100 kHz, +-50 % [ds bourns-srf0905.pdf p.1] (vary)"}
+  l_leak:     {value: 10.0e-6, source: "L-CM-ISO's leakage inductance, the pair's differential inductance. NOT PUBLISHED: 1 % of L assumed, swept 1 to 30 uH. L-ISO-DM is there so the filter does not rest on it"}
+  r_cm_dcr:   {value: 0.31, source: "its DCR per winding, 0.31 ohm max [same, p.1]"}
+  r_cm_core:  {value: 3000.0, source: "its core loss as a resistance across each winding [assumption: the datasheet's impedance curve sits near 1.5 kohm common-mode from 1 to 15 MHz, which is two windings in parallel] (vary: 1 to 6 kohm)"}
+  c_cm_w:     {value: 8.0e-12, source: "its winding capacitance [assumption: 5-20 pF] (vary)"}
+  r_ldm:      {value: 0.15, source: "L-ISO-DM (SWPA6028S220MT) DCR [from memory: 0.146 ohm max - UNVERIFIED, the banked datasheet's table is an image]"}
+  c_ldm_par:  {value: 5.0e-12, source: "its self-capacitance [assumption: SRF above 15 MHz]"}
+  k_bias:     {value: 0.6, source: "what a 4.7 uF 50 V X7R 1206 keeps of its marked value at 24 V of bias [from memory: about 60 % - UNVERIFIED] (vary: 0.4 to 1)"}
+  esr_bulk:   {value: 0.34, source: "C-ISO-BULK (UCM1H101MCL1GS): 0.34 ohm at 100 kHz [datasheets/discrete-and-power/NICHICON-UCM-SERIES-UCM1E101MCL1GS.pdf p.3] (vary: a third of it, to 1.33 ohm, tan d 0.10 at 120 Hz [calc: 0.10 / (2 pi 120 x 100 uF)])"}
+  l_esl_cer:  {value: 1.0e-9, source: "a 1206 ceramic's ESL with its pads [assumption]"}
+  l_esl_el:   {value: 10.0e-9, source: "an SMD electrolytic's ESL [assumption]"}
+  l_y:        {value: 3.0e-9, source: "C-ISO-Y's ESL and its two traces, placed beside U-ISO [assumption: 0805 and under 5 mm of trace] (vary: to 10 nH)"}
+  l_tie:      {value: 20.0e-9, source: "ISO_RTN from U-ISO to NT-ISO at the etherCON and on into the ground plane [assumption: ~30 mm of plane path]"}
+  # --- U-ISO
+  v_iso:      {value: 12.0, source: "U-ISO's output, 12 V +-1 % set, 0.2 % line, 0.2 % load, 0.02 %/K [ds traco-thl15wi.pdf p.2]; 12.27 V at the top of all four [calc: 12 x (1 + 0.01 + 0.002 + 0.002 + 0.02 % x 40 K)] (vary)"}
+  eta:        {value: 0.865, source: "U-ISO's efficiency at 30 % load, 24 V in, read off the curve [ds traco-thl15wi.pdf p.3]: 83.5 / 86.5 / 88 % at 20 / 30 / 50 % load"}
+  i_nl:       {value: 0.012, source: "its no-load input current, 12 mA typ at 24 V [ds p.1]; the THN 15-2412WI's is 45 mA [ds traco-thn15wi.pdf p.1]"}
+  p_nl:       {value: 0.29, source: "the same as a power [calc: 12 mA x 24 V]"}
+  t_ss:       {value: 10.0e-3, source: "its start-up time, 30 ms max [ds p.2]; the output's ramp is taken as a third of it (vary: to 30 ms)"}
+  i_ocp:      {value: 1.625, source: "its over-current point, 130-180 % of 1.25 A [ds p.2]: the lowest"}
+  r_out:      {value: 0.02, source: "its output resistance inside regulation [calc: 0.2 % load regulation of 12 V over 1.25 A]"}
+  c_uiso_in:  {value: 4.7e-6, source: "its own input capacitance [assumption: not published]"}
+  c_uiso_out: {value: 22.0e-6, source: "its own output capacitance [assumption: not published; the bleed's sims sweep it to 150 uF]"}
+  c_iso:      {value: 1.5e-9, source: "its barrier capacitance, 1500 pF max [ds traco-thl15wi.pdf p.2]; the THN 15-2412WI's is 1000 pF max [ds traco-thn15wi.pdf p.2] (sweep)"}
+  f_sw:       {value: 330.0e3, source: "its switching frequency, 330 kHz typ, 310-385 kHz [ds p.2]; the THN's is 400 kHz. The ripple is read as the worst from 300 to 420 kHz"}
+  i_rip:      {value: 0.05, source: "its reflected input ripple current, 50 mA p-p typ [ds p.1], taken as drawn at its own pins"}
+  i_rip_bound: {value: 0.5, source: "a bound on the same: the whole input current chopped at half duty with no capacitor inside the converter [calc: 0.24 A / 0.5]"}
+  p_in_op:    {value: 5.2, source: "U-ISO's input power at typical play (rail-entry.md, Rack budget) [calc: 0.36 A and the board's own 15 mA at 12 V is 4.50 W; over the datasheet's efficiency at that load, 86.5 %, 5.2 W]"}
+  v_in_op:    {value: 23.4, source: "its input voltage at typical play (module/rail-entry/sim, rails-typical)"}
+  r_neg_min:  {value: 33.0, source: "the least negative input resistance the converter can show: the fuse at its highest limit (0.957 A at 12.27 V out), the bus 5 % low, the THN 15-2412WI's extra no-load power [calc: tools-free arithmetic in rail-entry.md, Rack budget: 21.6 V squared over 14.3 W = 33 ohm; the THL at typical play is 23.4 V squared over 5.2 W = 105 ohm]"}
+  # --- the output and the fuse
+  esr_out:    {value: 0.26, source: "C-ISO-OUT (UCM1E101MCL1GS): 0.26 ohm max at 100 kHz [NICHICON-UCM p.2]"}
+  k_bias_out: {value: 0.6, source: "what C-ISO-OUTC (10 uF 25 V X7R 1206) keeps at 12 V [from memory - UNVERIFIED]"}
+  r_on_fuse:  {value: 0.15, source: "U-FUSE (TPS26600) IN to OUT, 150 mohm typ, 250 mohm max [ds tps2660.pdf p.7]"}
+  r_fuse_q:   {value: 55.0e3, source: "what a LATCHED fuse still draws from ISO_12V, as a resistance: its supply current, 190 uA min running [ds tps2660.pdf p.6], at 12 V, beside its 174 kohm UVLO divider [calc: 12 / 190 uA = 63 kohm, parallel 174 kohm = 46 kohm; 55 kohm is used, lighter]. The bleed is 1.2 kohm: this moves nothing"}
+  v_porf:     {value: 3.6, source: "U-FUSE's power-on-reset threshold, falling, at its lowest [calc: V(PORR) 3.9 V min less the 300 mV max hysteresis, ds tps2660.pdf p.6]: IN below this clears a latched fault. 3.72 V typ"}
+  # --- the umbilical and the instrument
+  r_cable:    {value: 0.18, source: "2 m of one conductor at Belden 1752A's 90 ohm/km max, 24 AWG [datasheets/connectors/BELDEN-1752A-CAT5E-PATCH-24AWG-STRANDED.pdf p.1]; 26-28 AWG is 1.6-2.6x"}
+  r_cable_ret: {value: 0.09, source: "the return: PWR_GND and DIG_GND in parallel [calc: r_cable / 2]"}
+  l_cable:    {value: 0.95e-6, source: "2 m of a pair's loop inductance, half in each leg [calc: 100 ohm / (0.70 c) = 0.48 uH/m]"}
+  r_on_q:     {value: 0.041, source: "the instrument's Q-INRUSH (AO3401A) on, 41 mohm typ [datasheets/discrete-and-power/AOS-AO3401A.pdf p.2]"}
+  esr_strip:  {value: 0.028, source: "one C-STRIP-BULK can, 28 mohm max at 100 kHz [datasheets/discrete-and-power/JIERR-MA-SERIES-MA25V220M6X8.pdf p.3]"}
+  esr_buck:   {value: 0.26, source: "the instrument's C-BUCK-IN, 0.26 ohm max at 100 kHz [NICHICON-UCM p.2]"}
+  r_lbin:     {value: 0.15, source: "the instrument's L-BUCK-IN DCR, the same part as L-ISO-DM"}
+  p_buck:     {value: 1.256, source: "the instrument's buck input power at typical play (carrier/power-entry-instrument)"}
+  i_12:       {value: 0.248, source: "the instrument's 12 V loads at typical play (umbilical-current's derivation)"}
+  i_led:      {value: 0.195, source: "the LED row's swing: 0.195 A, every LED blanked to full white (the top of led-row-current); 0.367 A, the instrument's quiescent to its clamp-legal worst (sweep)"}
+  f_pwm:      {value: 2000.0, source: "the WS2815B-V1's PWM, 2 kHz scan, 4 kHz refresh [datasheets/led/WS2815B-V1.pdf p.1]; 200 Hz stands for a pattern that blinks the whole row (sweep)"}
+  t_ramp:     {value: 1.0e-3}
+  t_led:      {value: 30.0e-3, source: "the PWM starts once the rails, U-ISO and the instrument have settled"}
+  t_end:      {value: 90.0e-3}
+  t_win:      {value: 20.0e-3, source: "the window the ripple is read over: four periods at 200 Hz"}
+  t_step:     {value: 2.0e-6}
+  # --- the toggle
+  vto_rem:    {value: 1.6, source: "Q-REMOTE (2N7002K) gate threshold, 1.0 / 1.6 / 2.5 V at 1 mA [ds /tmp/parts/ds/2n7002k-diodes.pdf p.3]; onsemi's part is 1.0 to 2.3 V at 250 uA [ds /tmp/parts/ds/2n7002k-onsemi.pdf p.2] (vary)"}
+  kp_rem:     {value: 0.17, source: "its channel, fitted to ~2 ohm at V_GS 4.5 V [calc: 1 / (2 x (4.5 - 1.6))]"}
+  v_rem_off:  {value: 1.2, source: "U-ISO's Remote pin: OFF at 0 to 1.2 V [ds traco-thl15wi.pdf p.2]"}
+  t_on:       {value: 20.0e-3}
+  t_off:      {value: 80.0e-3}
+  t_end_oo:   {value: 0.9}
+  # --- gshift.cir
+  i_q:        {value: 0.212, source: "the instrument at rest [ADR 0005 load table]"}
+  i_swing:    {value: 0.195, source: "as i_led (sweep)"}
+  f_b:        {value: 2.0, source: "one breath 0 -> full -> 0 in 0.5 s [assumption]"}
+  iso:        {value: 1, source: "1 as built; 0 the comparison, the instrument's current returned in GND"}
+  t_gs:       {value: 1.0}
+  cent_uv:    {value: 833.0, source: "one cent at 1 V/octave [calc: 1 V / 1200]"}
+
+derived:
+  k_cm: "1.0 - v['l_leak'] / (2.0 * v['l_cm'])"
+  c_pre_e: "v['C-ISO-CER'] * v['k_bias']"
+  c_in_e: "v['C-ISO-CER'] * v['k_bias']"
+  c_outc_e: "v['C-ISO-OUTC'] * v['k_bias_out']"
+  i_in_op: "v['p_in_op'] / v['v_in_op']"
+  r_neg_op: "v['v_in_op']**2 / v['p_in_op']"
+  c_strip: "v['C-STRIP-BULK'] * v['n:C-STRIP-BULK']"
+  r_strip: "v['esr_strip'] / v['n:C-STRIP-BULK']"
+  i_other: "max(v['i_12'] - v['i_led'] * 0.5, 0.02)"
+  t_pwm: "1.0 / v['f_pwm']"
+  t_on_led: "0.5 / v['f_pwm'] - 1e-6"
+  t_w0: "v['t_end'] - v['t_win']"
+  t_rise_e: "1e-3 + 2e-3"
+  t_on_e: "v['t_on'] + 1e-5"
+  t_off_e: "v['t_off'] + 1e-5"
+
+vary:
+  r_psu:     {tol: [-0.8, 3.0]}
+  l_rib:     {tol: [-0.67, 2.33]}
+  r_ptc_iso: {tol: [-0.55, 1.27]}
+  l_cm:      {tol: [-0.5, 0.5]}
+  l_leak:    {tol: [-0.9, 2.0]}
+  r_cm_core: {tol: [-0.67, 1.0]}
+  c_cm_w:    {tol: [-0.4, 1.5]}
+  k_bias:    {tol: [-0.33, 0.67]}
+  esr_bulk:  {tol: [-0.67, 2.9]}
+  C-ISO-BULK: {tol: [-0.2, 0.2]}
+  l_y:       {tol: [0.0, 2.33]}
+  v_iso:     {tol: [-0.0225, 0.0225]}
+  C-ISO-OUT: {tol: [-0.2, 0.2]}
+  R-ISO-BLEED: {tol: from-value}
+  vto_rem:   {tol: [-0.375, 0.5625]}
+  t_ss:      {tol: [0.0, 2.0]}
+
+sims:
+  - name: input-filter
+    deck: isz.cir
+    vary: [r_psu, l_rib, r_ptc_iso, l_leak, k_bias, esr_bulk, C-ISO-BULK]
+    measures: [z_peak, f_peak, margin, hdr_uv_typ, hdr_uv_bound, rack_sw_pct, rack_2k_pct]
+    post:
+      z_peak: "peak(w['zmag'], 10, 2e6)"
+      f_peak: "argpeak(w['zmag'], 10, 2e6)"
+      margin: "p['r_neg_min'] / peak(w['zmag'], 10, 2e6)"
+      hdr_uv_typ: "1e6 * p['i_rip'] * peak(w['hdr'], 300e3, 420e3)"
+      hdr_uv_bound: "1e6 * p['i_rip_bound'] * peak(w['hdr'], 300e3, 420e3)"
+      rack_sw_pct: "peak(w['rack'], 300e3, 420e3)"
+      rack_2k_pct: "peak(w['rack'], 2e3, 4e3)"
+    asserts:
+      - expr: "min['margin'] > 6"
+        why: "the impedance U-ISO sees looking back into its filter and the rack stays more than 6 times (15 dB) under the least negative input resistance it can show (the fuse's highest limit at 21.5 V in), at every corner of the rack's impedance, PTC-ISO, the choke's unpublished leakage, the ceramics' bias and C-ISO-BULK's ESR: the converter cannot oscillate against its filter (Middlebrook)"
+      - expr: "max['hdr_uv_bound'] < 1000 and max['rack_sw_pct'] < 1"
+        why: "the converter's switching ripple at J-PWR-EURO: under 1 mV p-p across the rails even with the whole input current chopped at its pins (the bound), and under 1 % of it reaches the ribbon"
+  - name: led-pwm
+    deck: ledpwm.cir
+    vary: [r_psu, esr_bulk]
+    sweep: {f_pwm: [2000, 3000, 4000], i_led: [0.195, 0.367]}
+    measures: [hdr_mv, hp_mv, hn_mv, tap_mv, p12_mv, n12_mv, iso_mv, ins_mv, irack_ma, vin_min, grow]
+    post:
+      hdr_mv: "1e3 * (peak(w['hdr'], p['t_w0'], p['t_end']) - trough(w['hdr'], p['t_w0'], p['t_end']))"
+      hp_mv: "1e3 * (peak(w['hp'], p['t_w0'], p['t_end']) - trough(w['hp'], p['t_w0'], p['t_end']))"
+      hn_mv: "1e3 * (peak(w['hn'], p['t_w0'], p['t_end']) - trough(w['hn'], p['t_w0'], p['t_end']))"
+      tap_mv: "1e3 * (peak(w['tapp'], p['t_w0'], p['t_end']) - trough(w['tapp'], p['t_w0'], p['t_end']))"
+      p12_mv: "1e3 * (peak(w['p12'], p['t_w0'], p['t_end']) - trough(w['p12'], p['t_w0'], p['t_end']))"
+      n12_mv: "1e3 * (peak(w['n12'], p['t_w0'], p['t_end']) - trough(w['n12'], p['t_w0'], p['t_end']))"
+      iso_mv: "1e3 * (peak(w['iso'], p['t_w0'], p['t_end']) - trough(w['iso'], p['t_w0'], p['t_end']))"
+      ins_mv: "1e3 * (peak(w['ins'], p['t_w0'], p['t_end']) - trough(w['ins'], p['t_w0'], p['t_end']))"
+      irack_ma: "1e3 * (peak(w['irack'], p['t_w0'], p['t_end']) - trough(w['irack'], p['t_w0'], p['t_end']))"
+      vin_min: "trough(w['vin'], p['t_w0'], p['t_end'])"
+      # the ripple over the window's second half against its first: 1 is steady, more is growing
+      grow: "(peak(w['hdr'], p['t_end'] - p['t_win']/2, p['t_end']) - trough(w['hdr'], p['t_end'] - p['t_win']/2, p['t_end'])) / (peak(w['hdr'], p['t_w0'], p['t_end'] - p['t_win']/2) - trough(w['hdr'], p['t_w0'], p['t_end'] - p['t_win']/2))"
+    asserts:
+      - expr: "max['grow'] < 1.05 and min['vin_min'] > 21.0"
+        why: "with the converter's constant-power input in the loop the PWM's ripple is steady, not growing, and the converter's input stays above 21 V"
+      - expr: "max['hp_mv'] < 12 and max['hn_mv'] < 12 and max['p12_mv'] < 5 and max['n12_mv'] < 5"
+        why: "the LED row's 2-4 kHz PWM leaves under 12 mV p-p on each of the rack's rails at J-PWR-EURO and under 5 mV p-p on this module's own P12 and N12, with every LED in phase, the swing at its clamp-legal worst and the rack's supply at 0.2 ohm"
+  - name: led-pattern-200hz
+    # a pattern that blinks the whole row at 200 Hz: below every filter on this board, so
+    # the rack's own impedance is all there is
+    deck: ledpwm.cir
+    vary: [r_psu, esr_bulk]
+    set: {f_pwm: 200}
+    sweep: {i_led: [0.195, 0.367]}
+    measures: [hdr_mv, hp_mv, hn_mv, tap_mv, p12_mv, n12_mv, iso_mv, ins_mv, irack_ma, vin_min, grow]
+    post:
+      hdr_mv: "1e3 * (peak(w['hdr'], p['t_w0'], p['t_end']) - trough(w['hdr'], p['t_w0'], p['t_end']))"
+      hp_mv: "1e3 * (peak(w['hp'], p['t_w0'], p['t_end']) - trough(w['hp'], p['t_w0'], p['t_end']))"
+      hn_mv: "1e3 * (peak(w['hn'], p['t_w0'], p['t_end']) - trough(w['hn'], p['t_w0'], p['t_end']))"
+      tap_mv: "1e3 * (peak(w['tapp'], p['t_w0'], p['t_end']) - trough(w['tapp'], p['t_w0'], p['t_end']))"
+      p12_mv: "1e3 * (peak(w['p12'], p['t_w0'], p['t_end']) - trough(w['p12'], p['t_w0'], p['t_end']))"
+      n12_mv: "1e3 * (peak(w['n12'], p['t_w0'], p['t_end']) - trough(w['n12'], p['t_w0'], p['t_end']))"
+      iso_mv: "1e3 * (peak(w['iso'], p['t_w0'], p['t_end']) - trough(w['iso'], p['t_w0'], p['t_end']))"
+      ins_mv: "1e3 * (peak(w['ins'], p['t_w0'], p['t_end']) - trough(w['ins'], p['t_w0'], p['t_end']))"
+      irack_ma: "1e3 * (peak(w['irack'], p['t_w0'], p['t_end']) - trough(w['irack'], p['t_w0'], p['t_end']))"
+      vin_min: "trough(w['vin'], p['t_w0'], p['t_end'])"
+      # the ripple over the window's second half against its first: 1 is steady, more is growing
+      grow: "(peak(w['hdr'], p['t_end'] - p['t_win']/2, p['t_end']) - trough(w['hdr'], p['t_end'] - p['t_win']/2, p['t_end'])) / (peak(w['hdr'], p['t_w0'], p['t_end'] - p['t_win']/2) - trough(w['hdr'], p['t_w0'], p['t_end'] - p['t_win']/2))"
+    asserts:
+      - expr: "max['grow'] < 1.05 and min['vin_min'] > 21.0"
+        why: "with the converter's constant-power input in the loop the PWM's ripple is steady, not growing, and the converter's input stays above 21 V"
+      - expr: "max['hp_mv'] < 70 and max['p12_mv'] < 70"
+        why: "a 200 Hz pattern passes every filter here: the rack's rails and this module's P12 and N12 move by the input current's swing times the rack's own resistance - under 70 mV p-p with a 0.2 ohm supply at the clamp-legal worst swing, 15 mV at the nominal rack and the LEDs' own swing. GND does not move (ground-shift)"
+  - name: common-mode
+    deck: cm.cir
+    vary: [l_cm, r_cm_core, c_cm_w, l_y]
+    sweep: {c_iso: [1.0e-9, 1.5e-9]}
+    measures: [tie_pk, f_tie_pk, tie_sw, tie_100k, ribg_pk]
+    post:
+      tie_pk: "peak(w['tie'], 300e3, 30e6)"
+      f_tie_pk: "argpeak(w['tie'], 300e3, 30e6)"
+      tie_sw: "peak(w['tie'], 300e3, 420e3)"
+      tie_100k: "peak(w['tie'], 100e3, 300e3)"
+      ribg_pk: "peak(w['ribg'], 300e3, 30e6)"
+    asserts:
+      - expr: "max['tie_pk'] < 10 and max['tie_sw'] < 6"
+        why: "under 10 % of the converter's common-mode current crosses NT-ISO into GND anywhere from its lowest switching frequency to 30 MHz, and under 6 % at the fundamental, with either converter's barrier capacitance and the choke anywhere in its tolerance: C-ISO-Y takes the rest home beside the converter. Below 300 kHz, where the converter makes nothing, the share rises (tie_100k, recorded)"
+  - name: toggle
+    deck: onoff.cir
+    vary: [vto_rem, t_ss, v_iso]
+    measures: [v_before, remg_on, rem_off_v, v_run, t_start, i_feed_pk]
+    post: &tg
+      v_before: "peak(w['iso'], 0, p['t_on'])"
+      remg_on: "peak(w['remg'], p['t_on'] + 5e-3, p['t_off'])"
+      rem_off_v: "max(peak(w['rem'], 5e-3, p['t_on']), peak(w['rem'], p['t_off'] + 5e-3, p['t_end_oo']))"
+      v_run: "at(w['iso'], p['t_off'] - 1e-3)"
+      t_start: "cross(w['iso'], 0.9 * p['v_iso'], p['t_on']) - p['t_on']"
+      i_feed_pk: "peak(w['ifeed'], 0, p['t_end_oo'])"
+      t_clear: "cross(w['iso'], p['v_porf'], p['t_off']) - p['t_off']"
+    asserts:
+      - expr: "max['v_before'] < 0.1"
+        why: "with the lever LEFT the rack can come up and U-ISO never starts: Q-REMOTE has its Remote pin down before the input reaches the lockout"
+      - expr: "max['remg_on'] < 0.5 and max['rem_off_v'] < p['v_rem_off'] / 2"
+        why: "lever RIGHT, Q-REMOTE's gate sits under 0.5 V, half its lowest threshold, so the Remote pin is open (ON); lever LEFT, the pin is held under half of the 1.2 V the datasheet calls OFF"
+      - expr: "min['v_run'] > 11.7 and max['t_start'] < 0.04"
+        why: "U-ISO reaches its output within 40 ms of the lever"
+  - name: bleed
+    # the same run, read for the off time; the converter's own output capacitance is not
+    # published, so it is swept
+    deck: onoff.cir
+    vary: [v_iso, C-ISO-OUT, R-ISO-BLEED]
+    sweep: {c_uiso_out: [0.0, 47.0e-6, 150.0e-6]}
+    measures: [t_clear]
+    post: *tg
+    asserts:
+      - expr: "max['t_clear'] < 0.5"
+        why: "lever LEFT, ISO_12V falls under the fuse's lowest reset threshold within 0.5 s on R-ISO-BLEED alone, with C-ISO-OUT 20 % high, the output at the top of its tolerance and up to 150 uF more inside the converter: a latched fuse is cleared by half a second of OFF"
+  - name: ground-shift
+    deck: gshift.cir
+    vary: [r_psu]
+    sweep: {i_swing: [0.195, 0.367]}
+    measures: &gs_m [gnd_uv, cents, tie_ua, railp_mv, railn_mv]
+    post: &gs_p
+      gnd_uv: "1e6 * (peak(w['gnd'], 0, p['t_gs']) - trough(w['gnd'], 0, p['t_gs']))"
+      cents: "1e6 * (peak(w['gnd'], 0, p['t_gs']) - trough(w['gnd'], 0, p['t_gs'])) / p['cent_uv']"
+      tie_ua: "1e6 * max(abs(peak(w['itie'], 0, p['t_gs'])), abs(trough(w['itie'], 0, p['t_gs'])))"
+      railp_mv: "1e3 * (peak(w['railp'], 0, p['t_gs']) - trough(w['railp'], 0, p['t_gs']))"
+      railn_mv: "1e3 * (peak(w['railn'], 0, p['t_gs']) - trough(w['railn'], 0, p['t_gs']))"
+    asserts:
+      - expr: "max['cents'] < 0.001 and max['tie_ua'] < 1.0"
+        why: "ADR 0027: with U-ISO in the way the instrument's whole current swing moves the module's ground against the rack's by under a thousandth of a cent at 1 V/octave, and NT-ISO carries under 1 uA. What is left is the rails moving (railp_mv, railn_mv, recorded), which reaches the pitch jack only through the CV board's supply rejection"
+  - name: ground-shift-not-isolated
+    # THE COMPARISON, recorded: the same swing drawn from +12 V and returned in GND
+    deck: gshift.cir
+    set: {iso: 0}
+    vary: [r_psu]
+    sweep: {i_swing: [0.195, 0.367]}
+    measures: *gs_m
+    post: *gs_p

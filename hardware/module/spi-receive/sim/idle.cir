@@ -1,0 +1,48 @@
+* The link's static states, DC. The instrument's side hangs from its ground ig (v_goff
+* above GND) behind r_plug per conductor (1 mohm plugged, 1 Tohm not). Its pads hold the
+* idle levels when it is on (CS_MOD high, SCLK and MOSI low, through r_drv); when it is
+* off its 3V3 is at 0 V and its pads are open, so CS_MOD sees only R-CS-PULL-INST to that
+* dead rail (D-PAD stands for the pad's clamp to it). At the module: R-PU-CS to 3V3 (0 V
+* when the rack is off: then the rail is only R-3V3-BLEED to GND), R-SPI-PD on SCLK and MOSI, and U-RX's input leakage i_in drawn
+* in the direction that hurts each line (out of CS_MOD when it should be high, into it
+* when it should be low; into SCLK and MOSI).
+VGO ig 0 {{v_goff}}
+VI33 iv33 ig {{i_vdd}}
+* CS_MOD
+VPADC padc ig {{i_vdd}}
+SWC padc a on ig SWPAD
+VON on ig {{inst_on}}
+.model SWPAD SW(vt=0.5 ron={{r_drv}} roff=1e12)
+RPUI a iv33 {{R-CS-PULL-INST}}
+DPAD a iv33 DCL
+.model DCL D(is=1e-14 n=1)
+RSER a j {{R-SPI-SER}}
+RPLC j rx {{r_plug}}
+RPUM rx v33 {{R-PU-CS}}
+V33 v33x 0 {{i_v33}}
+R33 v33x v33 {{r_33src}}
+RRX rx cin {{R-RX}}
+ILC cin 0 {{i_leak_cs}}
+RCIN cin 0 1e12
+* SCLK (MOSI is the same network)
+VPADS pads ig 0
+SWS pads sa on ig SWPAD
+RSS sa sj {{R-SPI-SER}}
+RPLS sj srx {{r_plug}}
+RPS srx 0 {{R-SPI-PD}}
+RRS srx sin {{R-RX}}
+ILS 0 sin {{i_in}}
+RSIN sin 0 1e12
+.control
+op
+let cs_in = v(cin)
+let sclk_in = v(sin)
+let mosi_in = v(sin)
+let cs_pad = v(a) - v(ig)
+let i_cs = (v(rx) - v(j)) / {{r_plug}}
+let i_back = -i(V33)
+let v33_back = v(v33)
+print cs_in sclk_in mosi_in cs_pad i_cs i_back v33_back
+quit
+.endc
+.end

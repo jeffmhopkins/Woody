@@ -1,0 +1,56 @@
+* One DAC frame's edges, all three lines together: SCLK and MOSI as pair.cir, CS_MOD as
+* cs.cir. Mode 1 (CPOL 0, CPHA 1): SCLK idles low, MOSI changes on SCLK's rising edge,
+* the DAC80508 latches on the falling edge. At the pads:
+*   CS_MOD falls at fr_cs0; SCLK rises t_css later (rise 1), falls half a period after
+*   (fall 1), rises again (rise 2) and falls (fall 2, the frame's LAST falling edge);
+*   CS_MOD rises t_csh after fall 2, stays high t_csw, and falls for the next frame,
+*   whose first SCLK edge comes t_css after that (rise 3, fall 3).
+*   MOSI rises at rise 1 and falls at rise 2.
+* Two clock pulses stand for 24: the edges are what is measured, and each has settled
+* (pair-* and cs-edges hold that) long before the next.
+VGO ig 0 {{v_goff}}
+VS spad ig PWL(0 0 {{fr_r1}} 0 {{fr_r1e}} {{vdd}} {{fr_f1}} {{vdd}} {{fr_f1e}} 0 {{fr_r2}} 0 {{fr_r2e}} {{vdd}} {{fr_f2}} {{vdd}} {{fr_f2e}} 0 {{fr_r3}} 0 {{fr_r3e}} {{vdd}} {{fr_f3}} {{vdd}} {{fr_f3e}} 0)
+RDS spad sa {{r_drv}}
+CTSP sa ig {{c_tvs}}
+RSS sa sj {{R-SPI-SER}}
+CIS sj ig {{c_inst}}
+VM mpad ig PWL(0 0 {{fr_r1}} 0 {{fr_r1e}} {{vdd}} {{fr_r2}} {{vdd}} {{fr_r2e}} 0)
+RDM mpad ma {{r_drv}}
+CTMP ma ig {{c_tvs}}
+RSM ma mj {{R-SPI-SER}}
+CIM mj ig {{c_inst}}
+P1 sj mj ig srx mrx 0 PAIR
+.model PAIR CPL length={{len}} R={{r_per_m}} 0 {{r_per_m}} L={{l_s}} {{l_m}} {{l_s}} G=0 0 0 C={{c_s}} {{c_m}} {{c_s}}
+CMS srx 0 {{c_mod}}
+RPS srx 0 {{R-SPI-PD}}
+RRS srx sin {{R-RX}}
+CFS sin 0 {{C-RX}}
+CRS sin 0 {{c_rx}}
+CMM mrx 0 {{c_mod}}
+RPM mrx 0 {{R-SPI-PD}}
+RRM mrx min {{R-RX}}
+CFM min 0 {{C-RX}}
+CRM min 0 {{c_rx}}
+VPAD pad ig PWL(0 {{vdd}} {{fr_cs0}} {{vdd}} {{fr_cs0e}} 0 {{fr_csr}} 0 {{fr_csre}} {{vdd}} {{fr_csf}} {{vdd}} {{fr_csfe}} 0)
+RDRV pad a {{r_drv}}
+RPUI a iv33 {{R-CS-PULL-INST}}
+VI33 iv33 ig {{vdd}}
+CTVSP a ig {{c_tvs}}
+RSER a j {{R-SPI-SER}}
+CINST j ig {{c_inst}}
+P2 j ig rx 0 UMB
+.model UMB CPL length={{len}} R={{r_per_m}} L={{l_1}} G=0 C={{c_1}}
+CMOD rx 0 {{c_mod}}
+RPUM rx v33 {{R-PU-CS}}
+V33 v33 0 {{v33}}
+RRX rx cin {{R-RX}}
+CRXF cin 0 {{C-RX}}
+CRX cin 0 {{c_rx}}
+.control
+tran 50p {{fr_frame_end}}
+wrdata sin.dat v(sin)
+wrdata min.dat v(min)
+wrdata cin.dat v(cin)
+quit
+.endc
+.end

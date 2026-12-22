@@ -1,0 +1,21 @@
+# The rules for depends_on edges are in hardware/README.md,
+# "circuit.yaml and its depends_on edges".
+
+id: module/rail-entry
+title: Rail entry — the rack header, per-rail protection, and the 3.3 V logic supply
+last_reviewed: '2026-12-22'
+depends_on:
+- adr:0032
+- refdes:J-PWR-EURO
+- refdes:PTC-RAIL
+- refdes:PTC-ISO
+- refdes:D-RAIL
+- refdes:C-BULK-RAIL
+- refdes:U-REG-3V3
+- refdes:C-REG3-IN
+- refdes:C-REG3-OUT
+- refdes:R-3V3-BLEED
+- circuit:module/cv-supply
+- circuit:module/spi-receive
+- circuit:module/instrument-supply
+- circuit:module/umbilical-switch

@@ -1,0 +1,40 @@
+* The receiving network's differential response and its common-mode rejection, small-signal.
+* Two copies of RXNET in one deck: copy D is driven differentially (the sensor buffer moves,
+* the instrument's ground is the module's); copy C in common mode (the instrument's ground
+* moves against the module's, the sensor holding still on it). DAC_ZERO is a source behind
+* r_ref, with C-RX-REF at the pin. Written: gd = |BR_N0 / sensor| in dB, and
+* cmrr = (copy D's gain at 1 Hz) / (copy C's gain at f) in dB: what one volt of common
+* mode at f leaves at BR_N0 against what one volt of breath does in the pass band.
+VPOS pos 0 {{v_pos}}
+VNEG neg 0 {{v_neg}}
+VZD zd 0 {{v_zero}}
+RZD zd refd {{r_ref}}
+CZD refd 0 {{C-RX-REF}}
+VZC zc 0 {{v_zero}}
+RZC zc refc {{r_ref}}
+CZC refc 0 {{C-RX-REF}}
+VSD srcd 0 DC {{v_sensor}} AC 1
+XD srcd 0 refd outd pos neg rnd rpd cbd cad RXNET
+RLD outd 0 {{r_load_rx}}
+VCM igc 0 DC {{v_cm}} AC 1
+VSC srcc igc DC {{v_sensor}}
+XC srcc igc refc outc pos neg rnc rpc cbc cac RXNET
+RLC outc 0 {{r_load_rx}}
+.options rshunt=1e12
+.control
+op
+let brn0 = v(outd)
+let brn0_cm = v(outc)
+print brn0
+print brn0_cm
+ac dec 40 1 1meg
+let gd = db(v(outd))
+let g1 = vm(outd)[0]
+let cmrr = db(g1 / v(outc))
+let cmrr_net = db(g1 / (v(rpc) - v(rnc)))
+wrdata gd.dat gd
+wrdata cmrr.dat cmrr
+wrdata cmrrnet.dat cmrr_net
+quit
+.endc
+.end

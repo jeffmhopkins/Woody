@@ -1,0 +1,40 @@
+* The toggle, Q-REMOTE and U-ISO, on and off. The rack ramps up with the lever LEFT
+* (SW-POWER open); the lever goes RIGHT at t_on (closed: lugs 2-3) and LEFT again at
+* t_off. As netlisted: R-REM-PU and R-REM-PD from ISO_INP and ISO_INN to REM_G, C-REM,
+* SW-POWER from REM_G through R-REM-SER to ISO_INN, Q-REMOTE from U-ISO's Remote pin to
+* ISO_INN. U-ISO is uiso.inc; the input filter is rack.inc.
+* On the output: C-ISO-OUT, C-ISO-OUTC, R-ISO-BLEED and what the fuse leaves there when
+* it is LATCHED OFF and passing nothing - its own supply current and its UVLO divider
+* (r_fuse_q). That is the state the off time must clear: the output has to fall under the
+* fuse's power-on-reset threshold v_porf on the bleed alone.
+Vramp ramp 0 PWL(0 0 1m 0 {{t_rise_e}} 1)
+XR hp hn tapp tapn ramp RACK rpsu={{r_psu}} crack={{c_rack}} esrrack={{esr_rack}} rbus={{r_bus_rail}} rrib={{r_rib_rail}} lrib={{l_rib}}
+VPRB hp hpf 0
+XF hpf hn inp inn ISOFILT rptc={{r_ptc_iso}} cpre={{c_pre_e}} lcm={{l_cm}} kcm={{k_cm}} rcm={{r_cm_dcr}} rcore={{r_cm_core}} cw={{c_cm_w}} ldm={{L-ISO-DM}} rdm={{r_ldm}} cbulk={{C-ISO-BULK}} esrbulk={{esr_bulk}} cin={{c_in_e}}
+XU inp inn iso rtn rem UISO vnom={{v_iso}} eta={{eta}} inl={{i_nl}} tss={{t_ss}} ilim={{i_ocp}} rout={{r_out}} cin={{c_uiso_in}} cout={{c_uiso_out}}
+RTIE rtn 0 1m
+RPU inp remg {{R-REM-DIV}}
+RPD remg inn {{R-REM-DIV}}
+CREM remg inn {{C-REM}}
+SLEV remg swr lev 0 SLEVER
+VLEV lev 0 PWL(0 0 {{t_on}} 0 {{t_on_e}} 1 {{t_off}} 1 {{t_off_e}} 0)
+.model SLEVER SW(vt=0.5 vh=0.1 ron=0.05 roff=1e10)
+RSER swr inn {{R-REM-SER}}
+MQ rem remg inn inn QREM
+.model QREM NMOS(level=1 vto={{vto_rem}} kp={{kp_rem}})
+COUT iso co1 {{C-ISO-OUT}}
+RCOUT co1 rtn {{esr_out}}
+COUTC iso rtn {{c_outc_e}}
+RBL iso rtn {{R-ISO-BLEED}}
+RFQ iso rtn {{r_fuse_q}}
+.options method=gear rshunt=1e10
+.control
+tran 20u {{t_end_oo}} 0 20u
+wrdata iso.dat v(iso) - v(rtn)
+wrdata remg.dat v(remg) - v(inn)
+wrdata rem.dat v(rem) - v(inn)
+wrdata vin.dat v(inp) - v(inn)
+wrdata ifeed.dat i(VPRB)
+quit
+.endc
+.end

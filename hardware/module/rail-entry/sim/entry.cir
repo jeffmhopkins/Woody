@@ -1,0 +1,53 @@
+* The three branches from J-PWR-EURO, DC, as netlisted: +12 V through PTC-P12 and D-P12
+* to P12 (the CV board's draw i_pos and U-REG-3V3's, a current); -12 V through PTC-N12 and
+* D-N12 to N12 (i_neg); and the converter's feed, +12 V through PTC-ISO and D-ISO to
+* ISO_FEED, on through L-CM-ISO's winding and L-ISO-DM (r_filt, instrument-supply's
+* parts) to U-ISO's +Vin, returning from its -Vin through the choke's other winding
+* (r_cm) to the -12 V pins. U-ISO is a current i_iso while its input is the right way
+* round and a diode (its input stage's body diode, with C-ISO-BULK across it) when it is
+* not. Each SS14 has its reverse leakage across it (r_leak), and each analog rail the
+* clamp its loads' substrate diodes make to GND. The rack is two sources behind the ribbon's resistance; k_rev = -1 swaps them (a
+* ribbon on the header a row off or turned, +12 V on the -12 V pins and the reverse).
+VP busp 0 {{v_p_eff}}
+VN busn 0 {{v_n_eff}}
+RRP busp hp {{r_rib_rail}}
+RRN busn hn {{r_rib_rail}}
+RPTCP hp p12f {{r_ptc_rail}}
+D1 p12f p12 DSS14
+RK1 p12f p12 {{r_leak}}
+DL1 0 p12 DBD
+BLP p12 0 I = {{i_pos}} * min(1, max(V(p12), 0) / 5)
+RLP p12 0 1e7
+RPTCN hn n12f {{r_ptc_rail}}
+D3 n12 n12f DSS14
+RK3 n12 n12f {{r_leak}}
+DL3 n12 0 DBD
+BLN 0 n12 I = {{i_neg}} * min(1, max(-V(n12), 0) / 5)
+RLN n12 0 1e7
+RPTCI hp isof {{r_ptc_iso}}
+D2 isof feed DSS14
+RK2 isof feed {{r_leak}}
+RFILT feed inp {{r_filt}}
+RCM inn hn {{r_cm}}
+BISO inp inn I = {{i_iso}} * min(1, max(V(inp,inn), 0) / 9)
+DBODY inn inp DBD
+RISO inp inn 1e7
+.model DSS14 D(Is={{d_is}} N={{d_n}} Rs={{d_rs}} BV=40 IBV=1m)
+.model DBD D(Is=1e-12 N=1)
+.options rshunt=1e10
+.control
+op
+let p12 = v(p12)
+let n12 = v(n12)
+let v_iso_in = v(inp) - v(inn)
+let feed_drop = v(busp) - v(busn) - (v(inp) - v(inn))
+let v_d_iso = v(isof) - v(feed)
+let v_d_p12 = v(p12f) - v(p12)
+let v_d_n12 = v(n12) - v(n12f)
+let i_rack_p = -i(VP)
+let i_rack_n = i(VN)
+let p_ptc_iso = (v(hp) - v(isof)) * (v(hp) - v(isof)) / {{r_ptc_iso}}
+print p12 n12 v_iso_in feed_drop v_d_iso v_d_p12 v_d_n12 i_rack_p i_rack_n p_ptc_iso
+quit
+.endc
+.end

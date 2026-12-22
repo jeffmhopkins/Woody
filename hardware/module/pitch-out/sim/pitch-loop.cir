@@ -1,0 +1,42 @@
+* Pitch output, loop gain. The stage inline (pitch-out.lib's lines) with the loop broken at
+* the amplifier's (-) input by THE STATED BREAK (b) (tools/sim.py), voltage injection: VINJ
+* sits between the feedback node m and the (-) input, T = -V(m)/V(inm). Break (a)'s 1 GH
+* inductor finds no operating point on this stage (gmin and source stepping both fail). (b)
+* holds where the network's impedance at m is far below the input's: m sees R1 || R2, 5 kohm,
+* and C-FB-PITCH, against the amplifier's picofarads - a factor of 30 at 1 MHz, where the
+* loop has already crossed. Both feedback paths - C-FB-PITCH from the output and R2 from the
+* jack - meet at m, so this is the whole loop.
+VPOS pos 0 {{v_pos}}
+VNEG neg 0 {{v_neg}}
+VREF vref 0 {{v_ref}}
+VD dac 0 {{v_dac0}}
+RVI vref vp {{R-VREF-IN}}
+CVI vp 0 {{C-VREF-IN}}
+XBUF vp vbuf pos neg vbuf OPAx197
+RAA dac pp {{R-AA-PITCH}}
+CAA pp 0 {{C-AA-PITCH}}
+R1 vbuf m {{r_1}}
+R2 m jack {{r_2}}
+CF amp m {{C-FB-PITCH}}
+XAMP pp inm pos neg amp OPAx197
+RISO amp jack {{R-ISO-PITCH}}
+CJ jack 0 {{C-JACK-PITCH}}
+CESD jack 0 {{c_esd}}
+RESD jack 0 {{r_esd}}
+RL jack 0 {{r_load}}
+CL jack 0 {{c_load_f}}
+VINJ inm m DC 0 AC 1
+* gminsteps=100 and NO rshunt: for an .ac operating point on this stage ngspice's default
+* gmin stepping fails with or without rshunt, and spice3's (gminsteps=100) fails with it;
+* without it spice3's finds the jack at 0 V and VREF_BUF at 2.500 V (2026-12-22)
+.options method=gear gminsteps=100
+.control
+ac dec 100 1 100meg
+let t = -v(m)/v(inm)
+let tdb = db(t)
+let tph = 180/pi*cph(t)
+wrdata tdb.dat tdb
+wrdata tph.dat tph
+quit
+.endc
+.end

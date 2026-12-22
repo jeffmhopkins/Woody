@@ -1,0 +1,146 @@
+# HAND-WRITTEN: this circuit has no KiCad sheet yet. Once it has one
+# (tools/sch.py build), this file is exported from it and must not be edited.
+
+circuit: module/breath-shape
+title: Breath gain, curve, offset and output
+page: breath-shape.md
+ports:
+  BR_N0: {dir: in, from: module/breath-receive}
+  VREF_BUF: {dir: in, from: module/pitch-out}
+  P12A: {dir: in, from: module/cv-supply}
+  N12A: {dir: in, from: module/cv-supply}
+  GND: {dir: ref, from: module/rail-entry}
+components:
+  U-QC:
+    value: OPA4197IDR
+    pins: [OUTA, INA-, INA+, V+, INB+, INB-, OUTB, OUTC, INC-, INC+, V-, IND+, IND-, OUTD]
+    note: "SOIC-14 pins 1-14 in that order [ds OPA2197.pdf p.4]. Section A is the gain stage, B the squarer, C the log mix, D the offset stage"
+  C-DEC-QC-P: {of: C-DEC-100N, value: 100nF, pins: [1, 2], note: "U-QC pin 4 to GND"}
+  C-DEC-QC-N: {of: C-DEC-100N, value: 100nF, pins: [1, 2], note: "U-QC pin 11 to GND"}
+  U-REF5:
+    of: U-QA
+    section: C
+    value: OPA4197IDR
+    pins: [IN+, IN-, OUT]
+    rails: [P12A, N12A]
+    note: "U-QA section C: SOIC-14 pins 10 (IN+), 9 (IN-), 8 (OUT) [ds OPA2197.pdf p.4]. The package, its rails and its decouplers are module/pitch-out's"
+  U-OUT:
+    of: U-QA
+    section: D
+    value: OPA4197IDR
+    pins: [IN+, IN-, OUT]
+    rails: [P12A, N12A]
+    note: "U-QA section D: SOIC-14 pins 12 (IN+), 13 (IN-), 14 (OUT)"
+  # --- REF5 = 2 x VREF_BUF
+  R-REF5-IN: {value: 100k 1%, pins: [1, 2], note: "VREF_BUF to U-REF5's (+) input"}
+  C-REF5-IN: {of: C-C0G-100N, value: 100nF 5%, pins: [1, 2], note: "U-REF5's (+) input to GND. C0G"}
+  R-REF5-G: {of: R-10K-01, value: 10k 0.1%, pins: [1, 2], note: "U-REF5's (-) input to GND"}
+  R-REF5-FB: {of: R-10K-01, value: 10k 0.1%, pins: [1, 2], note: "REF5 to U-REF5's (-) input"}
+  # --- gain
+  R-BR-FILT: {value: 392R 1%, pins: [1, 2], note: "BR_N0 to the top of POT-GAIN. With C-BR-FILT it keeps the in-amp's output noise above 27 kHz out of the chain"}
+  C-BR-FILT: {value: 15nF 5%, pins: [1, 2], note: "top of POT-GAIN to GND. C0G. R x C must stay above 5 us for the AD8226 [ds ADI-AD8226.pdf p.24]"}
+  POT-GAIN:
+    value: 50k linear
+    pins: [CW, W, CCW]
+    note: "R0904N-B50K. A DIVIDER, NOT A RHEOSTAT: CW end on GAIN_TOP, CCW end on GAIN_FLOOR, wiper to U-QC's INA+ and nowhere else, so the wiper carries no current. Clockwise is more gain"
+  R-GAIN-PAR: {of: R-10K-1, value: 10k 1%, pins: [1, 2], note: "across POT-GAIN's track: the gain range is this resistor's, and the pot's 20 % moves the low end by 3 %"}
+  R-GAIN-FLOOR: {value: 2.61k 1%, pins: [1, 2], note: "GAIN_FLOOR to GND: sets the counter-clockwise gain to x1"}
+  R-GAIN-W: {of: R-1M, value: 1M 5%, pins: [1, 2], note: "wiper to GAIN_FLOOR: a lifted wiper falls to least gain"}
+  R-GAIN-G: {of: R-10K-1, value: 10k 1%, pins: [1, 2], note: "U-QC INA- to GND"}
+  R-GAIN-FB: {value: 34k 1%, pins: [1, 2], note: "BR_N to U-QC INA-"}
+  D-GAIN-A: {of: D-SHAPE, value: 1N4148W, pins: [A, K], note: "BR_N (A) to GAIN_MID (K): the loop diode nearer BR_N"}
+  D-GAIN-B: {of: D-SHAPE, value: 1N4148W, pins: [A, K], note: "GAIN_MID (A) to U-QC OUTA (K)"}
+  # --- squarer
+  R-SQ-LIN: {value: 75k 0.1%, pins: [1, 2], note: "BR_N to SQ_SUM: the first chord"}
+  R-SQ-FB: {of: R-10K-01, value: 10k 0.1%, pins: [1, 2]}
+  C-SQ-FB: {of: C-C0G-100P, value: 100pF 5%, pins: [1, 2], note: "across R-SQ-FB. C0G"}
+  R-SQ-A1: {of: R-17K8-01, value: 17.8k 0.1%, pins: [1, 2], note: "GAIN_MID to SQ_K1"}
+  R-SQ-B1: {value: 84.5k 0.1%, pins: [1, 2], note: "SQ_K1 to REF5"}
+  D-SQ-1: {of: D-SHAPE, value: 1N4148W, pins: [A, K], note: "SQ_SUM (A) to SQ_K1 (K)"}
+  R-SQ-A2: {of: R-17K8-01, value: 17.8k 0.1%, pins: [1, 2], note: "GAIN_OA to SQ_K2"}
+  R-SQ-B2: {value: 31.6k 0.1%, pins: [1, 2], note: "SQ_K2 to REF5"}
+  D-SQ-2: {of: D-SHAPE, value: 1N4148W, pins: [A, K], note: "SQ_SUM (A) to SQ_K2 (K)"}
+  R-SQ-A3: {value: 15.8k 0.1%, pins: [1, 2], note: "GAIN_OA to SQ_K3"}
+  R-SQ-B3: {value: 18.7k 0.1%, pins: [1, 2], note: "SQ_K3 to REF5"}
+  D-SQ-3: {of: D-SHAPE, value: 1N4148W, pins: [A, K], note: "SQ_SUM (A) to SQ_K3 (K)"}
+  # --- log mix and the curve pot
+  R-LOG-N: {of: R-10K-01, value: 10k 0.1%, pins: [1, 2], note: "BR_N to LOG_SUM: gain -2"}
+  R-LOG-S: {of: R-20K-01, value: 20k 0.1%, pins: [1, 2], note: "SQ to LOG_SUM: gain -1"}
+  R-LOG-FB: {of: R-20K-01, value: 20k 0.1%, pins: [1, 2]}
+  C-LOG-FB: {of: C-C0G-100P, value: 100pF 5%, pins: [1, 2], note: "across R-LOG-FB. C0G"}
+  POT-RESP:
+    value: 50k linear
+    pins: [CW, W, CCW]
+    note: "RV09AF-40-25B-B50K-0C, centre detent. CW end on SQ (exponential), CCW end on LOG (logarithmic), wiper to U-OUT's (+) input: the wiper carries no current"
+  R-CURVE-CW: {of: R-2M2, value: 2.2M 5%, pins: [1, 2], note: "wiper to SQ. With R-CURVE-CCW a lifted wiper rests at the linear law"}
+  R-CURVE-CCW: {of: R-2M2, value: 2.2M 5%, pins: [1, 2], note: "wiper to LOG"}
+  C-CURVE-W: {of: C-C0G-100P, value: 100pF 5%, pins: [1, 2], note: "wiper to GND at U-OUT's (+) input. C0G"}
+  # --- offset
+  POT-OFFSET:
+    value: 10k linear
+    pins: [CW, W, CCW]
+    note: "R0904N-B10K. CW END ON GND, CCW end on REF5, wiper to U-QC's IND+: the stage after it subtracts, so clockwise is positive at the jack"
+  C-OFF-W: {of: C-C0G-100N, value: 100nF 5%, pins: [1, 2], note: "wiper to GND. C0G. Holds the wiper through a lift and takes REF5's and the track's noise out of the offset"}
+  R-OFF-G: {of: R-10K-01, value: 10k 0.1%, pins: [1, 2], note: "REF5 to OFF_SUM"}
+  R-OFF-FB: {of: R-10K-01, value: 10k 0.1%, pins: [1, 2], note: "OFF to OFF_SUM"}
+  C-OFF-FB: {of: C-C0G-100N, value: 100nF 5%, pins: [1, 2], note: "across R-OFF-FB. C0G"}
+  # --- output
+  R-OUT-G: {of: R-20K-01, value: 20k 0.1%, pins: [1, 2], note: "OFF to OUT_SUM"}
+  R-OUT-FB: {of: R-20K-01, value: 20k 0.1%, pins: [1, 2], note: "BREATH_AMP to OUT_SUM"}
+  C-OUT-FB: {of: C-C0G-100P, value: 100pF 5%, pins: [1, 2], note: "across R-OUT-FB. C0G"}
+  R-OUT-BREATH: {of: R-OUT-CV, value: 1k 1%, pins: [1, 2], note: "amplifier output to the jack tip, outside the loop"}
+  C-JACK-BREATH: {of: C-JACK-CV, value: 1nF, pins: [1, 2], note: "tip to sleeve at the jack. C0G"}
+  D-ESD-BREATH: {of: D-ESD-CV, value: PESD15VL1BA, pins: [1, 2], note: "tip to sleeve at the jack, bidirectional"}
+  J-BREATH:
+    of: J-CV
+    value: PJ398SM
+    pins: [TIP, TN, SLEEVE]
+    note: "TN, the tip-normal switch contact, is left open"
+nets:
+  BR_N0: [{port: BR_N0}, R-BR-FILT.1]
+  GAIN_TOP: [R-BR-FILT.2, C-BR-FILT.1, POT-GAIN.CW, R-GAIN-PAR.1]
+  GAIN_FLOOR: [POT-GAIN.CCW, R-GAIN-PAR.2, R-GAIN-FLOOR.1, R-GAIN-W.2]
+  GAIN_W: [POT-GAIN.W, R-GAIN-W.1, U-QC.INA+]
+  GAIN_FB: [R-GAIN-G.1, R-GAIN-FB.2, U-QC.INA-]
+  GAIN_OA: [U-QC.OUTA, D-GAIN-B.K, R-SQ-A2.1, R-SQ-A3.1]
+  GAIN_MID: [D-GAIN-A.K, D-GAIN-B.A, R-SQ-A1.1]
+  BR_N: [D-GAIN-A.A, R-GAIN-FB.1, R-SQ-LIN.1, R-LOG-N.1]
+  SQ_SUM: [R-SQ-LIN.2, R-SQ-FB.1, C-SQ-FB.1, D-SQ-1.A, D-SQ-2.A, D-SQ-3.A, U-QC.INB-]
+  SQ_K1: [R-SQ-A1.2, R-SQ-B1.1, D-SQ-1.K]
+  SQ_K2: [R-SQ-A2.2, R-SQ-B2.1, D-SQ-2.K]
+  SQ_K3: [R-SQ-A3.2, R-SQ-B3.1, D-SQ-3.K]
+  SQ: [U-QC.OUTB, R-SQ-FB.2, C-SQ-FB.2, R-LOG-S.1, POT-RESP.CW, R-CURVE-CW.2]
+  LOG_SUM: [R-LOG-N.2, R-LOG-S.2, R-LOG-FB.1, C-LOG-FB.1, U-QC.INC-]
+  LOG: [U-QC.OUTC, R-LOG-FB.2, C-LOG-FB.2, POT-RESP.CCW, R-CURVE-CCW.2]
+  CURVE_W: [POT-RESP.W, R-CURVE-CW.1, R-CURVE-CCW.1, C-CURVE-W.1, U-OUT.IN+]
+  VREF_BUF: [{port: VREF_BUF}, R-REF5-IN.1]
+  REF5_P: [R-REF5-IN.2, C-REF5-IN.1, U-REF5.IN+]
+  REF5_M: [R-REF5-G.1, R-REF5-FB.1, U-REF5.IN-]
+  REF5: [U-REF5.OUT, R-REF5-FB.2, R-SQ-B1.2, R-SQ-B2.2, R-SQ-B3.2, POT-OFFSET.CCW, R-OFF-G.1]
+  OFF_W: [POT-OFFSET.W, C-OFF-W.1, U-QC.IND+]
+  OFF_SUM: [R-OFF-G.2, R-OFF-FB.1, C-OFF-FB.1, U-QC.IND-]
+  OFF: [U-QC.OUTD, R-OFF-FB.2, C-OFF-FB.2, R-OUT-G.1]
+  OUT_SUM: [R-OUT-G.2, R-OUT-FB.1, C-OUT-FB.1, U-OUT.IN-]
+  BREATH_AMP: [U-OUT.OUT, R-OUT-FB.2, C-OUT-FB.2, R-OUT-BREATH.1]
+  BREATH_OUT: [R-OUT-BREATH.2, C-JACK-BREATH.1, D-ESD-BREATH.1, J-BREATH.TIP]
+  BREATH_TN: [J-BREATH.TN]
+  P12A: [{port: P12A}, U-QC.V+, C-DEC-QC-P.1]
+  N12A: [{port: N12A}, U-QC.V-, C-DEC-QC-N.1]
+  GND:
+    - {port: GND}
+    - C-DEC-QC-P.2
+    - C-DEC-QC-N.2
+    - C-REF5-IN.2
+    - R-REF5-G.2
+    - C-BR-FILT.2
+    - R-GAIN-FLOOR.2
+    - R-GAIN-G.2
+    - U-QC.INB+
+    - U-QC.INC+
+    - C-CURVE-W.2
+    - POT-OFFSET.CW
+    - C-OFF-W.2
+    - C-JACK-BREATH.2
+    - D-ESD-BREATH.2
+    - J-BREATH.SLEEVE
+external_endpoints: [BREATH_TN]

@@ -1,0 +1,46 @@
+* The whole breath chain, small-signal: the sensor buffer through the cable pair and the
+* receiving network (breath-receive's rxnet.lib and its behavioural U-INAMP), BR_N0, and
+* this circuit to the jack, about the operating point v_sensor with DAC_ZERO at v_zero.
+* Written: the jack's DC level, and g = |jack / sensor| in dB.
+VPOS pos 0 {{v_pos}}
+VNEG neg 0 {{v_neg}}
+VBUF vbuf 0 {{v_refbuf}}
+VZ ref 0 {{v_zero}}
+VS src 0 DC {{v_sensor}} AC 1
+XN src 0 ref brn0 pos neg rxn rxp cb ca RXNET
+* OPA HERE IS BEHAVIOURAL: an AC
+* analysis needs an operating point, and ngspice 42 does not find this circuit's on TI's
+* model (hold.cir). The chain's corner is the receiving network's and R-BR-FILT's, two
+* decades under the amplifiers'; chain-step.cir is the same question on TI's model.
+* THE BEHAVIOURAL AMPLIFIER: a transconductance gm_oa into 1 nF (gain-bandwidth gbw), its
+* current limited to i_slew_oa (the slew rate), r_b_oa across the capacitor for the DC gain
+* a_ol, two diodes holding that node inside +-v_lim (so a saturated stage comes straight
+* back), a unity buffer and r_oa of output resistance.
+.subckt OPA inp inn vp vn out
+RX inpx inp 1m noisy=0
+BG 0 b I = max(min({{gm_oa}} * (v(inpx) - v(inn)), {{i_slew_oa}}), -{{i_slew_oa}})
+RB b 0 {{r_b_oa}} noisy=0
+CB b 0 1n
+DH b hi DLIM
+DL lo b DLIM
+VH hi 0 {{v_lim_d}}
+VL lo 0 -{{v_lim_d}}
+EO o 0 b 0 1
+RO o out {{r_oa}} noisy=0
+.ends
+XSH brn0 vbuf pos neg jack n sq lg w off amp ref5 oa top SHAPE
+RL jack 0 {{r_load}}
+.model DLIM D(IS=1e-12 N=1)
+.options rshunt=1e12 temp={{temp_c}}
+.control
+op
+let jack_dc = v(jack)
+let x_dc = -v(n)
+print jack_dc
+print x_dc
+ac dec 40 1 1meg
+let g = db(v(jack))
+wrdata g.dat g
+quit
+.endc
+.end

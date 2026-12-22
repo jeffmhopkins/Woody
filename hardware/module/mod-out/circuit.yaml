@@ -1,0 +1,22 @@
+# The rules for depends_on edges are in hardware/README.md,
+# "circuit.yaml and its depends_on edges".
+
+id: module/mod-out
+title: Mod outputs — four bipolar CV amplifiers
+last_reviewed: '2026-12-21'
+depends_on:
+- adr:0032
+- fig:mod-jack-range
+- fig:mod-transfer
+- refdes:U-QB
+- refdes:R-MOD-30K
+- refdes:R-MOD-120K
+- refdes:C-FB-MOD
+- refdes:R-OUT-CV
+- refdes:C-JACK-CV
+- refdes:D-ESD-CV
+- refdes:J-CV
+- refdes:C-DEC-100N
+- circuit:module/dac
+- circuit:module/cv-supply
+- circuit:module/pitch-out

@@ -1,0 +1,95 @@
+# Hand-written first netlist (tooling.md, "a new circuit starts as a hand-written
+# netlist.yaml"); becomes the export of instrument-supply.kicad_sch once tools/sch.py
+# build has made the sheet.
+
+circuit: module/instrument-supply
+title: Instrument supply - isolated 24 V to 12 V converter, its input filter and the power toggle
+page: instrument-supply.md
+ports:
+  ISO_FEED: {dir: in, from: module/rail-entry}
+  N12_BUS: {dir: in, from: module/rail-entry}
+  ISO_12V: {dir: out, to: module/umbilical-switch}
+  ISO_RTN: {dir: ref}
+components:
+  C-ISO-PRE:
+    of: C-ISO-CER
+    value: 4.7uF
+    pins: [1, 2]
+    note: "Rack side of L-CM-ISO, across the pair"
+  C-ISO-IN:
+    of: C-ISO-CER
+    value: 4.7uF
+    pins: [1, 2]
+    note: "At U-ISO's input pins 1 and 2, the shortest loop on the board"
+  L-CM-ISO:
+    value: SRF0905-102Y
+    pins: [1, 2, 3, 4]
+    note: "Windings 1-4 and 2-3, dots at 1 and 2 [ds bourns-srf0905.pdf p.1]: both dotted ends on the rack side"
+  L-ISO-DM:
+    value: 22uH
+    pins: [1, 2]
+  C-ISO-BULK:
+    value: 100uF
+    pins: ['+', '-']
+    note: "AN ELECTROLYTIC, NEVER A CERAMIC: its ESR is the input filter's damping. 50 V: it sits across both rails"
+  C-ISO-Y:
+    value: 100nF
+    pins: [1, 2]
+    note: "ISO_RTN to ISO_INP beside U-ISO, on the leg PTC-ISO protects"
+  U-ISO:
+    value: THL 15-2412WI
+    pins: [VIN_P, VIN_N, VOUT_P, TRIM, VOUT_N, REMOTE]
+    note: "Pin 1 +Vin, 2 -Vin, 3 +Vout, 4 Trim, 5 -Vout, 6 Remote On/Off [ds traco-thl15wi.pdf p.4]. Trim is left open (12 V nominal). The metal case is on no pin; no copper under the body on the component side"
+  C-ISO-OUT:
+    value: 100uF
+    pins: ['+', '-']
+  C-ISO-OUTC:
+    value: 10uF
+    pins: [1, 2]
+  R-ISO-BLEED:
+    value: 1k2 1%
+    pins: [1, 2]
+  Q-REMOTE:
+    value: 2N7002K
+    pins: [G, S, D]
+  R-REM-PU:
+    of: R-REM-DIV
+    value: 100k 1%
+    pins: [1, 2]
+  R-REM-PD:
+    of: R-REM-DIV
+    value: 100k 1%
+    pins: [1, 2]
+  R-REM-SER:
+    value: 1k 1%
+    pins: [1, 2]
+  C-REM:
+    value: 1nF
+    pins: [1, 2]
+  SW-POWER:
+    value: NKK M2011SD4G01
+    pins: [COM, 'NO']
+    note: "Panel toggle, wired: lug 2 (COM) to pad W-SW-A on REM_G, lug 3 to pad W-SW-B on SW_RTN. Lever RIGHT closes 2-3 = ON"
+  W-SW-A:
+    of: W-SW
+    value: wire pad
+    pins: [1]
+    note: "SW-POWER lug 2 (COM), the centre lug"
+  W-SW-B:
+    of: W-SW
+    value: wire pad
+    pins: [1]
+    note: "SW-POWER lug 3"
+nets:
+  ISO_FEED: [{port: ISO_FEED}, C-ISO-PRE.1, L-CM-ISO.1]
+  N12_BUS: [{port: N12_BUS}, C-ISO-PRE.2, L-CM-ISO.2]
+  ISO_CMP: [L-CM-ISO.4, L-ISO-DM.1]
+  ISO_INP: [L-ISO-DM.2, C-ISO-BULK.+, C-ISO-IN.1, U-ISO.VIN_P, C-ISO-Y.2, R-REM-PU.1]
+  ISO_INN: [L-CM-ISO.3, C-ISO-BULK.-, C-ISO-IN.2, U-ISO.VIN_N, Q-REMOTE.S, R-REM-PD.2, R-REM-SER.2, C-REM.2]
+  ISO_12V: [{port: ISO_12V}, U-ISO.VOUT_P, C-ISO-OUT.+, C-ISO-OUTC.1, R-ISO-BLEED.1]
+  ISO_RTN: [{port: ISO_RTN}, U-ISO.VOUT_N, C-ISO-OUT.-, C-ISO-OUTC.2, R-ISO-BLEED.2, C-ISO-Y.1]
+  REMOTE: [U-ISO.REMOTE, Q-REMOTE.D]
+  REM_G: [Q-REMOTE.G, R-REM-PU.2, R-REM-PD.1, C-REM.1, SW-POWER.COM, W-SW-A.1]
+  SW_RTN: [SW-POWER.NO, R-REM-SER.1, W-SW-B.1]
+  ISO_TRIM: [U-ISO.TRIM]
+external_endpoints: [ISO_TRIM]

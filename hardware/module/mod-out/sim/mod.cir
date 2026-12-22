@@ -1,0 +1,95 @@
+* The four mod outputs as netlisted, with the pitch output beside them on the same rails:
+* each DAC channel (a source behind the DAC's DC output impedance, r_dac) through its
+* R-IN-MOD into its section of U-QB, R-FB-MOD and C-FB-MOD from that section's output,
+* R-OUT-MOD to the jack tip, C-JACK-MOD and D-ESD-MOD (its capacitance) at the tip, the
+* jack's load; the four (+) inputs on MOD_TAP, DAC_MODREF through R-TAP-TOP against
+* R-TAP-BOT with C-TAP. TI's OPAx197 model for all four sections.
+* THE RAILS ARE CV-SUPPLY'S: v_pos and v_neg behind R-FILT-P12 and R-FILT-N12 with the four
+* C-BULK capacitors at c_bulk_f of their marked value, so a load step on the mods moves the
+* rail the pitch amplifier runs from. The pitch output is pitch-out.lib, holding v_pitch.
+* Channel 1's DAC steps v_a0 to v_a1 at t_step; channels 2-4 step v_b0 to v_b1 at the same
+* instant. Each jack drives r_j1 (channel 1) or r_j (2-4) to ground, and c_load on channel 1.
+* At t_x channel 1's jack is joined to v_ext through r_ext (S1: a short, or another output).
+VPOSS poss 0 {{v_pos}}
+VNEGS negs 0 {{v_neg}}
+RFP poss pos {{R-FILT-P12}}
+RFN negs neg {{R-FILT-N12}}
+CBP1 pos 0 {{c_bulk_e}}
+CBP2 pos 0 {{c_bulk_e}}
+CBN1 neg 0 {{c_bulk_e}}
+CBN2 neg 0 {{c_bulk_e}}
+* the DAC's reference and the pitch output
+VREF vref 0 {{v_ref}}
+VPD dacp 0 {{v_pitch}}
+XP vref dacp pos neg pj pa pb PITCHOUT
+RPL pj 0 {{r_load}}
+* MOD_TAP
+VMR dacr 0 {{v_modref}}
+RDR dacr dacrx {{r_dac}}
+RTT dacrx tap {{R-TAP-TOP}}
+RTB tap 0 {{R-TAP-BOT}}
+CT tap 0 {{C-TAP}}
+* the DAC channels
+VA daca 0 PWL(0 {{v_a0}} {{t_step}} {{v_a0}} {{t_step_e}} {{v_a1}})
+VB dacb 0 PWL(0 {{v_b0}} {{t_step}} {{v_b0}} {{t_step_e}} {{v_b1}})
+RDA daca d1 {{r_dac}}
+RDB2 dacb d2 {{r_dac}}
+RDB3 dacb d3 {{r_dac}}
+RDB4 dacb d4 {{r_dac}}
+* channel 1 (U-QB section A)
+RI1 d1 m1 {{R-IN-MOD1}}
+RF1 m1 o1 {{R-FB-MOD1}}
+CF1 m1 o1 {{C-FB-MOD1}}
+X1 tap m1 pos neg o1 OPAx197
+RO1 o1 j1 {{R-OUT-MOD1}}
+CJ1 j1 0 {{C-JACK-MOD1}}
+CE1 j1 0 {{c_esd}}
+RL1 j1 0 {{r_j1}}
+* channel 2 (U-QB section B)
+RI2 d2 m2 {{R-IN-MOD2}}
+RF2 m2 o2 {{R-FB-MOD2}}
+CF2 m2 o2 {{C-FB-MOD2}}
+X2 tap m2 pos neg o2 OPAx197
+RO2 o2 j2 {{R-OUT-MOD2}}
+CJ2 j2 0 {{C-JACK-MOD2}}
+CE2 j2 0 {{c_esd}}
+RL2 j2 0 {{r_j}}
+* channel 3 (U-QB section C)
+RI3 d3 m3 {{R-IN-MOD3}}
+RF3 m3 o3 {{R-FB-MOD3}}
+CF3 m3 o3 {{C-FB-MOD3}}
+X3 tap m3 pos neg o3 OPAx197
+RO3 o3 j3 {{R-OUT-MOD3}}
+CJ3 j3 0 {{C-JACK-MOD3}}
+CE3 j3 0 {{c_esd}}
+RL3 j3 0 {{r_j}}
+* channel 4 (U-QB section D)
+RI4 d4 m4 {{R-IN-MOD4}}
+RF4 m4 o4 {{R-FB-MOD4}}
+CF4 m4 o4 {{C-FB-MOD4}}
+X4 tap m4 pos neg o4 OPAx197
+RO4 o4 j4 {{R-OUT-MOD4}}
+CJ4 j4 0 {{C-JACK-MOD4}}
+CE4 j4 0 {{c_esd}}
+RL4 j4 0 {{r_j}}
+CL1 j1 0 {{c_load_f}}
+VEXT ext 0 {{v_ext_f}}
+VCTL ctl 0 PWL(0 0 {{t_x}} 0 {{t_x_e}} 1)
+S1 j1 ext ctl 0 SWX
+.model SWX SW(RON={{r_ext_f}} ROFF=1e12 VT=0.5 VH=0.1)
+.options method=gear rshunt=1e10
+.control
+tran {{t_stepsize}} {{t_end}} 0 {{t_stepsize}}
+wrdata o1.dat v(o1)
+wrdata j1.dat v(j1)
+wrdata j2.dat v(j2)
+wrdata tap.dat v(tap)
+wrdata pj.dat v(pj)
+wrdata pos.dat v(pos)
+wrdata idac.dat (v(d1)-v(m1))/{{R-IN-MOD1}}
+wrdata itap.dat (v(dacrx)-v(tap))/{{R-TAP-TOP}}
+wrdata pro.dat (v(o1)-v(j1))*(v(o1)-v(j1))/{{R-OUT-MOD1}}
+wrdata io.dat (v(o1)-v(j1))/{{R-OUT-MOD1}}
+quit
+.endc
+.end

@@ -1,0 +1,25 @@
+* Pitch output, abuse: the jack is joined at t_on to v_ext through r_ext and let go at t_off.
+* v_ext 0 and r_ext 0 is a shorted jack (a plug on its way in, a shorted cable); v_ext at a
+* rail through 1 kohm is another module's output patched onto this one; r_ext 0 at a rail is
+* a stiff output (a buffered multiple). S1 is the connection: r_ext closed, 1e12 open.
+VPOS pos 0 {{v_pos}}
+VNEG neg 0 {{v_neg}}
+VREF vref 0 {{v_ref}}
+VD dac 0 {{v_dac}}
+XA vref dac pos neg jack amp vbuf PITCHOUT
+RL jack 0 {{r_load}}
+VEXT ext 0 {{v_ext_f}}
+VCTL ctl 0 PWL(0 0 {{t_on}} 0 {{t_on_e}} 1 {{t_off}} 1 {{t_off_e}} 0)
+S1 jack ext ctl 0 SWX
+.model SWX SW(RON={{r_ext_f}} ROFF=1e12 VT=0.5 VH=0.1)
+.options method=gear rshunt=1e10
+.control
+tran {{t_stepsize}} {{t_end}} 0 {{t_stepsize}}
+wrdata jack.dat v(jack)
+wrdata amp.dat v(amp)
+wrdata priso.dat (v(amp)-v(jack))*(v(amp)-v(jack))/{{R-ISO-PITCH}}
+wrdata iamp.dat (v(amp)-v(jack))/{{R-ISO-PITCH}}
+wrdata vm.dat v(vbuf)
+quit
+.endc
+.end

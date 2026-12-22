@@ -1,0 +1,38 @@
+* U-INAMP's behavioural model alone, against the datasheet figures it was built from: its
+* gain and bandwidth, its common-mode rejection at 60 Hz and 5 kHz, its output noise at
+* 1 kHz with the inputs grounded, the resistance REF presents, and a 5 V step's slew.
+* Copy D is driven differentially, copy C in common mode, copy R through its REF pin.
+VPOS pos 0 {{v_pos}}
+VNEG neg 0 {{v_neg}}
+VD ind 0 DC 0 AC 1
+XD 0 ind 0 outd pos neg AD8226B
+RLD outd 0 10k
+VC inc 0 DC 0 AC 1
+XC inc inc 0 outc pos neg AD8226B
+RLC outc 0 10k
+VR refr 0 DC 0 AC 1
+XR 0 0 refr outr pos neg AD8226B
+RLR outr 0 10k
+VS ins 0 PULSE(0 5 10u 0.1u 0.1u 1 2)
+XS 0 ins 0 outs pos neg AD8226B
+RLS outs 0 10k
+.options rshunt=1e12
+.control
+ac dec 50 1 10meg
+let gd = db(v(outd))
+let cm = db(v(outd)/v(outc))
+let r_ref_in = 1/abs(i(VR)[0])
+let g_ref = vm(outr)[0]
+print r_ref_in
+print g_ref
+wrdata gd.dat gd
+wrdata cm.dat cm
+noise v(outd) VD dec 20 100 10k
+setplot noise1
+let n_1k_nv = 1e9 * onoise_spectrum[20]
+print n_1k_nv
+tran 0.05u 60u 0 0.05u
+wrdata step.dat v(outs)
+quit
+.endc
+.end

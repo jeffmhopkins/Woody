@@ -1,0 +1,77 @@
+# HAND-WRITTEN: this circuit has no KiCad sheet yet. Once it has one
+# (tools/sch.py build), this file is exported from it and must not be edited.
+
+circuit: module/pitch-out
+title: Pitch output and reference buffer
+page: pitch-out.md
+ports:
+  VREF: {dir: in, from: module/dac}
+  DAC_PITCH: {dir: in, from: module/dac}
+  P12A: {dir: in, from: module/cv-supply}
+  N12A: {dir: in, from: module/cv-supply}
+  GND: {dir: ref, from: module/rail-entry}
+  VREF_BUF: {dir: out, to: module/breath-shape}
+components:
+  U-VREF-BUF:
+    of: U-QA
+    section: A
+    value: OPA4197IDR
+    pins: [IN+, IN-, OUT]
+    rails: [P12A, N12A]
+    note: "U-QA section A: SOIC-14 pins 3 (IN+), 2 (IN-), 1 (OUT) [ds OPA2197.pdf p.4]. Follower"
+  U-PITCH-AMP:
+    of: U-QA
+    section: B
+    value: OPA4197IDR
+    pins: [IN+, IN-, OUT]
+    rails: [P12A, N12A]
+    note: "U-QA section B: SOIC-14 pins 5 (IN+), 6 (IN-), 7 (OUT). V+ is pin 4, V- pin 11. Sections C and D are module/breath-shape's"
+  C-DEC-QA-P: {of: C-DEC-100N, value: 100nF, pins: [1, 2], note: "U-QA pin 4 to GND"}
+  C-DEC-QA-N: {of: C-DEC-100N, value: 100nF, pins: [1, 2], note: "U-QA pin 11 to GND"}
+  R-VREF-IN: {of: R-1K, value: 1k 1%, pins: [1, 2], note: "DAC REF pin to the follower's (+) input"}
+  C-VREF-IN: {value: 1uF, pins: [1, 2], note: "follower (+) input to GND"}
+  RN-PITCH:
+    value: RES21A10DDFR
+    drawn_as: R1 R2
+    pins: [RIN1, RMID1, RG1, SUB4, RG2, RMID2, RIN2, SUB8]
+    note: "SOT-23-THIN-8 pins 1-8 in that order [ds TI-RES21A.pdf p.3]. Divider 1 is the gain pair: R1 = RIN1-RMID1 (10k, to VREF_BUF), R2 = RMID1-RG1 (10k, to the jack). Pin 4 biases the substrate at GND; pin 8 floats, as the datasheet requires. Divider 2 is unused, all three pins on GND"
+  R-AA-PITCH: {value: 2.4k 1%, pins: [1, 2], note: "DAC OUT0 to the amplifier's (+) input"}
+  C-AA-PITCH: {of: C-C0G-10N, value: 10nF, pins: [1, 2], note: "amplifier (+) input to GND. C0G"}
+  C-FB-PITCH: {value: 4.7nF, pins: [1, 2], note: "amplifier OUTPUT to its (-) input. C0G. Not across R2"}
+  R-ISO-PITCH: {of: R-OUT-CV, value: 1k 1%, pins: [1, 2], note: "amplifier output to the jack tip, inside the DC loop"}
+  C-JACK-PITCH: {of: C-JACK-CV, value: 1nF, pins: [1, 2], note: "tip to sleeve at the jack. C0G"}
+  D-ESD-PITCH: {of: D-ESD-CV, value: PESD15VL1BA, pins: [1, 2], note: "tip to sleeve at the jack, bidirectional"}
+  J-PITCH:
+    of: J-CV
+    value: PJ398SM
+    pins: [TIP, TN, SLEEVE]
+    note: "TN, the tip-normal switch contact, is left open: grounding it would short the output whenever no plug is in"
+nets:
+  VREF: [{port: VREF}, R-VREF-IN.1]
+  VREF_FILT: [R-VREF-IN.2, C-VREF-IN.1, U-VREF-BUF.IN+]
+  VREF_BUF: [{port: VREF_BUF}, U-VREF-BUF.OUT, U-VREF-BUF.IN-, RN-PITCH.RIN1]
+  DAC_PITCH: [{port: DAC_PITCH}, R-AA-PITCH.1]
+  PITCH_P: [R-AA-PITCH.2, C-AA-PITCH.1, U-PITCH-AMP.IN+]
+  PITCH_M: [RN-PITCH.RMID1, C-FB-PITCH.2, U-PITCH-AMP.IN-]
+  PITCH_AMP: [U-PITCH-AMP.OUT, C-FB-PITCH.1, R-ISO-PITCH.1]
+  PITCH_OUT: [R-ISO-PITCH.2, RN-PITCH.RG1, C-JACK-PITCH.1, D-ESD-PITCH.1, J-PITCH.TIP]
+  P12A: [{port: P12A}, C-DEC-QA-P.1]
+  N12A: [{port: N12A}, C-DEC-QA-N.1]
+  GND:
+    - {port: GND}
+    - C-DEC-QA-P.2
+    - C-DEC-QA-N.2
+    - C-VREF-IN.2
+    - C-AA-PITCH.2
+    - C-JACK-PITCH.2
+    - D-ESD-PITCH.2
+    - J-PITCH.SLEEVE
+    - RN-PITCH.SUB4
+    - RN-PITCH.RIN2
+    - RN-PITCH.RMID2
+    - RN-PITCH.RG2
+  PITCH_TN: [J-PITCH.TN]
+  RN_SUB8: [RN-PITCH.SUB8]
+external_endpoints:
+  - PITCH_TN
+  - RN_SUB8

@@ -1,0 +1,30 @@
+# The rules for depends_on edges are in hardware/README.md,
+# "circuit.yaml and its depends_on edges".
+
+id: module/umbilical-switch
+title: Umbilical switch — electronic fuse, panel LED and the isolated return's tie
+last_reviewed: '2026-12-22'
+depends_on:
+- adr:0032
+- fig:umbilical-current
+- fig:umbilical-pinmap
+- refdes:U-FUSE
+- refdes:C-FUSE-IN
+- refdes:C-FUSE-OUT
+- refdes:R-UV-HI
+- refdes:R-UV-LO
+- refdes:R-MODE
+- refdes:R-ILIM
+- refdes:R-IMON
+- refdes:C-DVDT
+- refdes:D-UMB-CLAMP
+- refdes:D-TVS-UMB
+- refdes:R-LED-PANEL
+- refdes:J-LED-PANEL
+- refdes:LED-PANEL
+- refdes:CBL-LED-PANEL
+- refdes:NT-ISO
+- refdes:J-UMBILICAL
+- circuit:module/instrument-supply
+- circuit:module/rail-entry
+- circuit:interfaces/spi-link

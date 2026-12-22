@@ -1,0 +1,395 @@
+# Breath-shape as netlisted - REF5, the gain stage, the squarer, the log mix, the curve
+# pot, the offset stage and the output to the jack - with TI's OPAx197 model in all six
+# sections, and for the chain sims breath-receive's network and behavioural in-amp ahead
+# of it (rxnet.lib, ad8226.lib, and that sim's params). Run:
+#   python3 tools/sim.py run hardware/module/breath-shape/sim
+# THE FIVE SIGNAL DIODES ARE BEHAVIOURAL: no vendor SPICE model of the 1N4148W is banked
+# (datasheets/MANIFEST.csv, the BLOCKED row '1N4148W (D-RESP) - SPICE model'). One SPICE
+# diode, whose N, IS and EG were fitted to Vishay's typical I_F-V_F curves at 25, 100 and
+# 150 C [ds 1N4448W.pdf p.3, Fig. 1] - the 1N4448W is the same Vishay family with a
+# GUARANTEED forward-voltage window, 0.62 to 0.72 V at 5 mA [ds 1N4448W.pdf p.2], and that
+# window is the lot corner here (is_d). The 1N4148W bought guarantees only 1 V at 10 mA
+# [ds 1N4148W.pdf p.2], so law-lot-wide runs twice the window.
+# TEMPERATURE is ngspice's temp: it moves the diodes (XTI 3, EG fitted) and TI's model as
+# it was built; resistors have no coefficient here.
+title: Breath shape - squarer law over temperature, lot and tolerance; transfer family, gain, offset, idle states; chain bandwidth and step; noise; abuse
+values:
+  netlist:
+    - hardware/module/breath-shape/netlist.yaml
+    - hardware/module/breath-receive/netlist.yaml
+models:
+  - datasheets/analog/OPAx197-ti-pspice-sboma34d.lib
+include: [shape.lib, ../../breath-receive/sim/rxnet.lib, ../../breath-receive/sim/ad8226.lib]
+params_from:
+  - hardware/module/breath-receive/sim/sims.yaml
+spiceinit: [set ngbehavior=psa]
+
+params:
+  v_pos:    {value: 11.4,  source: "P12A (module/cv-supply)"}
+  v_neg:    {value: -11.4, source: "N12A"}
+  v_refbuf: {value: 2.5,   source: "VREF_BUF, the DAC's 2.5 V reference buffered (module/pitch-out)"}
+  c_esd:    {value: 16.0e-12, source: "D-ESD-BREATH, Cd 16 pF typ at 0 V [ds NEXPERIA-PESD15VL1BA.pdf p.4]"}
+  r_load:   {value: 1.0e9, source: "the jack unloaded, so the transfer reads as designed; 100 kohm, one Eurorack input, takes 1 % through R-OUT-BREATH (sim load)"}
+  c_load:   {value: 0.0,   source: "capacitance on the jack beyond C-JACK-BREATH"}
+  p_gain:   {value: 0.0,   source: "POT-GAIN's rotation, 0 full counter-clockwise (x1) to 1 full clockwise"}
+  p_curve:  {value: 0.5,   source: "POT-RESP's rotation, 0 full counter-clockwise (logarithmic), 0.5 the detent (linear), 1 full clockwise (exponential)"}
+  p_off:    {value: 0.5,   source: "POT-OFFSET's rotation, 0 full counter-clockwise (-5 V) to 1 full clockwise (+5 V)"}
+  n_d:      {value: 1.89,  source: "the diodes' emission coefficient, least squares of V_F on ln I_F, 10 uA to 5 mA, on the typical 25 C curve [ds 1N4448W.pdf p.3, Fig. 1, digitised; calc]"}
+  is_d:     {value: 5.54e-9, source: "0.67 V at 5 mA with N 1.89 [calc: 5e-3 / exp(0.67 / (1.89 x 0.02585))], the middle of the 0.62-0.72 V window [ds 1N4448W.pdf p.2]"}
+  eg_d:     {value: 1.08,  source: "fitted with XTI 3 to the 100 C and 150 C curves, 10 uA to 1 mA [ds 1N4448W.pdf p.3, Fig. 1; calc]"}
+  rs_d:     {value: 0.6,   source: "series resistance [assumption: immaterial under 1 mA]"}
+  k_loop:   {value: 1.0,   source: "the loop diodes' IS over the squarer diodes': 1 is five diodes from one reel alike"}
+  temp_c:   {value: 25.0,  source: "the circuit's temperature, C"}
+  v_start:  {value: 0.05,  source: "the ramp's start at BR_N0: just above zero, so the half-wave stage starts off"}
+  v_end:    {value: -5.6,  source: "the ramp's end at BR_N0: past the sensor's full scale (4.864 V x 0.98912 less the pedestal = 4.55 V)"}
+  t_ramp:   {value: 40.0e-3, source: "quasi-static: a breath is slower, the stages settle in microseconds"}
+  t_stepsize: {value: 20.0e-6}
+  x_stop:   {value: 5.25,  source: "family: where its ramp stops in x', 5 % past full scale and short of the output's clip at any curve setting"}
+  v_rail:   {value: -11.2, source: "overblow: BR_N0 at the in-amp's negative limit, N12A + 0.2 V [ds ADI-AD8226.pdf p.4]"}
+  v_hold:   {value: 0.02,  source: "BR_N0 at rest as firmware leaves it: a few millivolts above zero (breath-receive.md, Zero)"}
+  t_up:     {value: 0.5e-3, source: "hold: the walk's ramp"}
+  t_hold:   {value: 4.0e-3, source: "hold: where the values are read"}
+  t_holdstep: {value: 10.0e-6}
+  v_a:      {value: 0.02}
+  v_b:      {value: -1.0}
+  v_sa:     {value: 1.265, source: "chain step: the sensor at 1 V above its pedestal"}
+  v_sb:     {value: 2.265, source: "and at 2 V above it: a 1 V step of breath, 1.3 kPa"}
+  v_zero:   {value: 0.262, source: "DAC_ZERO for a typical sensor (breath-receive.md, Zero)"}
+  v_sensor: {value: 1.265, source: "chain operating point: 1 V of breath"}
+  t_step:   {value: 1.0e-3}
+  t_edge:   {value: 10.0e-6, source: "faster than the sensor (about 1 ms) or its buffer: the chain's own response"}
+  t_fine:   {value: 1.0e-6}
+  t_end:    {value: 6.0e-3}
+  v_ext:    {value: 0.0,   source: "abuse: what the jack is joined to, as a fraction of v_bus"}
+  v_bus:    {value: 12.6,  source: "abuse: a Eurorack bus at its upper tolerance [assumption: +5 %], the most another module's output can reach"}
+  r_ext:    {value: 0.0,   source: "abuse: the other output's series resistance; 0 is a stiff output"}
+  t_on:     {value: 1.0e-3}
+  t_width:  {value: 5.0e-3, source: "abuse: 5 ms of contact"}
+  n_ref:    {value: 130.0e-9, source: "noise: the reference's output noise density, 130 nV/rtHz at 10 kHz [ds TI-DAC80508.pdf p.9], taken as VREF_BUF's"}
+  n_amp:    {value: 5.5e-9, source: "noise: OPAx197 input voltage noise density, 5.5 nV/rtHz at 1 kHz [ds OPA2197.pdf p.7]"}
+  gbw:      {value: 10.0e6, source: "OPAx197 gain-bandwidth, 10 MHz [ds OPA2197.pdf p.7]"}
+  a_ol:     {value: 1.0e6, source: "the behavioural amplifier's DC gain, 120 dB [assumption; the datasheet's 126 dB min would change nothing]"}
+  v_lim:    {value: 11.2,  source: "the behavioural amplifier's output limit, the rails less 0.2 V"}
+  sr_oa:    {value: 20.0e6, source: "OPAx197 slew rate, 20 V/us [ds OPA2197.pdf p.8]"}
+  r_oa:     {value: 375.0, source: "the behavioural amplifier's output resistance: OPAx197 open-loop, 375 ohm (opa2197-output-impedance); overblow uses 100 ohm, the part at its rail [calc: 0.43 V of swing lost into 2 kohm, about 5.5 mA, is 78 ohm; ds OPA2197.pdf p.8]"}
+
+derived:
+  r_pg_hi: "max(v['POT-GAIN'] * (1 - v['p_gain']), 1e-3)"
+  r_pg_lo: "max(v['POT-GAIN'] * v['p_gain'], 1e-3)"
+  r_pc_cw: "max(v['POT-RESP'] * (1 - v['p_curve']), 1e-3)"
+  r_pc_ccw: "max(v['POT-RESP'] * v['p_curve'], 1e-3)"
+  r_po_cw: "max(v['POT-OFFSET'] * (1 - v['p_off']), 1e-3)"
+  r_po_ccw: "max(v['POT-OFFSET'] * v['p_off'], 1e-3)"
+  is_loop: "v['is_d'] * v['k_loop']"
+  g_est: "(1 + v['R-GAIN-FB'] / v['R-GAIN-G']) * (v['R-GAIN-FLOOR'] + v['p_gain'] / (1 / v['POT-GAIN'] + 1 / v['R-GAIN-PAR'])) / (v['R-BR-FILT'] + v['R-GAIN-FLOOR'] + 1 / (1 / v['POT-GAIN'] + 1 / v['R-GAIN-PAR']))"
+  v_end_f: "max(v['v_end'], -v['x_stop'] / v['g_est'])"
+  t_1v: "v['t_ramp'] * (v['v_start'] + 1.0) / (v['v_start'] - v['v_end_f'])"
+  t_step_e: "v['t_step'] + v['t_edge']"
+  v_ext_v: "v['v_ext'] * v['v_bus']"
+  r_ext_s: "max(v['r_ext'], 1e-3)"
+  t_off: "v['t_on'] + v['t_width']"
+  t_mid: "v['t_on'] + 0.8 * v['t_width']"
+  g_ref: "v['n_ref'] / v['n_1k']"
+  g_amp: "v['n_amp'] / v['n_1k']"
+  gm_oa: "2 * math.pi * v['gbw'] * 1e-9"
+  r_b_oa: "v['a_ol'] / (2 * math.pi * v['gbw'] * 1e-9)"
+  i_slew_oa: "v['sr_oa'] * 1e-9"
+  v_lim_d: "v['v_lim'] - 0.6"
+
+vary:
+  is_d:   {tol: [-0.641, 1.783], source: "the 0.72 V and 0.62 V ends of the window at 5 mA, with N 1.89: 50 mV either way, all five diodes together (one reel)"}
+  # Parts are varied per sim, in its own `tol:` map (from-value is the netlist's stated
+  # tolerance; the three pots' tracks are 20 %: R0904N [ds R0904N.pdf], and the RV09 sheet
+  # states none [ds RV09AF-40.pdf], so 20 % there is the usual carbon-track figure [assumption]).
+  k_loop: {tol: [-0.2, 0.2], source: "[assumption] the loop diodes against the squarer's, 9 mV either way [calc: 1.89 x 25.7 mV x ln 1.2]: diodes from one reel"}
+
+sims:
+  # ---- the squarer's law: s' against x'^2 / 5
+  - name: law
+    deck: law.cir
+    sweep: {temp_c: [10.0, 25.0, 45.0]}
+    vary: []
+    measures: [s_0p5, s_1p0, s_1p5, s_2p0, s_2p5, s_3p0, s_3p5, s_4p0, s_4p5, s_5p0, e_max, e_min, slope_max, lg_slope_min, lg_5p0]
+    post:
+      s_0p5: "at(w['sq'], cross(w['x'], 0.5))"
+      s_1p0: "at(w['sq'], cross(w['x'], 1.0))"
+      s_1p5: "at(w['sq'], cross(w['x'], 1.5))"
+      s_2p0: "at(w['sq'], cross(w['x'], 2.0))"
+      s_2p5: "at(w['sq'], cross(w['x'], 2.5))"
+      s_3p0: "at(w['sq'], cross(w['x'], 3.0))"
+      s_3p5: "at(w['sq'], cross(w['x'], 3.5))"
+      s_4p0: "at(w['sq'], cross(w['x'], 4.0))"
+      s_4p5: "at(w['sq'], cross(w['x'], 4.5))"
+      s_5p0: "at(w['sq'], cross(w['x'], 5.0))"
+      e_max: "peak(w['err'], cross(w['x'], 0.02), cross(w['x'], 5.0))"
+      e_min: "trough(w['err'], cross(w['x'], 0.02), cross(w['x'], 5.0))"
+      slope_max: "peak(w['dsq'], cross(w['x'], 0.05), p['t_ramp'])"
+      lg_slope_min: "trough(w['dlg'], cross(w['x'], 0.05), p['t_ramp'])"
+      lg_5p0: "at(w['lg'], cross(w['x'], 5.0))"
+    asserts:
+      - expr: "nom['e_max'] < 0.125 and nom['e_min'] > -0.125"
+        why: "within 2.5 % of 5 V of x'^2 / 5 everywhere on 0 to 5 V, at 10, 25 and 45 C (the brief's bound; law[temp_c=25.0] is held to 1.5 % below)"
+      - expr: "abs(nom['s_5p0'] - 5.0) < 0.075"
+        why: "s'(5 V) within 1.5 % of 5 V: the end point every curve setting shares"
+      - expr: "nom['slope_max'] < 2.0 and nom['lg_slope_min'] > 0.0"
+        why: "the squarer's slope stays under 2 right through the overblow the ramp reaches (x' = 5.7 V), so LOG = 2 x' - s' never turns down: nothing folds over"
+  - name: law-25
+    deck: law.cir
+    set: {temp_c: 25.0}
+    vary: []
+    measures: [e_max, e_min, s_5p0]
+    post:
+      e_max: "peak(w['err'], cross(w['x'], 0.02), cross(w['x'], 5.0))"
+      e_min: "trough(w['err'], cross(w['x'], 0.02), cross(w['x'], 5.0))"
+      s_5p0: "at(w['sq'], cross(w['x'], 5.0))"
+    asserts:
+      - expr: "nom['e_max'] < 0.075 and nom['e_min'] > -0.075"
+        why: "within 1.5 % of 5 V at 25 C"
+  - name: law-lot
+    # the diodes' forward-voltage window, and the loop pair against the squarer's three
+    deck: law.cir
+    sweep: {temp_c: [10.0, 45.0]}
+    vary: [is_d, k_loop]
+    measures: [e_max, e_min, s_5p0, slope_max]
+    post:
+      e_max: "peak(w['err'], cross(w['x'], 0.02), cross(w['x'], 5.0))"
+      e_min: "trough(w['err'], cross(w['x'], 0.02), cross(w['x'], 5.0))"
+      s_5p0: "at(w['sq'], cross(w['x'], 5.0))"
+      slope_max: "peak(w['dsq'], cross(w['x'], 0.05), p['t_ramp'])"
+    asserts:
+      - expr: "max['e_max'] < 0.125 and min['e_min'] > -0.125"
+        why: "a reel at either end of the forward-voltage window, with the loop diodes 9 mV off the squarer's either way, at 10 and 45 C: still inside 2.5 %. This is what the two loop diodes buy; uncompensated, the window alone moves s'(5 V) by 2 %"
+      - expr: "max['slope_max'] < 2.0"
+        why: "and the slope stays under 2"
+  - name: law-lot-wide
+    # twice the window: the 1N4148W guarantees no window at these currents
+    deck: law.cir
+    tol: {is_d: [-0.871, 6.75]}
+    set: {temp_c: 25.0}
+    vary: [is_d]
+    measures: [e_max, e_min, s_5p0]
+    post:
+      e_max: "peak(w['err'], cross(w['x'], 0.02), cross(w['x'], 5.0))"
+      e_min: "trough(w['err'], cross(w['x'], 0.02), cross(w['x'], 5.0))"
+      s_5p0: "at(w['sq'], cross(w['x'], 5.0))"
+    asserts:
+      - expr: "max['e_max'] < 0.125 and min['e_min'] > -0.125"
+        why: "a what-if: all five diodes 100 mV high or low at 5 mA, twice the 1N4448W's guaranteed window [calc: IS x 7.75 and / 7.75 at N 1.89]. Still inside 2.5 % at 25 C"
+  - name: law-tol
+    # the squarer's eight 0.1 % resistors at every tolerance end
+    deck: law.cir
+    set: {temp_c: 25.0, t_ramp: 20.0e-3}
+    vary: [R-SQ-LIN, R-SQ-FB, R-SQ-A1, R-SQ-B1, R-SQ-A2, R-SQ-B2, R-SQ-A3, R-SQ-B3]
+    tol: {R-SQ-LIN: from-value, R-SQ-FB: from-value, R-SQ-A1: from-value, R-SQ-B1: from-value, R-SQ-A2: from-value, R-SQ-B2: from-value, R-SQ-A3: from-value, R-SQ-B3: from-value}
+    measures: [e_max, e_min, s_5p0]
+    post:
+      e_max: "peak(w['err'], cross(w['x'], 0.02), cross(w['x'], 5.0))"
+      e_min: "trough(w['err'], cross(w['x'], 0.02), cross(w['x'], 5.0))"
+      s_5p0: "at(w['sq'], cross(w['x'], 5.0))"
+    asserts:
+      - expr: "max['e_max'] < 0.075 and min['e_min'] > -0.075"
+        why: "0.1 % resistors keep the law inside 1.5 % at 25 C at every one of 256 corners"
+      - expr: "max['s_5p0'] - min['s_5p0'] < 0.08"
+        why: "and move the end point by under 0.8 % either way"
+  # ---- the transfer family: curve at both ends and the detent, gain at both ends and the middle
+  - name: family
+    deck: family.cir
+    sweep: {p_curve: [0.0, 0.5, 1.0], p_gain: [0.0, 0.5, 1.0]}
+    vary: []
+    measures: [gain, jk_1p25, jk_2p5, jk_3p75, jk_5p0, jk_rest, jk_end, x_end, djk_min, onset_dip_mv]
+    post:
+      gain: "at(w['x'], p['t_1v'])"
+      jk_1p25: "at(w['jack'], cross(w['x'], 1.25))"
+      jk_2p5: "at(w['jack'], cross(w['x'], 2.5))"
+      jk_3p75: "at(w['jack'], cross(w['x'], 3.75))"
+      jk_5p0: "at(w['jack'], cross(w['x'], 5.0))"
+      jk_rest: "at(w['jack'], 1.0e-4)"
+      jk_end: "at(w['jack'], p['t_ramp'])"
+      x_end: "at(w['x'], p['t_ramp'])"
+      djk_min: "trough(w['djk'], cross(w['x'], 0.05), p['t_ramp'])"
+      onset_dip_mv: "1e3 * (trough(w['jack'], 0, p['t_ramp']) - at(w['jack'], 1.0e-4))"
+    asserts:
+      - expr: "abs(nom['jk_5p0'] - 10.0) < 0.15"
+        why: "END-POINT INVARIANCE: x' = 5 V is 10 V at the jack at the detent and at both ends of the curve knob, within 1.5 %"
+      - expr: "abs(nom['jk_rest']) < 0.002"
+        why: "and no breath is 0 V at every setting, offset at centre"
+      - expr: "nom['djk_min'] > -1.0"
+        why: "MONOTONIC with TI's model: from x' = 50 mV to 5.25 V the jack never falls (its slope in time never below -1 V/s on a ramp of 250 V/s or more); overblow carries on from there"
+      - expr: "nom['onset_dip_mv'] > -5.0"
+        why: "THE ONSET BLIP: as the gain amplifier comes off its rail at the start of a breath, its 12 V swing couples through the breakpoint diodes' capacitance into the squarer for some tens of microseconds. At the curve knob's counter-clockwise end the jack dips below its resting level by this much before it rises; at the detent the squarer cancels out of the output and there is none"
+  - name: overblow
+    # into the rails, behavioural amplifiers: does anything fold over
+    deck: overblow.cir
+    sweep: {p_curve: [0.0, 0.5, 1.0], p_gain: [0.0, 0.5, 1.0]}
+    set: {r_oa: 100.0}
+    vary: []
+    measures: [jk_end, jk_max, djk_min, x_end]
+    post:
+      jk_end: "at(w['jack'], p['t_ramp'])"
+      jk_max: "peak(w['jack'], 0, p['t_ramp'])"
+      djk_min: "trough(w['djk'], cross(w['x'], 0.05), p['t_ramp'])"
+      x_end: "at(w['x'], p['t_ramp'])"
+    asserts:
+      - expr: "nom['djk_min'] > -10.0 and nom['jk_max'] - nom['jk_end'] < 0.001"
+        why: "MONOTONIC INTO THE RAILS: BR_N0 taken to the in-amp's own limit, the jack rises to its clip level and stays there at every curve and gain setting: its highest value is its last, and its slope on the way is never under -10 V/s (0.2 mV between samples, the solver's ripple at a clip)"
+  - name: endpoint-tol
+    # the end point at the curve knob's ends and detent, with the 0.1 % parts that carry it
+    # from x' to the jack: the operating point at x' = 5 V (BR_N0 at v_x5, least gain)
+    deck: hold.cir
+    sweep: {p_curve: [0.0, 0.5, 1.0]}
+    set: {v_hold: -4.9345, C-REF5-IN: 100.0e-12, C-OFF-W: 100.0e-12, C-OFF-FB: 100.0e-12}
+    vary: [R-LOG-N, R-LOG-S, R-LOG-FB, R-OUT-G, R-OUT-FB]
+    tol: {R-LOG-N: from-value, R-LOG-S: from-value, R-LOG-FB: from-value, R-OUT-G: from-value, R-OUT-FB: from-value}
+    measures: [jack_v, x_v, settle_uv]
+    asserts:
+      - expr: "abs(nom['x_v'] - 5.0) < 0.002"
+        why: "the deck holds x' at 5 V"
+      - expr: "max['jack_v'] < 10.15 and min['jack_v'] > 9.85"
+        why: "the end point stays within 1.5 % of 10 V at every corner of the log mix's and the output stage's resistors"
+  - name: gain
+    # x' for BR_N0 = -1 V, the operating point: the stage's gain, across the knob
+    deck: hold.cir
+    sweep: {p_gain: [0.0, 0.25, 0.5, 0.75, 1.0]}
+    set: {v_hold: -1.0, C-REF5-IN: 100.0e-12, C-OFF-W: 100.0e-12, C-OFF-FB: 100.0e-12}
+    vary: []
+    measures: [gain_v, lin_err]
+    asserts:
+      - expr: "abs(nom['lin_err']) < 0.03"
+        why: "LINEAR in rotation and clockwise for more: x' / BR_N0 = 1.013 + 3.235 x rotation within 0.03, from 1.013 at full counter-clockwise to 4.247 at full clockwise [calc: 4.40 x (2.61k + rotation x 8.333k) / 11.335k]; the bow is R-GAIN-W on the wiper"
+  - name: gain-max
+    deck: hold.cir
+    set: {v_hold: -1.0, p_gain: 1.0, C-REF5-IN: 100.0e-12, C-OFF-W: 100.0e-12, C-OFF-FB: 100.0e-12}
+    vary: [POT-GAIN, R-GAIN-PAR, R-GAIN-FLOOR, R-GAIN-FB, R-GAIN-G, R-BR-FILT]
+    tol: {POT-GAIN: [-0.2, 0.2], R-GAIN-PAR: from-value, R-GAIN-FLOOR: from-value, R-GAIN-FB: from-value, R-GAIN-G: from-value, R-BR-FILT: from-value}
+    measures: [x_v]
+    asserts:
+      - expr: "min['x_v'] > 4.1 and max['x_v'] < 4.4"
+        why: "full clockwise is set by four 1 % resistors (the pot's 20 % moves it 0.1 %): after the link's 0.989, a blow of 1.2 V above the pedestal - a quarter of the sensor's span - reaches full scale"
+  - name: gain-min
+    deck: hold.cir
+    set: {v_hold: -1.0, p_gain: 0.0, C-REF5-IN: 100.0e-12, C-OFF-W: 100.0e-12, C-OFF-FB: 100.0e-12}
+    vary: [POT-GAIN, R-GAIN-PAR, R-GAIN-FLOOR, R-GAIN-FB, R-GAIN-G, R-BR-FILT]
+    tol: {POT-GAIN: [-0.2, 0.2], R-GAIN-PAR: from-value, R-GAIN-FLOOR: from-value, R-GAIN-FB: from-value, R-GAIN-G: from-value, R-BR-FILT: from-value}
+    measures: [x_v]
+    asserts:
+      - expr: "min['x_v'] > 0.95 and max['x_v'] < 1.09"
+        why: "full counter-clockwise is x1.00 of the sensor's own voltage after the link's 0.989, within 6 % at every corner: 3 % from the pot's 20 % (R-GAIN-PAR carries most of the divider's current) and 3 % from the four 1 % resistors"
+  # ---- offset
+  - name: offset
+    deck: hold.cir
+    set: {C-REF5-IN: 100.0e-12, C-OFF-W: 100.0e-12, C-OFF-FB: 100.0e-12}
+    sweep: {p_off: [0.0, 0.25, 0.5, 0.75, 1.0], p_curve: [0.0, 0.5, 1.0]}
+    vary: [POT-OFFSET, POT-RESP]
+    tol: {POT-OFFSET: [-0.2, 0.2], POT-RESP: [-0.2, 0.2]}
+    measures: [jack_v, off_err_mv, settle_uv]
+    asserts:
+      - expr: "abs(nom['off_err_mv']) < 2.0 and max['jack_v'] - min['jack_v'] < 0.002 and abs(nom['settle_uv']) < 50"
+        why: "the jack at rest is 10 V x (rotation - 1/2): -5 V, 0 V at centre, +5 V, linear in rotation - and neither pot's 20 % nor the curve knob's position moves it, because neither wiper carries current"
+  - name: offset-centre
+    deck: hold.cir
+    set: {p_off: 0.5, C-REF5-IN: 100.0e-12, C-OFF-W: 100.0e-12, C-OFF-FB: 100.0e-12}
+    vary: [R-OFF-G, R-OFF-FB, R-OUT-G, R-OUT-FB, R-REF5-G, R-REF5-FB]
+    tol: {R-OFF-G: from-value, R-OFF-FB: from-value, R-OUT-G: from-value, R-OUT-FB: from-value, R-REF5-G: from-value, R-REF5-FB: from-value}
+    measures: [jack_mv, ref5_v]
+    asserts:
+      - expr: "max['jack_mv'] < 12 and min['jack_mv'] > -12"
+        why: "OFFSET at its electrical centre is 0 V at the jack within 12 mV at every corner of the 0.1 % resistors: REF5 cancels, so only the two ratios matter"
+      - expr: "max['ref5_v'] < 5.012 and min['ref5_v'] > 4.988"
+        why: "REF5 = 2 x VREF_BUF within 0.2 %"
+  # ---- idle states: the jack must sit at the offset alone
+  - name: idle
+    deck: hold.cir
+    set: {C-REF5-IN: 100.0e-12, C-OFF-W: 100.0e-12, C-OFF-FB: 100.0e-12}
+    sweep: {v_hold: [0.005, 0.262, 2.5, 5.0, 11.2], p_gain: [0.0, 1.0]}
+    vary: []
+    measures: [jack_mv, settle_uv, x_v, oa_v]
+    asserts:
+      - expr: "abs(nom['jack_mv']) < 1.0"
+        why: "BR_N0 positive - at rest with firmware's margin (5 mV), instrument off with DAC_ZERO set (0.262 V), instrument off before the first SPI write (2.5 V), DAC_ZERO at full scale (5 V), the in-amp railed by a wrong lead (11.2 V) - leaves the jack within 1 mV of the offset setting, here 0 V, at either end of the gain knob"
+  - name: load
+    deck: hold.cir
+    sweep: {r_load: [100.0e+3, 10.0e+3]}
+    set: {v_hold: -4.9, p_gain: 0.0, C-REF5-IN: 100.0e-12, C-OFF-W: 100.0e-12, C-OFF-FB: 100.0e-12}
+    vary: []
+    measures: [jack_v, x_v, load_err]
+    asserts:
+      - expr: "abs(nom['load_err']) < 0.002"
+        why: "R-OUT-BREATH is outside the loop: one 100 kohm input reads 1 % low, 10 kohm 9 % low"
+  # ---- a note's onset from the saturated state
+  - name: onset
+    deck: step.cir
+    sweep: {v_a: [0.005, 2.5], p_gain: [0.0, 1.0]}
+    vary: []
+    measures: [t_10, t_90, over_pct, oa_start]
+    post:
+      t_10: "cross(w['jack'], 0.1 * at(w['jack'], p['t_end']), p['t_step']) - p['t_step']"
+      t_90: "cross(w['jack'], 0.9 * at(w['jack'], p['t_end']), p['t_step']) - p['t_step']"
+      over_pct: "overshoot(w['jack'], p['t_step'], p['t_end'])"
+      oa_start: "at(w['oa'], 0.5 * p['t_step'])"
+    asserts:
+      - expr: "nom['oa_start'] > 10 and nom['t_90'] < 150e-6 and nom['over_pct'] < 2"
+        why: "RECOVERY: the gain amplifier rests at the positive rail whenever BR_N0 is positive, and a step into breath still reaches 90 % at the jack in under 150 us with no overshoot, from the 5 mV rest margin or from the DAC's 2.5 V midscale: about 10 us to come off the rail, then the 27 kHz R-BR-FILT corner"
+  # ---- the whole chain, sensor to jack
+  - name: chain-bw
+    deck: chain-ac.cir
+    sweep: {bw_pos: [1, 2, 3]}
+    set: {p_gain: 0.5}
+    vary: []
+    measures: [jack_dc, g_20, f_3db, peaking_db]
+    post:
+      g_20: "10 ** (at(w['g'], 20) / 20)"
+      f_3db: "cross(w['g'], at(w['g'], 20) - 3.0)"
+      peaking_db: "peak(w['g'], 20, 1.0e+6) - at(w['g'], 20)"
+    asserts:
+      - expr: "nom['peaking_db'] < 0.05"
+        why: "no peaking anywhere in the chain"
+  - name: chain-step
+    deck: chain-step.cir
+    sweep: {bw_pos: [1, 2, 3]}
+    set: {p_gain: 0.5, r_load: 100.0e+3, c_load: 1.0e-9}
+    vary: []
+    measures: [t_rise, over_pct, v_final]
+    post:
+      t_rise: "cross(w['jack'], at(w['jack'], 0.9e-3) + 0.9 * (at(w['jack'], p['t_end']) - at(w['jack'], 0.9e-3)), p['t_step']) - cross(w['jack'], at(w['jack'], 0.9e-3) + 0.1 * (at(w['jack'], p['t_end']) - at(w['jack'], 0.9e-3)), p['t_step'])"
+      over_pct: "overshoot(w['jack'], p['t_step'], p['t_end'])"
+      v_final: "at(w['jack'], p['t_end'])"
+    asserts:
+      - expr: "nom['over_pct'] < 1.0"
+        why: "a 1 V step of breath arrives at the jack with no overshoot in every SW-BW position, into 100 kohm and 1 nF of cable"
+  # ---- noise at the jack, electronics only
+  - name: noise
+    deck: noise.cir
+    sweep: {p_gain: [0.5, 1.0], v_sensor: [0.255, 1.265]}
+    set: {bw_pos: 3, r_load: 100.0e+3}
+    vary: []
+    measures: [jack_dc, d_1k_nv, n_10k_uv, n_audio_uv, n_1meg_uv]
+  # ---- abuse
+  - name: short
+    # jack at +10 V shorted to ground
+    deck: abuse.cir
+    set: {v_hold: -4.9, p_gain: 0.0, r_load: 100.0e+3, v_ext: 0.0, t_end: 8.0e-3}
+    vary: []
+    measures: [i_peak_ma, p_peak_mw, jk_before, jk_after]
+    post:
+      i_peak_ma: "max(peak(w['iout'], 0, p['t_end']), -trough(w['iout'], 0, p['t_end']))"
+      p_peak_mw: "peak(w['pout'], 0, p['t_end'])"
+      jk_before: "at(w['jack'], 0.5 * p['t_on'])"
+      jk_after: "at(w['jack'], p['t_end'])"
+    asserts:
+      - expr: "nom['i_peak_ma'] < 12 and abs(nom['jk_after'] - nom['jk_before']) < 0.002"
+        why: "a shorted jack at full output draws 10 mA through R-OUT-BREATH, 0.1 W, and the jack returns to its level when the short goes"
+  - name: patch
+    # another module's stiff output at a bus rail on the jack, the jack at +10 V
+    deck: abuse.cir
+    sweep: {v_ext: [-1.0, 1.0]}
+    set: {v_hold: -4.9, p_gain: 0.0, r_load: 100.0e+3, r_ext: 0.0, t_end: 8.0e-3}
+    vary: []
+    measures: [i_peak_ma, p_peak_mw, jk_before, jk_after]
+    post:
+      i_peak_ma: "max(peak(w['iout'], 0, p['t_end']), -trough(w['iout'], 0, p['t_end']))"
+      p_peak_mw: "peak(w['pout'], 0, p['t_end'])"
+      jk_before: "at(w['jack'], 0.5 * p['t_on'])"
+      jk_after: "at(w['jack'], p['t_end'])"
+    asserts:
+      - expr: "nom['p_peak_mw'] < 660 and nom['i_peak_ma'] < 30 and abs(nom['jk_after'] - nom['jk_before']) < 0.002"
+        why: "a stiff output at -12.6 V or +12.6 V on the jack while it stands at +10 V: R-OUT-BREATH takes all of it, inside its 0.66 W rating [ds PANASONIC-ERJ-P08-ANTI-SURGE-THICK-FILM.pdf p.1] and far under the amplifier's 65 mA limit [ds OPA2197.pdf p.8], and the jack returns when the patch goes. The amplifier at its own rail adds 1.4 V: 24 mA, 0.58 W [calc: (11.4 + 12.6)^2 / 1 k]"

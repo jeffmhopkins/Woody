@@ -1,0 +1,23 @@
+* U-ISO's input filter, small signal, at an operating point. The converter draws i_in_op
+* DC (so D-ISO sits at its real small-signal resistance) and a 1 A AC current across its
+* input pins, which reads, in volts, the impedance it sees looking back into the filter
+* and the rack (zmag); the AC voltage that current leaves across J-PWR-EURO's +12 V and
+* -12 V pins (hdr) and the share of it in the ribbon (rack, percent). rack.inc holds the
+* network: PTC-ISO, D-ISO, C-ISO-PRE, L-CM-ISO, L-ISO-DM, C-ISO-BULK, C-ISO-IN.
+Vramp ramp 0 1
+XR hp0 hn tapp tapn ramp RACK rpsu={{r_psu}} crack={{c_rack}} esrrack={{esr_rack}} rbus={{r_bus_rail}} rrib={{r_rib_rail}} lrib={{l_rib}}
+VPR hp0 hp 0
+XF hp hn inp inn ISOFILT rptc={{r_ptc_iso}} cpre={{c_pre_e}} lcm={{l_cm}} kcm={{k_cm}} rcm={{r_cm_dcr}} rcore={{r_cm_core}} cw={{c_cm_w}} ldm={{L-ISO-DM}} rdm={{r_ldm}} cbulk={{C-ISO-BULK}} esrbulk={{esr_bulk}} cin={{c_in_e}}
+IOP inp inn DC {{i_in_op}} AC 1
+.options rshunt=1e10
+.control
+ac dec 100 10 2meg
+let zmag = mag(v(inp) - v(inn))
+let hdr = mag(v(hp) - v(hn))
+let rack = 100 * mag(i(VPR))
+wrdata zmag.dat zmag
+wrdata hdr.dat hdr
+wrdata rack.dat rack
+quit
+.endc
+.end

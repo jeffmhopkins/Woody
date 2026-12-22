@@ -1,0 +1,81 @@
+* The umbilical's 12 V from U-ISO to the instrument, as netlisted: U-ISO (uiso.inc,
+* from a stiff 23.2 V behind 1 ohm - its input side is module/instrument-supply's sims),
+* C-ISO-OUT, C-ISO-OUTC and R-ISO-BLEED; U-FUSE (efuse.inc) with R-UV-HI/LO, C-DVDT,
+* R-IMON, C-FUSE-IN, C-FUSE-OUT; D-UMB-CLAMP and D-TVS-UMB; R-LED-PANEL and LED-PANEL
+* with FLT on the LED's anode; the etherCON's +12 V contact (a switch: the plug), the
+* cable's two legs (each inductance with 100 ohm across it, the pair's own impedance:
+* what a lumped L leaves out, and what lets the solver open the contact), and the
+* instrument (inst.inc).
+* One timeline, set per sim:
+*   everything starts at 0 V (uic) and the rack's supply ramps at 1 ms;
+*   the plug is in from the start (plug0 = 1) or closes at t_plug, opens at t_un, closes
+*   again at t_re;
+*   a fault at the far end from t_flt: a switch across the instrument's input, r_flt in
+*   series with v_flt (0 and a few milliohms: a dead short; 0.4 V: a rollover lead,
+*   which lands the supply backwards on the instrument's D-REVSHUNT);
+*   an overload on INST_POS12 from t_ovl: r_ovl to the instrument's ground.
+VIN vsrc inn PWL(0 0 1m 0 2m 23.2)
+RIN vsrc inp_c 1
+XU inp_c inn iso rtn rem UISO vnom={{v_iso}} tss={{t_ss}} ilim={{i_ocp}} rout={{r_out}} cout={{c_uiso_out}}
+RINN inn 0 1e6
+RRTN rtn 0 1m
+COUT iso co1 {{C-ISO-OUT}}
+RCOUT co1 rtn {{esr_out}}
+COUTC iso rtn {{c_outc_e}}
+RBL iso rtn {{R-ISO-BLEED}}
+VIS iso fin 0
+CFIN fin rtn {{C-FUSE-IN}}
+RUH fin uv {{R-UV-HI}}
+RUL uv rtn {{R-UV-LO}}
+CDV dv rtn {{C-DVDT}}
+RIM imon rtn {{R-IMON}}
+XF fin out rtn uv dv leda imon tj lat EFUSE ilim={{i_lim}} ron={{r_on}} idv={{i_dvdt}} gdv={{g_dvdt}} ta={{t_amb}} tpg={{t_pg}} rth1={{r_th1}} tau1={{tau_th1}} rth2={{r_th2}} tau2={{tau_th2}}
+CFO out rtn {{C-FUSE-OUT}}
+DCL rtn out DSS14
+.model DSS14 D(Is=7.7e-7 N=1.1 Rs=0.1 Cjo=110p BV=40)
+DTV rtn out DTVSM
+.model DTVSM D(is=1e-10 n=1.5 rs=0.2 bv=16.7 ibv=1m cjo=1n)
+RLED out leda {{R-LED-PANEL}}
+DLED leda lk DLEDM
+.model DLEDM D(is=1e-12 n=1)
+VLED lk rtn {{v_led_off}}
+* the plug
+VPLUG plug 0 PWL(0 {{plug0}} {{t_plug}} {{plug0}} {{t_plug1}} 1 {{t_un}} 1 {{t_un1}} 0 {{t_re}} 0 {{t_re1}} 1)
+* (a conductance that grows smoothly from nothing to 100 S as the control goes 0 to 1:
+* a contact closing over ~10 us, which the solver can follow)
+BPLUG out cpx I = V(out,cpx) * (1e-9 + 100 * max(V(plug), 0)**4)
+CARC out arc 1n
+RARC arc cpx 100
+RCP cpx cp1 {{r_cable}}
+LCP cp1 jin {{l_cable}}
+RLCP cp1 jin 100
+RCN ig cn1 {{r_cable_ret}}
+LCN cn1 rtn {{l_cable}}
+RLCN cn1 rtn 100
+CIG ig rtn 100p
+XI jin ig ins cb INST cstrip={{c_strip}} rstrip={{r_strip}} lbin={{L-BUCK-IN}} cbuck={{C-BUCK-IN}} pbuck={{p_buck}} i12={{i_12}} vtoq={{vto_q}} kpq={{kp_q}} rgs={{R-INRUSH-GS}} rg={{R-INRUSH-G}} cgs={{C-INRUSH-GS}} cgd={{C-INRUSH-GD}} rgd={{R-INRUSH-GD}}
+* the faults
+VFLT fctl 0 PWL(0 0 {{t_flt}} 0 {{t_flt1}} 1)
+BFLT jin fl1 I = V(jin,fl1) * (1e-9 + 100 * max(V(fctl), 0)**4)
+RFLT fl1 fl2 {{r_flt}}
+VFV fl2 ig {{v_flt}}
+VOVL octl 0 PWL(0 0 {{t_ovl}} 0 {{t_ovl1}} 1)
+BOVL ins ov1 I = V(ins,ov1) * (1e-9 + 100 * max(V(octl), 0)**4)
+ROVL ov1 ig {{r_ovl}}
+.options method=gear rshunt=1e10
+.control
+tran {{t_step}} {{t_end}} 0 {{t_step}} uic
+wrdata iso.dat v(iso) - v(rtn)
+wrdata out.dat v(out) - v(rtn)
+wrdata jin.dat v(jin) - v(ig)
+wrdata ins.dat v(ins) - v(ig)
+wrdata cb.dat v(cb) - v(ig)
+wrdata ifuse.dat i(VIS)
+wrdata iled.dat i(VLED)
+wrdata tj.dat v(tj)
+wrdata lat.dat v(lat)
+wrdata imon.dat v(imon) - v(rtn)
+wrdata dv.dat v(dv) - v(rtn)
+quit
+.endc
+.end

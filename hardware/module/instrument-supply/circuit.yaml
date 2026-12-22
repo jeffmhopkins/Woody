@@ -1,0 +1,26 @@
+# The rules for depends_on edges are in hardware/README.md,
+# "circuit.yaml and its depends_on edges".
+
+id: module/instrument-supply
+title: Instrument supply — the isolated 12 V, its input filter and the power toggle
+last_reviewed: '2026-12-22'
+depends_on:
+- adr:0032
+- fig:panel-toggle-hole
+- refdes:U-ISO
+- refdes:C-ISO-CER
+- refdes:L-CM-ISO
+- refdes:L-ISO-DM
+- refdes:C-ISO-BULK
+- refdes:C-ISO-Y
+- refdes:C-ISO-OUT
+- refdes:C-ISO-OUTC
+- refdes:R-ISO-BLEED
+- refdes:Q-REMOTE
+- refdes:R-REM-DIV
+- refdes:R-REM-SER
+- refdes:C-REM
+- refdes:SW-POWER
+- refdes:W-SW
+- circuit:module/rail-entry
+- circuit:module/umbilical-switch

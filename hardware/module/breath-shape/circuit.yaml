@@ -1,0 +1,40 @@
+# The rules for depends_on edges are in hardware/README.md,
+# "circuit.yaml and its depends_on edges".
+
+id: module/breath-shape
+title: Breath shape — gain, curve, offset and the BREATH jack
+last_reviewed: '2026-12-22'
+depends_on:
+- adr:0032
+- refdes:U-QC
+- refdes:U-QA
+- refdes:R-10K-01
+- refdes:R-20K-01
+- refdes:R-17K8-01
+- refdes:R-SQ-LIN
+- refdes:R-SQ-B1
+- refdes:R-SQ-B2
+- refdes:R-SQ-A3
+- refdes:R-SQ-B3
+- refdes:D-SHAPE
+- refdes:R-10K-1
+- refdes:R-GAIN-FLOOR
+- refdes:R-GAIN-FB
+- refdes:R-BR-FILT
+- refdes:C-BR-FILT
+- refdes:R-1M
+- refdes:R-2M2
+- refdes:R-REF5-IN
+- refdes:C-C0G-100P
+- refdes:C-C0G-100N
+- refdes:POT-GAIN
+- refdes:POT-RESP
+- refdes:POT-OFFSET
+- refdes:R-OUT-CV
+- refdes:C-JACK-CV
+- refdes:D-ESD-CV
+- refdes:J-CV
+- refdes:C-DEC-100N
+- circuit:module/breath-receive
+- circuit:module/pitch-out
+- circuit:module/cv-supply

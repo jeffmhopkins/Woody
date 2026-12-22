@@ -1,0 +1,20 @@
+* Pitch output, a plug going in: a discharged cable and destination (c_load with r_load) is
+* joined to the jack at t_on, while the stage holds a note. S1 is the plug's tip contact.
+VPOS pos 0 {{v_pos}}
+VNEG neg 0 {{v_neg}}
+VREF vref 0 {{v_ref}}
+VD dac 0 {{v_dac}}
+XA vref dac pos neg jack amp vbuf PITCHOUT
+VCTL ctl 0 PWL(0 0 {{t_on}} 0 {{t_on_e}} 1)
+S1 jack far ctl 0 SWX
+.model SWX SW(RON=0.05 ROFF=1e12 VT=0.5 VH=0.1)
+CL far 0 {{c_load_f}} IC=0
+RL far 0 {{r_load}}
+.options method=gear rshunt=1e10
+.control
+tran {{t_stepsize}} {{t_end}} 0 {{t_stepsize}}
+wrdata jack.dat v(jack)
+wrdata amp.dat v(amp)
+quit
+.endc
+.end

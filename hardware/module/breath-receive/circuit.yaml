@@ -1,0 +1,26 @@
+# The rules for depends_on edges are in hardware/README.md,
+# "circuit.yaml and its depends_on edges".
+
+id: module/breath-receive
+title: Breath receive — the differential pair, its zero and its bandwidth switch
+last_reviewed: '2026-12-22'
+depends_on:
+- adr:0032
+- fig:sensor-full-scale
+- fig:umbilical-pinmap
+- refdes:U-INAMP
+- refdes:R-RX-SER
+- refdes:D-RX-CLAMP
+- refdes:R-RX-BIAS
+- refdes:C-RX-CM
+- refdes:C-RX-DIFF
+- refdes:C-RX-BW-MID
+- refdes:C-RX-BW-NARROW
+- refdes:R-RX-BLEED
+- refdes:SW-BW
+- refdes:C-RX-REF
+- refdes:C-DEC-100N
+- circuit:interfaces/breath-sense-link
+- circuit:module/dac
+- circuit:module/cv-supply
+- circuit:module/breath-shape

@@ -1,0 +1,27 @@
+* Channel 1's frequency response, DAC pin to jack, as netlisted (mod-loop.cir's lines,
+* loop closed): the reconstruction corner R-FB-MOD1 and C-FB-MOD1 set.
+VPOS pos 0 {{v_pos}}
+VNEG neg 0 {{v_neg}}
+VMR dacr 0 {{v_modref}}
+RTT dacr tap {{R-TAP-TOP}}
+RTB tap 0 {{R-TAP-BOT}}
+CT tap 0 {{C-TAP}}
+VA daca 0 DC {{v_a0}} AC 1
+RDA daca d1 {{r_dac}}
+RI1 d1 m1 {{R-IN-MOD1}}
+RF1 m1 o1 {{R-FB-MOD1}}
+CF1 m1 o1 {{C-FB-MOD1}}
+X1 tap m1 pos neg o1 OPAx197
+RO1 o1 j1 {{R-OUT-MOD1}}
+CJ1 j1 0 {{C-JACK-MOD1}}
+CE1 j1 0 {{c_esd}}
+RL1 j1 0 {{r_j1}}
+CL1 j1 0 {{c_load_f}}
+.options method=gear rshunt=1e10
+.control
+ac dec 100 1 1meg
+let g = db(v(j1))
+wrdata g.dat g
+quit
+.endc
+.end

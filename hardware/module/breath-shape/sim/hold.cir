@@ -1,0 +1,56 @@
+* Static states: BR_N0 held at v_hold, the pots at p_gain, p_curve, p_off.
+* A WALKED TRANSIENT, NOT AN OPERATING POINT: ngspice 42 does not find this circuit's
+* operating point on TI's model (it falls back to its "transient op", which tools/sim.py
+* refuses, and rightly: it reported REF5 at 5 mV). Everything starts at 0 V with every
+* source at 0 V (`uic`: no operating point is asked for, and all-zero is the true one); the rails, VREF_BUF and BR_N0 ramp up together in t_up, and the values
+* are read at t_hold. The sims that use this deck shrink the three 100 nF capacitors
+* (C-REF5-IN, C-OFF-W, C-OFF-FB) to 100 pF so that the walk settles in milliseconds: they
+* carry no current in a static state and change nothing read here. settle_uv, the jack's
+* movement over the last fifth of the hold, is the check that it has settled.
+VPOS pos 0 PWL(0 0 {{t_up}} {{v_pos}})
+VNEG neg 0 PWL(0 0 {{t_up}} {{v_neg}})
+VBUF vbuf 0 PWL(0 0 {{t_up}} {{v_refbuf}})
+VIN brn0 0 PWL(0 0 {{t_up}} {{v_hold}})
+* OPA is TI's OPAx197 model in every section
+.subckt OPA inp inn vp vn out
+XT inp inn vp vn out OPAx197
+.ends
+XSH brn0 vbuf pos neg jack n sq lg w off amp ref5 oa top SHAPE
+RL jack 0 {{r_load}}
+.options rshunt=1e10 temp={{temp_c}}
+.control
+tran {{t_holdstep}} {{t_hold}} 0 {{t_holdstep}} uic
+let k = length(time) - 1
+let j = floor(0.8 * k)
+let jack_v = v(jack)[k]
+let jack_mv = 1e3 * jack_v
+let settle_uv = 1e6 * (v(jack)[k] - v(jack)[j])
+let x_v = -v(n)[k]
+let sq_v = v(sq)[k]
+let lg_v = v(lg)[k]
+let off_v = v(off)[k]
+let ref5_v = v(ref5)[k]
+let oa_v = v(oa)[k]
+* errors against what the page states, computed here because an assert cannot see a swept
+* parameter: the offset law (meaningful with no breath), the gain law (with breath), and
+* the loss in R-OUT-BREATH into r_load (with breath)
+let off_err_mv = 1e3 * (jack_v - 10 * ({{p_off}} - 0.5))
+let gain_v = x_v / (0 - {{v_hold}})
+let lin_err = gain_v - (1.0133 + 3.2347 * {{p_gain}})
+let load_err = jack_v / (2 * x_v + 1e-9) - {{r_load}} / ({{r_load}} + {{R-OUT-BREATH}})
+print jack_v
+print jack_mv
+print settle_uv
+print x_v
+print sq_v
+print lg_v
+print off_v
+print ref5_v
+print oa_v
+print off_err_mv
+print gain_v
+print lin_err
+print load_err
+quit
+.endc
+.end

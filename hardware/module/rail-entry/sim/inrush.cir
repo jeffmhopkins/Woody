@@ -1,0 +1,49 @@
+* The ribbon pushed onto a live rack: both rails step to full voltage through the
+* ribbon (R and L), into C-BULK-P12 and C-BULK-N12 through their PTCs and diodes and into
+* C-ISO-PRE, C-ISO-BULK and C-ISO-IN through PTC-ISO, D-ISO and the filter. Everything
+* starts at 0 V; the rack is stiff (its own decoupling, c_rack). The measures are each
+* diode's peak current, against its surge rating, and the energy the pulse leaves in
+* each PTC, which must not trip it.
+VP busp 0 PWL(0 0 1u {{v_bus}})
+VN busn 0 PWL(0 0 1u {{v_bus_neg}})
+RRP busp rp {{r_rib_rail}}
+LRP rp hp {{l_rib}}
+RRN busn rn {{r_rib_rail}}
+LRN rn hn {{l_rib}}
+RPTCP hp p12f {{r_ptc_rail}}
+D1 p12f p12 DSS14
+C1 p12 c1a {{C-BULK-RAIL}}
+RC1 c1a 0 {{esr_rail}}
+CR3 p12 0 {{C-REG3-IN}}
+RPTCN hn n12f {{r_ptc_rail}}
+D3 n12 n12f DSS14
+C3 0 c3a {{C-BULK-RAIL}}
+RC3 c3a n12 {{esr_rail}}
+RPTCI hp isof {{r_ptc_iso}}
+D2 isof feed DSS14
+CPRE feed hn {{c_cer_e}}
+LCM feed cm1 {{l_leak}}
+RCMA cm1 cmp {{r_cm}}
+LDM cmp ld1 {{L-ISO-DM}}
+RDM ld1 inp {{r_ldm}}
+RCMB hn inn {{r_cm}}
+CBULK inp cb1 {{C-ISO-BULK}}
+RCBULK cb1 inn {{esr_bulk}}
+CIN inp inn {{c_cer_e}}
+.model DSS14 D(Is={{d_is}} N={{d_n}} Rs={{d_rs}} BV=40 IBV=1m Cjo=110p)
+.options method=gear rshunt=1e10
+.control
+tran 0.2u 6m 0 0.2u uic
+let id1 = (v(hp) - v(p12f)) / {{r_ptc_rail}}
+let id3 = (v(n12f) - v(hn)) / {{r_ptc_rail}}
+let id2 = (v(hp) - v(isof)) / {{r_ptc_iso}}
+let e_ptc_rail = id1 * id1
+let e_ptc_iso = id2 * id2
+wrdata id1.dat id1
+wrdata id3.dat id3
+wrdata id2.dat id2
+meas tran i2t_rail integ e_ptc_rail from=0 to=6m
+meas tran i2t_iso integ e_ptc_iso from=0 to=6m
+quit
+.endc
+.end

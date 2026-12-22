@@ -1,0 +1,33 @@
+* The CV board's rail filter as netlisted: P12 (v_p12 behind r_src, what module/rail-entry
+* and J-LINK present) through R-FILT-P12 into P12A with C-BULK-P12A-1 and -2, each at
+* c_bulk_f of its marked value with r_esr in series; the same on N12. The load is a current,
+* i_pos out of P12A and i_neg into N12A: the board's own draw, or its worst case.
+* An AC source of 1 V rides on P12 for the filter's attenuation.
+VP p12s 0 DC {{v_p12}} AC 1
+RSP p12s p12 {{r_src}}
+RFP p12 p12a {{R-FILT-P12}}
+CP1 p12a cp1 {{c_bulk_e}}
+RP1 cp1 0 {{r_esr}}
+CP2 p12a cp2 {{c_bulk_e}}
+RP2 cp2 0 {{r_esr}}
+IP p12a 0 {{i_pos}}
+VN n12s 0 DC {{v_n12}}
+RSN n12s n12 {{r_src}}
+RFN n12 n12a {{R-FILT-N12}}
+CN1 n12a cn1 {{c_bulk_e}}
+RN1 cn1 0 {{r_esr}}
+CN2 n12a cn2 {{c_bulk_e}}
+RN2 cn2 0 {{r_esr}}
+IN 0 n12a {{i_neg}}
+.control
+op
+let p12a = v(p12a)
+let n12a = v(n12a)
+let p_filt = (v(p12)-v(p12a))*(v(p12)-v(p12a))/{{R-FILT-P12}}
+print p12a n12a p_filt
+ac dec 50 10 10meg
+let att = db(v(p12a)/v(p12))
+wrdata att.dat att
+quit
+.endc
+.end

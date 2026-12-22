@@ -1,0 +1,75 @@
+* Breath-shape as netlisted, one subcircuit every deck places: REF5 (U-QA section C), the
+* gain attenuator and half-wave stage (U-QC A), the squarer (B), the log mix (C), the curve
+* pot, the offset stage (D) and the output stage (U-QA D) to the jack. All six sections are OPA
+* (each deck says which amplifier OPA is: TI's OPAx197 model, or for noise a behavioural one).
+* Each pot is two resistors about its wiper: p_gain, p_curve and p_off
+* are rotations from full counter-clockwise (0) to full clockwise (1).
+* The five signal diodes are one behavioural model (sims.yaml says what it is fitted to);
+* DSHL is the two loop diodes, DSH the three in the squarer, so a mismatch between the two
+* groups (k_loop) is a corner.
+.subckt SHAPE brn0 vbuf pos neg jack n sq lg w off amp ref5 oa top
+* REF5 = 2 x VREF_BUF
+RRI vbuf r5p {{R-REF5-IN}}
+CRI r5p 0 {{C-REF5-IN}}
+RRG r5m 0 {{R-REF5-G}}
+RRF ref5 r5m {{R-REF5-FB}}
+XR5 r5p r5m pos neg ref5 OPA
+* gain: the in-amp's output through R-BR-FILT onto POT-GAIN's track, its wiper into the
+* half-wave stage, BR_N = -x'
+RBF brn0 top {{R-BR-FILT}}
+CBF top 0 {{C-BR-FILT}}
+RGP top flr {{R-GAIN-PAR}}
+RPGH top gw {{r_pg_hi}}
+RPGL gw flr {{r_pg_lo}}
+RGFL flr 0 {{R-GAIN-FLOOR}}
+RGW gw flr {{R-GAIN-W}}
+RGG gfb 0 {{R-GAIN-G}}
+RGF n gfb {{R-GAIN-FB}}
+XG gw gfb pos neg oa OPA
+DGA n mid DSHL
+DGB mid oa DSHL
+* squarer: SQ = s'
+RSL n ss {{R-SQ-LIN}}
+RSF ss sq {{R-SQ-FB}}
+CSF ss sq {{C-SQ-FB}}
+RA1 mid k1 {{R-SQ-A1}}
+RB1 k1 ref5 {{R-SQ-B1}}
+D1 ss k1 DSH
+RA2 oa k2 {{R-SQ-A2}}
+RB2 k2 ref5 {{R-SQ-B2}}
+D2 ss k2 DSH
+RA3 oa k3 {{R-SQ-A3}}
+RB3 k3 ref5 {{R-SQ-B3}}
+D3 ss k3 DSH
+XS 0 ss pos neg sq OPA
+* log mix: LOG = 2 x' - s'
+RLN n ls {{R-LOG-N}}
+RLS sq ls {{R-LOG-S}}
+RLF ls lg {{R-LOG-FB}}
+CLF ls lg {{C-LOG-FB}}
+XL 0 ls pos neg lg OPA
+* POT-RESP between SQ (CW) and LOG (CCW)
+RPCW sq w {{r_pc_cw}}
+RPCC w lg {{r_pc_ccw}}
+RCW w sq {{R-CURVE-CW}}
+RCC w lg {{R-CURVE-CCW}}
+CCWW w 0 {{C-CURVE-W}}
+* POT-OFFSET between REF5 (CCW) and GND (CW), OFF = 2 x wiper - REF5
+RPOC ref5 ow {{r_po_ccw}}
+RPOW ow 0 {{r_po_cw}}
+COW ow 0 {{C-OFF-W}}
+ROG ref5 os {{R-OFF-G}}
+ROF os off {{R-OFF-FB}}
+COF os off {{C-OFF-FB}}
+XO ow os pos neg off OPA
+* output: 2 x wiper - OFF, R-OUT-BREATH to the jack
+RUG off us {{R-OUT-G}}
+RUF us amp {{R-OUT-FB}}
+CUF us amp {{C-OUT-FB}}
+XU w us pos neg amp OPA
+RUO amp jack {{R-OUT-BREATH}}
+CJ jack 0 {{C-JACK-BREATH}}
+CESD jack 0 {{c_esd}}
+.ends
+.model DSH D(IS={{is_d}} N={{n_d}} RS={{rs_d}} CJO=1.5p EG={{eg_d}} XTI=3 TT=4n BV=100)
+.model DSHL D(IS={{is_loop}} N={{n_d}} RS={{rs_d}} CJO=1.5p EG={{eg_d}} XTI=3 TT=4n BV=100)
