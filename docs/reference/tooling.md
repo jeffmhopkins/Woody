@@ -288,6 +288,18 @@ circuits' are in git history) with `hierarchical: true`. Then:
 3. write the export over `netlist.yaml`, delete `schematic.yaml`, and from
    then on edit the sheet.
 
+Three things a sheet built this way needs before a board places it (paid for
+on the module's CV board, #61):
+- **Break a `wires:` polyline at every T.** A wire END landing in the middle of
+  another wire leaves the far pin off the net in `kicad-cli`'s netlist, with
+  the junction drawn. `sch.py`'s parity check reports it as an unconnected pin.
+- **Take the sheet's `PWR_FLAG` group off.** `sch.py` flags every supplied rail
+  so the sheet passes ERC alone; on a board two flags on one net are an ERC
+  error, so a board flags each rail once, on its root.
+- **A lone pin that keeps its net's name takes a no-connect flag at its
+  label.** The label is what carries the name through `kicad.py export`; the
+  flag is what stops the board's ERC calling the label dangling.
+
 What the export can carry beyond one port per net (added with the interfaces,
 2026-09-29):
 - **A net carrying two ports, or ports and no pin.** Examples are a key-chain
@@ -1420,6 +1432,7 @@ circuit without a `sim/`, the answer was written nowhere.
 | `boards/matrix-carrier` | n/a | Connectors and copper only: the Matrix's two pad-row headers and J-MCU-C, each pin on the conductor `tools/kicad.py check` holds it to; the ribbon's grounds and supplies are `hardware/carrier/breath-adc/sim/`'s (`CBL-MCU-RIBBON`'s length, `drc:Matrix ribbon length`) |
 | `boards/main-board` | covered | its placed circuits, each by its own row; its root-sheet parts (`FB-CHAIN`, `R-CHAIN-SER`, `R-SER-TERM`, `U-TVS-CHAIN`) are `hardware/interfaces/key-chain-loom/sim/`'s, except `R-SER-TERM`, a static 10 kΩ pull-up on `SER`, which that sim drives instead and nothing simulates |
 
+| `boards/module-cv` | covered | its six placed circuits, each by its own row (`hardware/module/cv-supply/sim/`, `hardware/module/dac/sim/`, `hardware/module/pitch-out/sim/`, `hardware/module/mod-out/sim/`, `hardware/module/breath-receive/sim/`, `hardware/module/breath-shape/sim/`); its one root-sheet part is `J-LINK`, a header |
 | `boards/umb-adapter` | covered | Two connectors and the copper between them: its SPI conductors are part of the lines in `hardware/module/spi-receive/sim/`, its supply conductors of the cable resistance in `hardware/module/umbilical-switch/sim/` |
 
 ---

@@ -1,0 +1,840 @@
+(kicad_sch (version 20250114) (generator "sch.py") (generator_version "9.0")
+  (uuid a4444b84-0ee9-5e2d-a2d8-2a920eb72a40)
+  (paper "A3")
+  (title_block
+    (title "Woody module CV board (hardware/boards/module-cv)")
+    (comment 7 "title: Woody module CV board (hardware/boards/module-cv)")
+    (date "")
+    (rev "")
+    (company "Woody")
+    (comment 1 "SOURCE for the board - edit in KiCad 9. board-netlist.yaml is exported from it: python3 tools/kicad.py export hardware/boards/module-cv")
+    (comment 2 "Part facts ride on each symbol: Row (BOM row), Pins + Pins_source (pin map and its datasheet), Note")
+    (comment 3 "ADR 0019, ADR 0032 - the CV board's six circuits placed once each; J-LINK joins it to the power board")
+  )
+  (lib_symbols
+    (symbol "Connector_Generic:Conn_02x06_Odd_Even"
+		(pin_names
+			(offset 1.016)
+			(hide yes)
+		)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(property "Reference" "J"
+			(at 1.27 7.62 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "Conn_02x06_Odd_Even"
+			(at 1.27 -10.16 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" "~"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Generic connector, double row, 02x06, odd/even pin numbering scheme (row 1 odd numbers, row 2 even numbers), script generated (kicad-library-utils/schlib/autogen/connector/)"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "ki_keywords" "connector"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "ki_fp_filters" "Connector*:*_2x??_*"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(symbol "Conn_02x06_Odd_Even_1_1"
+			(rectangle
+				(start -1.27 6.35)
+				(end 3.81 -8.89)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(rectangle
+				(start -1.27 5.207)
+				(end 0 4.953)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(rectangle
+				(start -1.27 2.667)
+				(end 0 2.413)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(rectangle
+				(start -1.27 0.127)
+				(end 0 -0.127)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(rectangle
+				(start -1.27 -2.413)
+				(end 0 -2.667)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(rectangle
+				(start -1.27 -4.953)
+				(end 0 -5.207)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(rectangle
+				(start -1.27 -7.493)
+				(end 0 -7.747)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(rectangle
+				(start 3.81 5.207)
+				(end 2.54 4.953)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(rectangle
+				(start 3.81 2.667)
+				(end 2.54 2.413)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(rectangle
+				(start 3.81 0.127)
+				(end 2.54 -0.127)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(rectangle
+				(start 3.81 -2.413)
+				(end 2.54 -2.667)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(rectangle
+				(start 3.81 -4.953)
+				(end 2.54 -5.207)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(rectangle
+				(start 3.81 -7.493)
+				(end 2.54 -7.747)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin passive line
+				(at -5.08 5.08 0)
+				(length 3.81)
+				(name "Pin_1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -5.08 2.54 0)
+				(length 3.81)
+				(name "Pin_3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -5.08 0 0)
+				(length 3.81)
+				(name "Pin_5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -5.08 -2.54 0)
+				(length 3.81)
+				(name "Pin_7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -5.08 -5.08 0)
+				(length 3.81)
+				(name "Pin_9"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -5.08 -7.62 0)
+				(length 3.81)
+				(name "Pin_11"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "11"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 7.62 5.08 180)
+				(length 3.81)
+				(name "Pin_2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 7.62 2.54 180)
+				(length 3.81)
+				(name "Pin_4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 7.62 0 180)
+				(length 3.81)
+				(name "Pin_6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 7.62 -2.54 180)
+				(length 3.81)
+				(name "Pin_8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 7.62 -5.08 180)
+				(length 3.81)
+				(name "Pin_10"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "10"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 7.62 -7.62 180)
+				(length 3.81)
+				(name "Pin_12"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "12"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(embedded_fonts no)
+	)
+    (symbol "power:PWR_FLAG"
+		(power)
+		(pin_numbers
+			(hide yes)
+		)
+		(pin_names
+			(offset 0)
+			(hide yes)
+		)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(property "Reference" "#FLG"
+			(at 0 1.905 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Value" "PWR_FLAG"
+			(at 0 3.81 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" "~"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Special symbol for telling ERC where power comes from"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "ki_keywords" "flag power"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(symbol "PWR_FLAG_0_0"
+			(pin power_out line
+				(at 0 0 90)
+				(length 0)
+				(name "~"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "PWR_FLAG_0_1"
+			(polyline
+				(pts
+					(xy 0 0) (xy 0 1.27) (xy -1.016 1.905) (xy 0 2.54) (xy 1.016 1.905) (xy 0 1.27)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(embedded_fonts no)
+	)
+  )
+  (wire (pts (xy 121.92 38.1) (xy 119.38 38.1)) (stroke (width 0) (type default)) (uuid 81e952e1-fc7a-5767-9b37-ba8a694ea865))
+  (label "P12" (at 119.38 38.1 180) (fields_autoplaced) (effects (font (size 1.27 1.27)) (justify right bottom)) (uuid fb9eada8-e562-56df-9bee-64be99d02e26))
+  (wire (pts (xy 121.92 40.64) (xy 119.38 40.64)) (stroke (width 0) (type default)) (uuid 93bdafab-9c38-5005-83c9-8c6eb1b29396))
+  (label "N12" (at 119.38 40.64 180) (fields_autoplaced) (effects (font (size 1.27 1.27)) (justify right bottom)) (uuid d01a5b8a-9ab6-5068-91a2-c564bae95e41))
+  (wire (pts (xy 121.92 43.18) (xy 119.38 43.18)) (stroke (width 0) (type default)) (uuid 9b32ad4a-a485-533f-8a8c-63a41a637397))
+  (label "3V3" (at 119.38 43.18 180) (fields_autoplaced) (effects (font (size 1.27 1.27)) (justify right bottom)) (uuid 20325402-9629-5837-bf2a-85a451d273e5))
+  (wire (pts (xy 121.92 45.72) (xy 119.38 45.72)) (stroke (width 0) (type default)) (uuid 05384077-5471-5c09-b3b8-042f6fb62733))
+  (label "GND" (at 119.38 45.72 180) (fields_autoplaced) (effects (font (size 1.27 1.27)) (justify right bottom)) (uuid 9d4b45dd-e606-53a9-83bd-2772e49a7d2c))
+  (wire (pts (xy 177.8 38.1) (xy 180.34 38.1)) (stroke (width 0) (type default)) (uuid 958ec88e-6a83-5e71-b480-7d7dade6b94a))
+  (label "P12A" (at 180.34 38.1 0) (fields_autoplaced) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid d190cbd1-a809-521d-9d32-bc0a2629fd15))
+  (wire (pts (xy 177.8 40.64) (xy 180.34 40.64)) (stroke (width 0) (type default)) (uuid 7cd11430-e402-54cd-89ab-05bd97bd9ae0))
+  (label "AVDD" (at 180.34 40.64 0) (fields_autoplaced) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid bd3a143e-9db6-5ed7-97cd-19d531538a9d))
+  (wire (pts (xy 177.8 43.18) (xy 180.34 43.18)) (stroke (width 0) (type default)) (uuid 022c430d-03f0-54a1-94a3-582c45c571e6))
+  (label "N12A" (at 180.34 43.18 0) (fields_autoplaced) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid 362a0a81-398c-57b1-8bac-442ebe13210e))
+  (wire (pts (xy 177.8 45.72) (xy 180.34 45.72)) (stroke (width 0) (type default)) (uuid 96b7cb2d-dec1-5f1d-ad35-f4621220da67))
+  (label "VIO" (at 180.34 45.72 0) (fields_autoplaced) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid 53d50c23-c28e-53e7-bb77-81754fad27b9))
+  (sheet (at 121.92 35.56) (size 55.88 12.7) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no)
+    (stroke (width 0.1524) (type solid)) (fill (color 0 0 0 0.0000))
+    (uuid a6b51922-c2b0-5804-a016-977d149f0446)
+    (property "Sheetname" "cv-supply" (at 121.92 34.29 0) (effects (font (size 1.27 1.27)) (justify left bottom)))
+    (property "Sheetfile" "../../module/cv-supply/cv-supply.kicad_sch" (at 121.92 48.76 0) (effects (font (size 1.27 1.27)) (justify left top)))
+    (pin "P12" input (at 121.92 38.1 180) (uuid 820c2fc5-fd31-58e3-a0be-42df7a43c0d3) (effects (font (size 1.27 1.27)) (justify left)))
+    (pin "N12" input (at 121.92 40.64 180) (uuid 950d133b-6704-5dc9-81d5-b8c2d8c71e26) (effects (font (size 1.27 1.27)) (justify left)))
+    (pin "3V3" input (at 121.92 43.18 180) (uuid 5f2bee09-cf4c-5b5d-bceb-64e1333d6fb4) (effects (font (size 1.27 1.27)) (justify left)))
+    (pin "GND" passive (at 121.92 45.72 180) (uuid 293b0185-2cc1-5b15-9a29-8be40f40429b) (effects (font (size 1.27 1.27)) (justify left)))
+    (pin "P12A" output (at 177.8 38.1 0) (uuid 1b57adbe-9e58-53cb-941d-c93d2bcc821d) (effects (font (size 1.27 1.27)) (justify right)))
+    (pin "AVDD" output (at 177.8 40.64 0) (uuid 4516d7d5-2e86-561f-acdf-7b9e023542d0) (effects (font (size 1.27 1.27)) (justify right)))
+    (pin "N12A" output (at 177.8 43.18 0) (uuid 725ac725-3ad4-5ad5-b6f6-d7a49b159330) (effects (font (size 1.27 1.27)) (justify right)))
+    (pin "VIO" output (at 177.8 45.72 0) (uuid ed65db09-6c49-5fe7-a91c-adb6a68ec42a) (effects (font (size 1.27 1.27)) (justify right)))
+    (instances (project "module-cv" (path "/a4444b84-0ee9-5e2d-a2d8-2a920eb72a40" (page "2"))))
+  )
+  (wire (pts (xy 233.68 38.1) (xy 231.14 38.1)) (stroke (width 0) (type default)) (uuid bc42b42a-e692-52d2-a0f0-e56c69ca7088))
+  (label "CS_B" (at 231.14 38.1 180) (fields_autoplaced) (effects (font (size 1.27 1.27)) (justify right bottom)) (uuid 1a164c1c-20c9-580c-bae6-14552e9730da))
+  (wire (pts (xy 233.68 40.64) (xy 231.14 40.64)) (stroke (width 0) (type default)) (uuid 372910d8-2ea9-53e0-ba6d-ee054395da5b))
+  (label "SCLK_B" (at 231.14 40.64 180) (fields_autoplaced) (effects (font (size 1.27 1.27)) (justify right bottom)) (uuid 26b39773-6f5a-5ac5-9b7c-32ddceddf2a8))
+  (wire (pts (xy 233.68 43.18) (xy 231.14 43.18)) (stroke (width 0) (type default)) (uuid 19ae862d-2dae-5c69-9978-f0d6a3e5b445))
+  (label "MOSI_B" (at 231.14 43.18 180) (fields_autoplaced) (effects (font (size 1.27 1.27)) (justify right bottom)) (uuid 42e54c43-6e09-5d29-8167-3f8844827c92))
+  (wire (pts (xy 233.68 45.72) (xy 231.14 45.72)) (stroke (width 0) (type default)) (uuid dc5e37ce-a7dd-56c5-8278-5ff806126fa2))
+  (label "AVDD" (at 231.14 45.72 180) (fields_autoplaced) (effects (font (size 1.27 1.27)) (justify right bottom)) (uuid 13cf6337-9e1b-5a1f-8d91-936ca40e0168))
+  (wire (pts (xy 233.68 48.26) (xy 231.14 48.26)) (stroke (width 0) (type default)) (uuid ac155f7f-c29b-5825-b512-87e92fd5b080))
+  (label "VIO" (at 231.14 48.26 180) (fields_autoplaced) (effects (font (size 1.27 1.27)) (justify right bottom)) (uuid 3fc6fc25-7122-5db6-9048-b620e6f814bd))
+  (wire (pts (xy 233.68 50.8) (xy 231.14 50.8)) (stroke (width 0) (type default)) (uuid 7d0b8def-9e3c-597c-b4b4-7dd123c2425b))
+  (label "GND" (at 231.14 50.8 180) (fields_autoplaced) (effects (font (size 1.27 1.27)) (justify right bottom)) (uuid de967c30-28d8-5c74-8143-c27b8b3da8af))
+  (wire (pts (xy 289.56 38.1) (xy 292.1 38.1)) (stroke (width 0) (type default)) (uuid 58836c0f-34ae-50ef-93cf-38afdfeff081))
+  (label "DAC_PITCH" (at 292.1 38.1 0) (fields_autoplaced) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid 8442b753-9762-585a-be03-8fd531847039))
+  (wire (pts (xy 289.56 40.64) (xy 292.1 40.64)) (stroke (width 0) (type default)) (uuid a9d95573-0e2a-5420-af01-1a632ccbb48d))
+  (label "DAC_MOD1" (at 292.1 40.64 0) (fields_autoplaced) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid a2a866fb-cd61-5e48-956a-fb24b0f29a03))
+  (wire (pts (xy 289.56 43.18) (xy 292.1 43.18)) (stroke (width 0) (type default)) (uuid 43217e8e-8abc-56b5-9847-56f9bda22177))
+  (label "DAC_MOD2" (at 292.1 43.18 0) (fields_autoplaced) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid 9e4fcd9b-733d-553b-87be-030cec82bdba))
+  (wire (pts (xy 289.56 45.72) (xy 292.1 45.72)) (stroke (width 0) (type default)) (uuid 3b530d90-add4-5538-a6b6-028b384fb16b))
+  (label "DAC_MOD3" (at 292.1 45.72 0) (fields_autoplaced) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid b4b6c859-5d75-524d-84a0-1c9f095e0947))
+  (wire (pts (xy 289.56 48.26) (xy 292.1 48.26)) (stroke (width 0) (type default)) (uuid 6417066f-ed9c-5aee-af3f-86ac58480e38))
+  (label "DAC_MOD4" (at 292.1 48.26 0) (fields_autoplaced) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid e37caa6f-bfc7-5ef3-8f90-660e2286188e))
+  (wire (pts (xy 289.56 50.8) (xy 292.1 50.8)) (stroke (width 0) (type default)) (uuid c0acb0ab-8424-5098-9237-71ad04894ba4))
+  (label "DAC_ZERO" (at 292.1 50.8 0) (fields_autoplaced) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid 53259c3a-ed98-5ecd-b89e-4145d3da029a))
+  (wire (pts (xy 289.56 53.34) (xy 292.1 53.34)) (stroke (width 0) (type default)) (uuid e6a49814-9573-5f5a-b5d6-a30fbd4723a1))
+  (label "DAC_MODREF" (at 292.1 53.34 0) (fields_autoplaced) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid 302e19f6-206c-5123-a685-8b0f4f56ec12))
+  (wire (pts (xy 289.56 55.88) (xy 292.1 55.88)) (stroke (width 0) (type default)) (uuid 0e7074f0-9b0c-51c7-ac37-6df7685d175a))
+  (label "VREF" (at 292.1 55.88 0) (fields_autoplaced) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid c468c507-56bb-5ee2-9155-74c4e4ccaf39))
+  (sheet (at 233.68 35.56) (size 55.88 22.86) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no)
+    (stroke (width 0.1524) (type solid)) (fill (color 0 0 0 0.0000))
+    (uuid 82798476-aa2d-5086-bded-bb2a0966ebb7)
+    (property "Sheetname" "dac" (at 233.68 34.29 0) (effects (font (size 1.27 1.27)) (justify left bottom)))
+    (property "Sheetfile" "../../module/dac/dac.kicad_sch" (at 233.68 58.92 0) (effects (font (size 1.27 1.27)) (justify left top)))
+    (pin "CS_B" input (at 233.68 38.1 180) (uuid 15703444-7531-54c6-8051-16e2d896fde0) (effects (font (size 1.27 1.27)) (justify left)))
+    (pin "SCLK_B" input (at 233.68 40.64 180) (uuid 120fe550-5f9b-55f2-9e88-3a8a5f0c8610) (effects (font (size 1.27 1.27)) (justify left)))
+    (pin "MOSI_B" input (at 233.68 43.18 180) (uuid c4a63aa9-7c1a-591d-a544-05b8f348b9b3) (effects (font (size 1.27 1.27)) (justify left)))
+    (pin "AVDD" input (at 233.68 45.72 180) (uuid c378b5c8-41d4-5b3b-b4c5-d81ebba5be2f) (effects (font (size 1.27 1.27)) (justify left)))
+    (pin "VIO" input (at 233.68 48.26 180) (uuid 18d12821-c041-5947-990c-9ef80ce37303) (effects (font (size 1.27 1.27)) (justify left)))
+    (pin "GND" passive (at 233.68 50.8 180) (uuid b4fff548-ca95-55e0-9f37-51f5f15cb5d1) (effects (font (size 1.27 1.27)) (justify left)))
+    (pin "DAC_PITCH" output (at 289.56 38.1 0) (uuid 7fd7137a-5d1c-550f-9413-a038e0df7bc4) (effects (font (size 1.27 1.27)) (justify right)))
+    (pin "DAC_MOD1" output (at 289.56 40.64 0) (uuid 153271ae-902a-5184-bf88-e6b9b61b6307) (effects (font (size 1.27 1.27)) (justify right)))
+    (pin "DAC_MOD2" output (at 289.56 43.18 0) (uuid ecf3357a-d986-5a5b-8858-f96e66e98e78) (effects (font (size 1.27 1.27)) (justify right)))
+    (pin "DAC_MOD3" output (at 289.56 45.72 0) (uuid e1a23389-f5d9-5b4b-8573-94b364e1c245) (effects (font (size 1.27 1.27)) (justify right)))
+    (pin "DAC_MOD4" output (at 289.56 48.26 0) (uuid 422b4b9e-3e8d-5374-aae8-83ccca8c319f) (effects (font (size 1.27 1.27)) (justify right)))
+    (pin "DAC_ZERO" output (at 289.56 50.8 0) (uuid 60477743-7b71-50ec-853a-7c4076f9d188) (effects (font (size 1.27 1.27)) (justify right)))
+    (pin "DAC_MODREF" output (at 289.56 53.34 0) (uuid a8496ce4-2ee3-58b4-966a-a783db782f37) (effects (font (size 1.27 1.27)) (justify right)))
+    (pin "VREF" output (at 289.56 55.88 0) (uuid 132d80b5-a198-532a-aab4-f0305fc8fb9f) (effects (font (size 1.27 1.27)) (justify right)))
+    (instances (project "module-cv" (path "/a4444b84-0ee9-5e2d-a2d8-2a920eb72a40" (page "3"))))
+  )
+  (wire (pts (xy 345.44 38.1) (xy 342.9 38.1)) (stroke (width 0) (type default)) (uuid 6a3389eb-8474-5060-a8d0-89bb8b7d33c9))
+  (label "DAC_PITCH" (at 342.9 38.1 180) (fields_autoplaced) (effects (font (size 1.27 1.27)) (justify right bottom)) (uuid fe2b1d72-6cb4-5fa5-a1ec-d81eb09319e2))
+  (wire (pts (xy 345.44 40.64) (xy 342.9 40.64)) (stroke (width 0) (type default)) (uuid 0b70a0a2-61ad-5e37-aec4-e41606a33343))
+  (label "VREF" (at 342.9 40.64 180) (fields_autoplaced) (effects (font (size 1.27 1.27)) (justify right bottom)) (uuid 0f693de9-bdbe-565f-989a-f62165c522f3))
+  (wire (pts (xy 345.44 43.18) (xy 342.9 43.18)) (stroke (width 0) (type default)) (uuid 08341ed7-c4fb-59fe-858f-a7a0713f429a))
+  (label "P12A" (at 342.9 43.18 180) (fields_autoplaced) (effects (font (size 1.27 1.27)) (justify right bottom)) (uuid 88a7a765-25cd-543f-b6aa-a361fe1d288f))
+  (wire (pts (xy 345.44 45.72) (xy 342.9 45.72)) (stroke (width 0) (type default)) (uuid 2f7f4e62-9b19-5441-8daa-86835e39d7b1))
+  (label "N12A" (at 342.9 45.72 180) (fields_autoplaced) (effects (font (size 1.27 1.27)) (justify right bottom)) (uuid 0bebc237-d3ee-5c35-ae70-4d6ac089f1f5))
+  (wire (pts (xy 345.44 48.26) (xy 342.9 48.26)) (stroke (width 0) (type default)) (uuid 34d38422-a9c7-5fb8-b803-0f1dca658c6a))
+  (label "GND" (at 342.9 48.26 180) (fields_autoplaced) (effects (font (size 1.27 1.27)) (justify right bottom)) (uuid 47f37dea-f4f9-5145-8fd4-1ebd1efa12cc))
+  (wire (pts (xy 401.32 38.1) (xy 403.86 38.1)) (stroke (width 0) (type default)) (uuid 65617a4c-d00e-5ab3-b22c-f8b5453b59ae))
+  (label "VREF_BUF" (at 403.86 38.1 0) (fields_autoplaced) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid b607827b-27fa-5cf4-92f4-18b694dc8c6f))
+  (sheet (at 345.44 35.56) (size 55.88 15.24) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no)
+    (stroke (width 0.1524) (type solid)) (fill (color 0 0 0 0.0000))
+    (uuid 248a5d1d-8125-5ccf-9e83-6cd0364416ec)
+    (property "Sheetname" "pitch-out" (at 345.44 34.29 0) (effects (font (size 1.27 1.27)) (justify left bottom)))
+    (property "Sheetfile" "../../module/pitch-out/pitch-out.kicad_sch" (at 345.44 51.3 0) (effects (font (size 1.27 1.27)) (justify left top)))
+    (pin "DAC_PITCH" input (at 345.44 38.1 180) (uuid 672a505d-e2e1-5c88-8920-b1703c1be7b3) (effects (font (size 1.27 1.27)) (justify left)))
+    (pin "VREF" input (at 345.44 40.64 180) (uuid 12585dbe-9888-5738-a451-ac99fbb282c2) (effects (font (size 1.27 1.27)) (justify left)))
+    (pin "P12A" input (at 345.44 43.18 180) (uuid bbc793ef-ab76-5d6a-9690-cb89ce290b19) (effects (font (size 1.27 1.27)) (justify left)))
+    (pin "N12A" input (at 345.44 45.72 180) (uuid b4d45526-ebaf-5db2-abdf-ff4891cdbcd7) (effects (font (size 1.27 1.27)) (justify left)))
+    (pin "GND" passive (at 345.44 48.26 180) (uuid 9ef29535-eef8-5968-a4fb-0de5e72f155b) (effects (font (size 1.27 1.27)) (justify left)))
+    (pin "VREF_BUF" output (at 401.32 38.1 0) (uuid 3fa97f90-a5c9-5c4c-9986-3471654fccf1) (effects (font (size 1.27 1.27)) (justify right)))
+    (instances (project "module-cv" (path "/a4444b84-0ee9-5e2d-a2d8-2a920eb72a40" (page "4"))))
+  )
+  (wire (pts (xy 345.44 93.98) (xy 342.9 93.98)) (stroke (width 0) (type default)) (uuid 9cc27bc3-2381-5030-8fdc-33576d4e06ca))
+  (label "DAC_MODREF" (at 342.9 93.98 180) (fields_autoplaced) (effects (font (size 1.27 1.27)) (justify right bottom)) (uuid 1496d7d4-5443-5ee3-80fa-55dd5f708441))
+  (wire (pts (xy 345.44 96.52) (xy 342.9 96.52)) (stroke (width 0) (type default)) (uuid cde48de0-5aeb-50c6-9b99-2f0c39856fa6))
+  (label "DAC_MOD1" (at 342.9 96.52 180) (fields_autoplaced) (effects (font (size 1.27 1.27)) (justify right bottom)) (uuid 45705c86-6957-52ae-b8cf-6e3be417c4ed))
+  (wire (pts (xy 345.44 99.06) (xy 342.9 99.06)) (stroke (width 0) (type default)) (uuid 2741d913-ca83-508a-9835-31dbcf2b8d75))
+  (label "DAC_MOD2" (at 342.9 99.06 180) (fields_autoplaced) (effects (font (size 1.27 1.27)) (justify right bottom)) (uuid 82f536a4-751e-5e44-9e30-e1b78e0b4a5f))
+  (wire (pts (xy 345.44 101.6) (xy 342.9 101.6)) (stroke (width 0) (type default)) (uuid 9fd6c5fb-4739-504d-98ac-f6429f10ba9c))
+  (label "DAC_MOD3" (at 342.9 101.6 180) (fields_autoplaced) (effects (font (size 1.27 1.27)) (justify right bottom)) (uuid 1ddd70bc-712d-509b-b7ec-2f5b143ad7f0))
+  (wire (pts (xy 345.44 104.14) (xy 342.9 104.14)) (stroke (width 0) (type default)) (uuid 2e70dfa9-0206-52ef-a77e-37e65b3759ad))
+  (label "DAC_MOD4" (at 342.9 104.14 180) (fields_autoplaced) (effects (font (size 1.27 1.27)) (justify right bottom)) (uuid f36fafe8-7ac5-50fa-855a-58ef370499d0))
+  (wire (pts (xy 345.44 106.68) (xy 342.9 106.68)) (stroke (width 0) (type default)) (uuid ec3f7c3b-1c64-5021-824b-4019034c8dd4))
+  (label "P12A" (at 342.9 106.68 180) (fields_autoplaced) (effects (font (size 1.27 1.27)) (justify right bottom)) (uuid 24a2ba94-7213-5eef-a528-bf66ff0bcd1d))
+  (wire (pts (xy 345.44 109.22) (xy 342.9 109.22)) (stroke (width 0) (type default)) (uuid 649d1d82-34a1-5bfc-bc6b-0932d1985efe))
+  (label "N12A" (at 342.9 109.22 180) (fields_autoplaced) (effects (font (size 1.27 1.27)) (justify right bottom)) (uuid 9958b614-1d2e-594d-a748-6143f57f0b25))
+  (wire (pts (xy 345.44 111.76) (xy 342.9 111.76)) (stroke (width 0) (type default)) (uuid e6a5b832-774b-58bd-bc74-f8e8a50208a2))
+  (label "GND" (at 342.9 111.76 180) (fields_autoplaced) (effects (font (size 1.27 1.27)) (justify right bottom)) (uuid adf62f59-9585-556f-8ae4-15bf184803eb))
+  (sheet (at 345.44 91.44) (size 55.88 22.86) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no)
+    (stroke (width 0.1524) (type solid)) (fill (color 0 0 0 0.0000))
+    (uuid cbe48f59-3498-5916-834b-e67a421036a7)
+    (property "Sheetname" "mod-out" (at 345.44 90.17 0) (effects (font (size 1.27 1.27)) (justify left bottom)))
+    (property "Sheetfile" "../../module/mod-out/mod-out.kicad_sch" (at 345.44 114.8 0) (effects (font (size 1.27 1.27)) (justify left top)))
+    (pin "DAC_MODREF" input (at 345.44 93.98 180) (uuid c85476e9-0408-55e6-a444-e8c9ac2ea809) (effects (font (size 1.27 1.27)) (justify left)))
+    (pin "DAC_MOD1" input (at 345.44 96.52 180) (uuid f4906082-37de-5ef0-86ef-f6464970faee) (effects (font (size 1.27 1.27)) (justify left)))
+    (pin "DAC_MOD2" input (at 345.44 99.06 180) (uuid a70a9fce-2937-5769-994a-dada295e4756) (effects (font (size 1.27 1.27)) (justify left)))
+    (pin "DAC_MOD3" input (at 345.44 101.6 180) (uuid 7943d79b-c35a-577b-9ead-614810a75dab) (effects (font (size 1.27 1.27)) (justify left)))
+    (pin "DAC_MOD4" input (at 345.44 104.14 180) (uuid 2ac096f8-f8fa-56c2-a73f-f387012040c3) (effects (font (size 1.27 1.27)) (justify left)))
+    (pin "P12A" input (at 345.44 106.68 180) (uuid 4aecc762-d25e-5f2b-9c71-e4bdeee879ba) (effects (font (size 1.27 1.27)) (justify left)))
+    (pin "N12A" input (at 345.44 109.22 180) (uuid 65b83578-221e-5e02-baac-403f9d4d4bdb) (effects (font (size 1.27 1.27)) (justify left)))
+    (pin "GND" passive (at 345.44 111.76 180) (uuid 4820bdd0-5a9e-581e-9d69-b30c26513715) (effects (font (size 1.27 1.27)) (justify left)))
+    (instances (project "module-cv" (path "/a4444b84-0ee9-5e2d-a2d8-2a920eb72a40" (page "5"))))
+  )
+  (wire (pts (xy 121.92 114.3) (xy 119.38 114.3)) (stroke (width 0) (type default)) (uuid cbe6da0b-942a-539e-b1dc-bbdce6e9eec2))
+  (label "BREATH_SENSE" (at 119.38 114.3 180) (fields_autoplaced) (effects (font (size 1.27 1.27)) (justify right bottom)) (uuid 98a8eaa5-47db-548f-b25b-4c92ccce702e))
+  (wire (pts (xy 121.92 116.84) (xy 119.38 116.84)) (stroke (width 0) (type default)) (uuid b1e20d1a-ccb8-5025-a248-4d6b41592097))
+  (label "AGND_SENSE" (at 119.38 116.84 180) (fields_autoplaced) (effects (font (size 1.27 1.27)) (justify right bottom)) (uuid 7a735c76-0a6a-55cb-8e66-51da910a5054))
+  (wire (pts (xy 121.92 119.38) (xy 119.38 119.38)) (stroke (width 0) (type default)) (uuid 2da6b2ca-1e15-5713-aad7-cc372787f4b1))
+  (label "DAC_ZERO" (at 119.38 119.38 180) (fields_autoplaced) (effects (font (size 1.27 1.27)) (justify right bottom)) (uuid 25c71eee-6cba-5f34-a351-3770f3d6552f))
+  (wire (pts (xy 121.92 121.92) (xy 119.38 121.92)) (stroke (width 0) (type default)) (uuid 8cf167e6-5ba4-54f1-a934-b398480a87ed))
+  (label "P12A" (at 119.38 121.92 180) (fields_autoplaced) (effects (font (size 1.27 1.27)) (justify right bottom)) (uuid 3083c325-5549-585e-a6c0-ed8bfda7c011))
+  (wire (pts (xy 121.92 124.46) (xy 119.38 124.46)) (stroke (width 0) (type default)) (uuid cb4fb7b2-98b7-5839-9870-41f18bcaad39))
+  (label "N12A" (at 119.38 124.46 180) (fields_autoplaced) (effects (font (size 1.27 1.27)) (justify right bottom)) (uuid 09525f96-f197-56fa-923d-be25c589b2ba))
+  (wire (pts (xy 121.92 127.0) (xy 119.38 127.0)) (stroke (width 0) (type default)) (uuid 654457cd-c1f6-5fe3-8136-8c0247399c6f))
+  (label "GND" (at 119.38 127.0 180) (fields_autoplaced) (effects (font (size 1.27 1.27)) (justify right bottom)) (uuid 71b6730f-32a8-5b5b-b292-b058fd3cdf47))
+  (wire (pts (xy 177.8 114.3) (xy 180.34 114.3)) (stroke (width 0) (type default)) (uuid 66ea45d1-fdd9-517e-8461-4218d502a313))
+  (label "BR_N0" (at 180.34 114.3 0) (fields_autoplaced) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid 3101dd54-be28-5070-ae31-c570174a0444))
+  (sheet (at 121.92 111.76) (size 55.88 17.78) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no)
+    (stroke (width 0.1524) (type solid)) (fill (color 0 0 0 0.0000))
+    (uuid 66f24d33-0799-59c3-8b0e-415dbe6dca20)
+    (property "Sheetname" "breath-receive" (at 121.92 110.49 0) (effects (font (size 1.27 1.27)) (justify left bottom)))
+    (property "Sheetfile" "../../module/breath-receive/breath-receive.kicad_sch" (at 121.92 130.04 0) (effects (font (size 1.27 1.27)) (justify left top)))
+    (pin "BREATH_SENSE" input (at 121.92 114.3 180) (uuid 4b5776a7-cffd-5145-95e7-653dcdc85ec4) (effects (font (size 1.27 1.27)) (justify left)))
+    (pin "AGND_SENSE" input (at 121.92 116.84 180) (uuid 6c0bdd27-29f3-51b2-b3b2-590e62e58a05) (effects (font (size 1.27 1.27)) (justify left)))
+    (pin "DAC_ZERO" input (at 121.92 119.38 180) (uuid 7f7c444f-fc87-570d-bfd6-bf42c0ee8525) (effects (font (size 1.27 1.27)) (justify left)))
+    (pin "P12A" input (at 121.92 121.92 180) (uuid e08fef4d-135d-53e2-8df3-33b28278077c) (effects (font (size 1.27 1.27)) (justify left)))
+    (pin "N12A" input (at 121.92 124.46 180) (uuid 2f4f9ae1-9fc7-5b36-b97c-c397a2b154bd) (effects (font (size 1.27 1.27)) (justify left)))
+    (pin "GND" passive (at 121.92 127.0 180) (uuid 2b416434-48af-5bf0-9ca5-bcf2f5f4faf7) (effects (font (size 1.27 1.27)) (justify left)))
+    (pin "BR_N0" output (at 177.8 114.3 0) (uuid eac8cadf-1d06-5337-8715-f41810cf1252) (effects (font (size 1.27 1.27)) (justify right)))
+    (instances (project "module-cv" (path "/a4444b84-0ee9-5e2d-a2d8-2a920eb72a40" (page "6"))))
+  )
+  (wire (pts (xy 233.68 114.3) (xy 231.14 114.3)) (stroke (width 0) (type default)) (uuid 8f5240ea-ab6a-532c-bd36-619d4591fe62))
+  (label "VREF_BUF" (at 231.14 114.3 180) (fields_autoplaced) (effects (font (size 1.27 1.27)) (justify right bottom)) (uuid 05849ae7-18d6-5868-afc9-8383430aaf3c))
+  (wire (pts (xy 233.68 116.84) (xy 231.14 116.84)) (stroke (width 0) (type default)) (uuid 40c163f8-2f73-5e53-a739-225e7cab8916))
+  (label "BR_N0" (at 231.14 116.84 180) (fields_autoplaced) (effects (font (size 1.27 1.27)) (justify right bottom)) (uuid 260a4648-2854-5919-82dd-6547fa3cdc9c))
+  (wire (pts (xy 233.68 119.38) (xy 231.14 119.38)) (stroke (width 0) (type default)) (uuid 5b7ffdb1-46c0-58ea-bf93-bde450078c6c))
+  (label "P12A" (at 231.14 119.38 180) (fields_autoplaced) (effects (font (size 1.27 1.27)) (justify right bottom)) (uuid 772098e0-7e9f-59ee-a6db-10f23ff82cdb))
+  (wire (pts (xy 233.68 121.92) (xy 231.14 121.92)) (stroke (width 0) (type default)) (uuid b3554534-7a7e-5c94-91ea-844277f41e76))
+  (label "N12A" (at 231.14 121.92 180) (fields_autoplaced) (effects (font (size 1.27 1.27)) (justify right bottom)) (uuid a0e50526-b297-5bc4-8498-bed71be1a5e4))
+  (wire (pts (xy 233.68 124.46) (xy 231.14 124.46)) (stroke (width 0) (type default)) (uuid 65061ba5-4467-5287-b269-d0411845af74))
+  (label "GND" (at 231.14 124.46 180) (fields_autoplaced) (effects (font (size 1.27 1.27)) (justify right bottom)) (uuid eded1ab8-64df-5b06-9134-7a61919d5e6f))
+  (sheet (at 233.68 111.76) (size 55.88 15.24) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no)
+    (stroke (width 0.1524) (type solid)) (fill (color 0 0 0 0.0000))
+    (uuid 4bdd7913-4afc-54a1-ac65-d54fcf7c22ec)
+    (property "Sheetname" "breath-shape" (at 233.68 110.49 0) (effects (font (size 1.27 1.27)) (justify left bottom)))
+    (property "Sheetfile" "../../module/breath-shape/breath-shape.kicad_sch" (at 233.68 127.5 0) (effects (font (size 1.27 1.27)) (justify left top)))
+    (pin "VREF_BUF" input (at 233.68 114.3 180) (uuid 64015c19-a8c6-5346-9e7b-edc86f186340) (effects (font (size 1.27 1.27)) (justify left)))
+    (pin "BR_N0" input (at 233.68 116.84 180) (uuid e0c86b1e-f023-55b7-a575-383838407532) (effects (font (size 1.27 1.27)) (justify left)))
+    (pin "P12A" input (at 233.68 119.38 180) (uuid ccc797b6-32aa-5482-be80-5448ad520c0e) (effects (font (size 1.27 1.27)) (justify left)))
+    (pin "N12A" input (at 233.68 121.92 180) (uuid f9e40a01-9ad7-5014-a863-2ef157d4e2a5) (effects (font (size 1.27 1.27)) (justify left)))
+    (pin "GND" passive (at 233.68 124.46 180) (uuid ac9501b7-a62b-5f13-90b4-854a1e42bbb8) (effects (font (size 1.27 1.27)) (justify left)))
+    (instances (project "module-cv" (path "/a4444b84-0ee9-5e2d-a2d8-2a920eb72a40" (page "7"))))
+  )
+  (wire (pts (xy 40.64 71.12) (xy 38.1 71.12)) (stroke (width 0) (type default)) (uuid a0b4f71a-e41f-5a47-8a8e-b009e924b11f))
+  (label "AGND_SENSE" (at 38.1 71.12 180) (fields_autoplaced) (effects (font (size 1.27 1.27)) (justify right bottom)) (uuid 1d33fad4-5cc1-5c78-ae17-f30ce8354609))
+  (wire (pts (xy 53.34 71.12) (xy 55.88 71.12)) (stroke (width 0) (type default)) (uuid e6d3c0cd-a245-50f7-a6bd-23d810c21d03))
+  (label "BREATH_SENSE" (at 55.88 71.12 0) (fields_autoplaced) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid 06a46273-2244-545d-83ad-500b09bda075))
+  (wire (pts (xy 40.64 73.66) (xy 38.1 73.66)) (stroke (width 0) (type default)) (uuid f4748e7d-4a09-5264-bd66-50aeb866eaca))
+  (label "GND" (at 38.1 73.66 180) (fields_autoplaced) (effects (font (size 1.27 1.27)) (justify right bottom)) (uuid 604e4300-94e3-5c40-998b-62f3dde573f0))
+  (wire (pts (xy 53.34 73.66) (xy 55.88 73.66)) (stroke (width 0) (type default)) (uuid d7b383f1-d564-56a7-883f-e8cf5ae5549f))
+  (label "GND" (at 55.88 73.66 0) (fields_autoplaced) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid d848b1b5-9939-578c-9b1a-ebb639fe0d5b))
+  (wire (pts (xy 40.64 76.2) (xy 38.1 76.2)) (stroke (width 0) (type default)) (uuid 10999707-0130-5075-a2fa-534d774ec085))
+  (label "GND" (at 38.1 76.2 180) (fields_autoplaced) (effects (font (size 1.27 1.27)) (justify right bottom)) (uuid a228a012-ad87-5477-87a5-ea1cbe2178c2))
+  (wire (pts (xy 53.34 76.2) (xy 55.88 76.2)) (stroke (width 0) (type default)) (uuid d92c6a4e-28e4-5702-b949-0356a2797278))
+  (label "P12" (at 55.88 76.2 0) (fields_autoplaced) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid 2c97d6e2-d7d7-5606-99f2-6f6819695dc9))
+  (wire (pts (xy 40.64 78.74) (xy 38.1 78.74)) (stroke (width 0) (type default)) (uuid a29d5149-30e0-5f84-8201-bae38f3359e2))
+  (label "GND" (at 38.1 78.74 180) (fields_autoplaced) (effects (font (size 1.27 1.27)) (justify right bottom)) (uuid 733e4493-2ed4-5f28-838e-18cff1e4e8b4))
+  (wire (pts (xy 53.34 78.74) (xy 55.88 78.74)) (stroke (width 0) (type default)) (uuid 015f49f2-b4ea-52c4-b34e-179cd19dac3f))
+  (label "N12" (at 55.88 78.74 0) (fields_autoplaced) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid b91b90f5-b1e2-57b1-8dd8-0ea1ca101447))
+  (wire (pts (xy 40.64 81.28) (xy 38.1 81.28)) (stroke (width 0) (type default)) (uuid ee1c0ed8-3b84-59ec-a34f-a66d4551c29e))
+  (label "CS_B" (at 38.1 81.28 180) (fields_autoplaced) (effects (font (size 1.27 1.27)) (justify right bottom)) (uuid 1981f954-5237-5df6-8978-5a95e2e40b01))
+  (wire (pts (xy 53.34 81.28) (xy 55.88 81.28)) (stroke (width 0) (type default)) (uuid 5754ed77-aa94-55f2-bd8e-aadcef4cd597))
+  (label "3V3" (at 55.88 81.28 0) (fields_autoplaced) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid 5e72c1e4-fc1f-5c94-93e6-635836c5f237))
+  (wire (pts (xy 40.64 83.82) (xy 38.1 83.82)) (stroke (width 0) (type default)) (uuid ff7d0a95-d099-546c-a6c5-abc76187a838))
+  (label "SCLK_B" (at 38.1 83.82 180) (fields_autoplaced) (effects (font (size 1.27 1.27)) (justify right bottom)) (uuid 7f66c644-912d-53fb-9bd6-71b3ce0792a9))
+  (wire (pts (xy 53.34 83.82) (xy 55.88 83.82)) (stroke (width 0) (type default)) (uuid 8a3de898-ed5d-5edd-bac7-7ff60ad5340a))
+  (label "MOSI_B" (at 55.88 83.82 0) (fields_autoplaced) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid 3890d7cc-8fc3-5e18-a5c7-d9d9a33f2365))
+  (symbol (lib_id "Connector_Generic:Conn_02x06_Odd_Even") (at 45.72 76.2 0) (unit 1)
+    (in_bom no) (on_board yes) (dnp no)
+    (uuid 2db72d76-bb60-5072-9397-0bf818743e01)
+    (property "Reference" "J7" (at 46.99 66.04 0) (effects (font (size 1.27 1.27))))
+    (property "Value" "2x6 2.54mm pin header" (at 46.99 86.36 0) (effects (font (size 1.27 1.27))))
+    (property "Footprint" "Connector_PinHeader_2.54mm:PinHeader_2x06_P2.54mm_Vertical" (at 45.72 76.2 0) (effects (font (size 1.27 1.27)) hide))
+    (property "Datasheet" "" (at 45.72 76.2 0) (effects (font (size 1.27 1.27)) hide))
+    (property "Row" "J-LINK" (at 45.72 76.2 0) (effects (font (size 1.27 1.27)) hide))
+    (property "Pins" "1=1 2=2 3=3 4=4 5=5 6=6 7=7 8=8 9=9 10=10 11=11 12=12" (at 45.72 76.2 0) (effects (font (size 1.27 1.27)) hide))
+    (property "Note" "Soldered through both module boards, no mated contact (ADR 0032). Pin k is one straight conductor: the same net on both boards, held by tools/kicad.py check. Allocation: hardware/module/module.md, J-LINK. THIS INSTANCE BUYS NOTHING: the power board's J-LINK is the bought part" (at 45.72 76.2 0) (effects (font (size 1.27 1.27)) hide))
+    (property "Pins_source" "header position n on pin n, odd/even across the two rows as a 2x6 header numbers them; pin 1 top left seen from the panel (hardware/module/module.md)" (at 45.72 76.2 0) (effects (font (size 1.27 1.27)) hide))
+    (property "Manufacturer" "" (at 45.72 76.2 0) (effects (font (size 1.27 1.27)) hide))
+    (property "MPN" "" (at 45.72 76.2 0) (effects (font (size 1.27 1.27)) hide))
+    (property "LCSC" "" (at 45.72 76.2 0) (effects (font (size 1.27 1.27)) hide))
+    (property "Assembly" "none" (at 45.72 76.2 0) (effects (font (size 1.27 1.27)) hide))
+    (pin "1" (uuid 0d967cb3-b767-5dc4-8224-e357ce2a1def))
+    (pin "2" (uuid 769e5362-62c2-5f15-a80d-b97d2c3ed54a))
+    (pin "3" (uuid 307ea8a3-712a-59fa-9b07-b82afe33a8c1))
+    (pin "4" (uuid 94772833-c1ee-5f8a-9f3b-35547689d41c))
+    (pin "5" (uuid 5b5deb05-ecef-598f-8031-a487b89ed83c))
+    (pin "6" (uuid 40c7677c-1046-585f-bd7c-ce4c8ff2adfa))
+    (pin "7" (uuid d25f2e92-3e7d-50e0-92f9-0ce740862609))
+    (pin "8" (uuid f5c1d477-1df6-5111-b247-f36a68b8c5bd))
+    (pin "9" (uuid 75775bff-ad48-5ee2-ae9c-caef237e22ed))
+    (pin "10" (uuid a66fab6d-45e7-5fc6-bf50-39f5cb32263c))
+    (pin "11" (uuid 7eb79df5-1ac5-5fd6-b6dc-8873f3c25735))
+    (pin "12" (uuid 9e7634e9-e401-51fb-ad9e-20c7a3aef5f6))
+    (instances (project "module-cv" (path "/a4444b84-0ee9-5e2d-a2d8-2a920eb72a40" (reference "J7") (unit 1))))
+  )
+  (text "J-LINK: the one connection to the power board.\nSoldered through both boards; pin k is pin k on both.\nAllocation: hardware/module/module.md" (at 20.32 45.72 0) (effects (font (size 1.27 1.27)) (justify left top)) (uuid 2304bda5-e1bb-5b1e-808e-38f83258c3d1))
+  (text "CV BOARD (PCB-MODULE-CV): the six circuits, once each. Jacks and pots are inside their circuits' sheets.\nNets join by name: each sheet pin carries a label, and equal labels are one net." (at 20.32 15.24 0) (effects (font (size 1.27 1.27)) (justify left top)) (uuid 70753864-8354-5304-99d9-6e0949e5cccb))
+  (text "Rails as this board sees them (PWR_FLAG): P12, N12, 3V3 and GND arrive over J-LINK;\nP12A, N12A, AVDD and VIO are made on cv-supply through a resistor or a regulator." (at 20.32 162.56 0) (effects (font (size 1.27 1.27)) (justify left top)) (uuid ca06db0a-8657-5401-a452-66db2c8fb181))
+  (symbol (lib_id "power:PWR_FLAG") (at 25.4 182.88 0) (unit 1)
+    (in_bom yes) (on_board yes) (dnp no)
+    (uuid f56be4c9-a3a0-506e-bfdb-50f27c388bef)
+    (property "Reference" "#FLG01" (at 25.4 180.98 0) (effects (font (size 1.27 1.27)) hide))
+    (property "Value" "PWR_FLAG" (at 25.4 179.07 0) (effects (font (size 1.27 1.27))))
+    (property "Footprint" "" (at 25.4 182.88 0) (effects (font (size 1.27 1.27)) hide))
+    (property "Datasheet" "" (at 25.4 182.88 0) (effects (font (size 1.27 1.27)) hide))
+    (pin "1" (uuid db676a46-f4f6-5717-b205-04a0da328462))
+    (instances (project "module-cv" (path "/a4444b84-0ee9-5e2d-a2d8-2a920eb72a40" (reference "#FLG01") (unit 1))))
+  )
+  (wire (pts (xy 25.4 182.88) (xy 25.4 185.42)) (stroke (width 0) (type default)) (uuid 3f9ad0bb-38aa-5a89-bb81-5eb2b7fc8bf1))
+  (label "GND" (at 25.4 185.42 270) (fields_autoplaced) (effects (font (size 1.27 1.27)) (justify right bottom)) (uuid 806a82b2-7d28-515e-8214-3744a0e3c82f))
+  (symbol (lib_id "power:PWR_FLAG") (at 48.26 182.88 0) (unit 1)
+    (in_bom yes) (on_board yes) (dnp no)
+    (uuid 5eaedf52-6884-57e8-8611-d7517d0db0fa)
+    (property "Reference" "#FLG02" (at 48.26 180.98 0) (effects (font (size 1.27 1.27)) hide))
+    (property "Value" "PWR_FLAG" (at 48.26 179.07 0) (effects (font (size 1.27 1.27))))
+    (property "Footprint" "" (at 48.26 182.88 0) (effects (font (size 1.27 1.27)) hide))
+    (property "Datasheet" "" (at 48.26 182.88 0) (effects (font (size 1.27 1.27)) hide))
+    (pin "1" (uuid 02d3d6f4-603e-50c0-824a-360684dddd23))
+    (instances (project "module-cv" (path "/a4444b84-0ee9-5e2d-a2d8-2a920eb72a40" (reference "#FLG02") (unit 1))))
+  )
+  (wire (pts (xy 48.26 182.88) (xy 48.26 185.42)) (stroke (width 0) (type default)) (uuid 8b69365a-4b6b-5932-89f9-a9878c65ffb8))
+  (label "P12A" (at 48.26 185.42 270) (fields_autoplaced) (effects (font (size 1.27 1.27)) (justify right bottom)) (uuid 0305102b-79f5-548b-958a-70882c2b443c))
+  (symbol (lib_id "power:PWR_FLAG") (at 71.12 182.88 0) (unit 1)
+    (in_bom yes) (on_board yes) (dnp no)
+    (uuid 76bf99c3-d78c-5ae9-8f98-c4e53e3084a3)
+    (property "Reference" "#FLG03" (at 71.12 180.98 0) (effects (font (size 1.27 1.27)) hide))
+    (property "Value" "PWR_FLAG" (at 71.12 179.07 0) (effects (font (size 1.27 1.27))))
+    (property "Footprint" "" (at 71.12 182.88 0) (effects (font (size 1.27 1.27)) hide))
+    (property "Datasheet" "" (at 71.12 182.88 0) (effects (font (size 1.27 1.27)) hide))
+    (pin "1" (uuid 4213bf90-ec0e-5327-914b-dc7844e4ccca))
+    (instances (project "module-cv" (path "/a4444b84-0ee9-5e2d-a2d8-2a920eb72a40" (reference "#FLG03") (unit 1))))
+  )
+  (wire (pts (xy 71.12 182.88) (xy 71.12 185.42)) (stroke (width 0) (type default)) (uuid b48bab94-4471-5b69-8e71-2beaeac5d854))
+  (label "N12A" (at 71.12 185.42 270) (fields_autoplaced) (effects (font (size 1.27 1.27)) (justify right bottom)) (uuid b5905c49-870f-569b-8666-c4aa4f934f39))
+  (symbol (lib_id "power:PWR_FLAG") (at 93.98 182.88 0) (unit 1)
+    (in_bom yes) (on_board yes) (dnp no)
+    (uuid c8ffa884-3f40-5083-a2a5-c8c51690f4b2)
+    (property "Reference" "#FLG04" (at 93.98 180.98 0) (effects (font (size 1.27 1.27)) hide))
+    (property "Value" "PWR_FLAG" (at 93.98 179.07 0) (effects (font (size 1.27 1.27))))
+    (property "Footprint" "" (at 93.98 182.88 0) (effects (font (size 1.27 1.27)) hide))
+    (property "Datasheet" "" (at 93.98 182.88 0) (effects (font (size 1.27 1.27)) hide))
+    (pin "1" (uuid be27d70f-ad5a-5239-8696-8f3456c12f85))
+    (instances (project "module-cv" (path "/a4444b84-0ee9-5e2d-a2d8-2a920eb72a40" (reference "#FLG04") (unit 1))))
+  )
+  (wire (pts (xy 93.98 182.88) (xy 93.98 185.42)) (stroke (width 0) (type default)) (uuid e8e9da27-aee6-5799-947a-69b9efe03f8c))
+  (label "VIO" (at 93.98 185.42 270) (fields_autoplaced) (effects (font (size 1.27 1.27)) (justify right bottom)) (uuid 6436467e-1cbf-510c-84ee-6029f9b840c4))
+  (sheet_instances (path "/" (page "1")))
+)

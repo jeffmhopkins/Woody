@@ -17,12 +17,13 @@ front panel and nothing behind it.
 | `module-cv` | `PCB-MODULE-CV` | The six jacks, the three pots, and every signal circuit. An output is made beside its jack; nothing analog crosses a connector on its way out |
 | `module-power` | `PCB-MODULE-PWR` | The etherCON, the Eurorack power header, and everything that switches or carries the cable |
 
-Both are four layers (ADR 0032). **Neither board exists yet**: the KiCad
-projects, the placement and the copper follow under #61, and the stack's
-dimensions are the module CAD's (`config/module.yaml`,
-`mechanical/module/README.md`). Each circuit's KiCad sheet is its source
-(ADR 0019) once it has one; until then its `netlist.yaml` is hand-written
-and each page says so.
+Both are four layers (ADR 0032). **Neither board is laid out yet**: each
+board's KiCad project (`hardware/boards/module-cv`,
+`hardware/boards/module-power`) places its circuits' sheets once each, the
+placement and the copper follow under #61, and the stack's dimensions are the
+module CAD's (`config/module.yaml`, `mechanical/module/README.md`). Each
+circuit's KiCad sheet is its source (ADR 0019); a circuit that has none yet
+says so in the first line of its `netlist.yaml`.
 
 ### The CV board
 
@@ -56,17 +57,21 @@ the panel on their own nuts and wired to the power board.
 `J-LINK` is a 2 × 6 pin header **soldered through both boards**: no mated
 contacts, pin *k* on one board is pin *k* on the other, and
 `tools/kicad.py check` holds both boards' sheets to that. This table is the
-allocation's home. The layout may re-order it once, here, before either
-board is routed (#61); after that it is frozen.
+allocation's home. **It has had its one re-ordering** (2026-12-22, from the
+placement study, #61) and is frozen: pin 1 is top left seen from the panel,
+odd pins in the left column. The breath pair leaves at the top, toward the
+receiver, with a row of ground under it; the SPI lines leave at the bottom,
+beside the DAC; the rails are in the right column, beside the CV board's
+supply filter.
 
 | Pin | Net | Pin | Net |
 |---|---|---|---|
-| 1 | `SCLK_B` | 2 | `GND` |
-| 3 | `MOSI_B` | 4 | `CS_B` |
-| 5 | `3V3` | 6 | `GND` |
-| 7 | `P12` | 8 | `N12` |
-| 9 | `GND` | 10 | `GND` |
-| 11 | `BREATH_SENSE` | 12 | `AGND_SENSE` |
+| 1 | `AGND_SENSE` | 2 | `BREATH_SENSE` |
+| 3 | `GND` | 4 | `GND` |
+| 5 | `GND` | 6 | `P12` |
+| 7 | `GND` | 8 | `N12` |
+| 9 | `CS_B` | 10 | `3V3` |
+| 11 | `SCLK_B` | 12 | `MOSI_B` |
 
 What crosses, and who owns each net, is in `hardware/nets.yaml`: the three
 buffered SPI lines and the logic supply from `spi-receive`, the protected

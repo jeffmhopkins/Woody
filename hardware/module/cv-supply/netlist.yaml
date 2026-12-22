@@ -1,59 +1,195 @@
-# HAND-WRITTEN: this circuit has no KiCad sheet yet. Once it has one
-# (tools/sch.py build), this file is exported from it and must not be edited.
+# GENERATED from hardware/module/cv-supply/cv-supply.kicad_sch by tools/kicad.py - DO NOT EDIT.
+# The KiCad sheet is authoritative for this circuit: edit it in KiCad 9, then run
+#   python3 tools/kicad.py export hardware/module/cv-supply
+# Every note and argument that used to live in this file is on the sheet
+# (part fields, sheet text) or on cv-supply.md.
 
 circuit: module/cv-supply
 title: CV board supplies
 page: cv-supply.md
 ports:
-  P12: {dir: in, from: module/rail-entry}
-  N12: {dir: in, from: module/rail-entry}
-  3V3: {dir: in, from: module/rail-entry}
-  GND: {dir: ref, from: module/rail-entry}
-  P12A: {dir: out, to: module/pitch-out}
-  N12A: {dir: out, to: module/pitch-out}
-  AVDD: {dir: out, to: module/dac, figure: avdd-rail}
-  VIO: {dir: out, to: module/dac}
+  P12:
+    dir: in
+    from: module/rail-entry
+  P12A:
+    dir: out
+    to: module/pitch-out
+  AVDD:
+    dir: out
+    to: module/dac
+    figure: avdd-rail
+  N12:
+    dir: in
+    from: module/rail-entry
+  N12A:
+    dir: out
+    to: module/pitch-out
+  3V3:
+    dir: in
+    from: module/rail-entry
+  VIO:
+    dir: out
+    to: module/dac
+  GND:
+    dir: ref
+    from: module/rail-entry
 components:
-  R-FILT-P12: {of: R-RAIL-FILT, value: 4.7R 1%, pins: [1, 2], note: "P12 to P12A, at J-LINK pin 7"}
-  R-FILT-N12: {of: R-RAIL-FILT, value: 4.7R 1%, pins: [1, 2], note: "N12 to N12A, at J-LINK pin 8"}
-  C-BULK-P12A-1: {of: C-BULK-10U, value: 10uF, pins: [1, 2], note: "at R-FILT-P12"}
-  C-BULK-P12A-2: {of: C-BULK-10U, value: 10uF, pins: [1, 2], note: "at U-REG-AVDD pin 8: it is the regulator's input capacitor"}
-  C-BULK-N12A-1: {of: C-BULK-10U, value: 10uF, pins: [1, 2], note: "at R-FILT-N12"}
-  C-BULK-N12A-2: {of: C-BULK-10U, value: 10uF, pins: [1, 2], note: "at the far end of the N12A run, by U-QB"}
+  C-BULK-N12A-1:
+    of: C-BULK-10U
+    value: 10uF
+    pins:
+    - 1
+    - 2
+    note: at R-FILT-N12
+  C-BULK-N12A-2:
+    of: C-BULK-10U
+    value: 10uF
+    pins:
+    - 1
+    - 2
+    note: at the far end of the N12A run, by U-QB
+  C-BULK-P12A-1:
+    of: C-BULK-10U
+    value: 10uF
+    pins:
+    - 1
+    - 2
+    note: at R-FILT-P12
+  C-BULK-P12A-2:
+    of: C-BULK-10U
+    value: 10uF
+    pins:
+    - 1
+    - 2
+    note: 'at U-REG-AVDD pin 8: it is the regulator''s input capacitor'
+  C-FF:
+    of: C-REG-10N
+    value: 10nF
+    pins:
+    - 1
+    - 2
+    note: across R-FB-TOP
+  C-NR:
+    of: C-REG-10N
+    value: 10nF
+    pins:
+    - 1
+    - 2
+    note: NR/SS to GND
+  C-REG-OUT:
+    of: C-BULK-10U
+    value: 10uF
+    pins:
+    - 1
+    - 2
+    note: at U-REG-AVDD pin 1
+  C-VIO:
+    of: C-DEC-100N
+    value: 100nF
+    pins:
+    - 1
+    - 2
+    note: at U-DAC pin 16
+  R-FB-BOT:
+    value: 10k 0.1%
+    pins:
+    - 1
+    - 2
+    note: FB to GND
+  R-FB-TOP:
+    value: 34k 0.1%
+    pins:
+    - 1
+    - 2
+    note: OUT to FB
+  R-FILT-N12:
+    of: R-RAIL-FILT
+    value: 4.7R 1%
+    pins:
+    - 1
+    - 2
+    note: N12 to N12A, at J-LINK's N12 pin
+  R-FILT-P12:
+    of: R-RAIL-FILT
+    value: 4.7R 1%
+    pins:
+    - 1
+    - 2
+    note: P12 to P12A, at J-LINK's P12 pin
+  R-VIO:
+    value: 100R 1%
+    pins:
+    - 1
+    - 2
+    note: 3V3 to VIO, at the DAC
   U-REG-AVDD:
     value: TPS7A4901DGNR
-    pins: [OUT, FB, NC, GND, EN, NR/SS, DNC, IN, PAD]
-    note: "HVSSOP-8 pins 1-8 in that order, PAD the PowerPAD [ds TI-TPS7A49.pdf p.4]. EN is tied to IN. DNC (pin 7) has no copper at all"
-  R-FB-TOP: {value: 34k 0.1%, pins: [1, 2], note: "OUT to FB"}
-  R-FB-BOT: {value: 10k 0.1%, pins: [1, 2], note: "FB to GND"}
-  C-FF: {of: C-REG-10N, value: 10nF, pins: [1, 2], note: "across R-FB-TOP"}
-  C-NR: {of: C-REG-10N, value: 10nF, pins: [1, 2], note: "NR/SS to GND"}
-  C-REG-OUT: {of: C-BULK-10U, value: 10uF, pins: [1, 2], note: "at U-REG-AVDD pin 1"}
-  R-VIO: {value: 100R 1%, pins: [1, 2], note: "3V3 to VIO, at the DAC"}
-  C-VIO: {of: C-DEC-100N, value: 100nF, pins: [1, 2], note: "at U-DAC pin 16"}
+    pins:
+    - OUT
+    - FB
+    - NC
+    - GND
+    - EN
+    - NR/SS
+    - DNC
+    - IN
+    - PAD
+    note: HVSSOP-8 pins 1-8 in that order, PAD the PowerPAD [ds TI-TPS7A49.pdf p.4]. EN is tied to IN. DNC (pin
+      7) has no copper at all
 nets:
-  P12: [{port: P12}, R-FILT-P12.1]
-  N12: [{port: N12}, R-FILT-N12.1]
-  P12A: [{port: P12A}, R-FILT-P12.2, C-BULK-P12A-1.1, C-BULK-P12A-2.1, U-REG-AVDD.IN, U-REG-AVDD.EN]
-  N12A: [{port: N12A}, R-FILT-N12.2, C-BULK-N12A-1.2, C-BULK-N12A-2.2]
-  AVDD: [{port: AVDD}, U-REG-AVDD.OUT, R-FB-TOP.1, C-FF.1, C-REG-OUT.1]
-  AVDD_FB: [U-REG-AVDD.FB, R-FB-TOP.2, C-FF.2, R-FB-BOT.1]
-  AVDD_NR: [U-REG-AVDD.NR/SS, C-NR.1]
-  REG_DNC: [U-REG-AVDD.DNC]
-  3V3: [{port: 3V3}, R-VIO.1]
-  VIO: [{port: VIO}, R-VIO.2, C-VIO.1]
+  3V3:
+  - port: 3V3
+  - R-VIO.1
+  AVDD:
+  - port: AVDD
+  - C-FF.1
+  - C-REG-OUT.1
+  - R-FB-TOP.1
+  - U-REG-AVDD.OUT
+  AVDD_FB:
+  - C-FF.2
+  - R-FB-BOT.1
+  - R-FB-TOP.2
+  - U-REG-AVDD.FB
+  AVDD_NR:
+  - C-NR.1
+  - U-REG-AVDD.NR/SS
+  N12:
+  - port: N12
+  - R-FILT-N12.1
+  N12A:
+  - port: N12A
+  - C-BULK-N12A-1.2
+  - C-BULK-N12A-2.2
+  - R-FILT-N12.2
+  P12:
+  - port: P12
+  - R-FILT-P12.1
+  P12A:
+  - port: P12A
+  - C-BULK-P12A-1.1
+  - C-BULK-P12A-2.1
+  - R-FILT-P12.2
+  - U-REG-AVDD.EN
+  - U-REG-AVDD.IN
+  REG_DNC:
+  - U-REG-AVDD.DNC
+  VIO:
+  - port: VIO
+  - C-VIO.1
+  - R-VIO.2
   GND:
-    - {port: GND}
-    - C-BULK-P12A-1.2
-    - C-BULK-P12A-2.2
-    - C-BULK-N12A-1.1
-    - C-BULK-N12A-2.1
-    - U-REG-AVDD.GND
-    - U-REG-AVDD.NC
-    - U-REG-AVDD.PAD
-    - R-FB-BOT.2
-    - C-NR.2
-    - C-REG-OUT.2
-    - C-VIO.2
+  - port: GND
+  - C-BULK-N12A-1.1
+  - C-BULK-N12A-2.1
+  - C-BULK-P12A-1.2
+  - C-BULK-P12A-2.2
+  - C-NR.2
+  - C-REG-OUT.2
+  - C-VIO.2
+  - R-FB-BOT.2
+  - U-REG-AVDD.NC
+  - U-REG-AVDD.GND
+  - U-REG-AVDD.PAD
 external_endpoints:
-  - REG_DNC
+- REG_DNC

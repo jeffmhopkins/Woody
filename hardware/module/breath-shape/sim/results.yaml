@@ -5,8 +5,8 @@
 inputs:
   tools/sim.py: 0312a1077b9afa80
   hardware/module/breath-shape/sim/sims.yaml: a55f336e582806c3
-  hardware/module/breath-shape/netlist.yaml: 94c81fd1875ff0fb
-  hardware/module/breath-receive/netlist.yaml: 9be2b3d3913ca60d
+  hardware/module/breath-shape/netlist.yaml: 01cfd9821298ea7f
+  hardware/module/breath-receive/netlist.yaml: 707946e75eed809f
   hardware/module/breath-shape/sim/law.cir: ae3e95b5e1f40875
   hardware/module/breath-shape/sim/family.cir: 154ad49bff3ce1a3
   hardware/module/breath-shape/sim/overblow.cir: a54efde25cc395a7
@@ -16,11 +16,11 @@ inputs:
   hardware/module/breath-shape/sim/chain-step.cir: ca80497977d8cc6e
   hardware/module/breath-shape/sim/noise.cir: f8a3eda08ceacc44
   hardware/module/breath-shape/sim/abuse.cir: ad4b563a9c595206
-  hardware/module/breath-shape/sim/shape.lib: efc7fac65d1f069a
+  hardware/module/breath-shape/sim/shape.lib: d60c35a4d7a2768d
   hardware/module/breath-receive/sim/rxnet.lib: f430a103ad598856
   hardware/module/breath-receive/sim/ad8226.lib: a5c16475ed730389
   datasheets/analog/OPAx197-ti-pspice-sboma34d.lib: fc5b020e63346e51
-  hardware/module/breath-receive/sim/sims.yaml: 1755ebc8a8de7719
+  hardware/module/breath-receive/sim/sims.yaml: b475d28663d3d161
 ngspice: '42'
 sims:
   law[temp_c=10.0]:

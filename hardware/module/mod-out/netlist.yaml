@@ -1,101 +1,403 @@
-# HAND-WRITTEN: this circuit has no KiCad sheet yet. Once it has one
-# (tools/sch.py build), this file is exported from it and must not be edited.
+# GENERATED from hardware/module/mod-out/mod-out.kicad_sch by tools/kicad.py - DO NOT EDIT.
+# The KiCad sheet is authoritative for this circuit: edit it in KiCad 9, then run
+#   python3 tools/kicad.py export hardware/module/mod-out
+# Every note and argument that used to live in this file is on the sheet
+# (part fields, sheet text) or on mod-out.md.
 
 circuit: module/mod-out
 title: Mod outputs 1-4
 page: mod-out.md
 ports:
-  DAC_MOD1: {dir: in, from: module/dac}
-  DAC_MOD2: {dir: in, from: module/dac}
-  DAC_MOD3: {dir: in, from: module/dac}
-  DAC_MOD4: {dir: in, from: module/dac}
-  DAC_MODREF: {dir: in, from: module/dac}
-  P12A: {dir: in, from: module/cv-supply}
-  N12A: {dir: in, from: module/cv-supply}
-  GND: {dir: ref, from: module/rail-entry}
+  DAC_MODREF:
+    dir: in
+    from: module/dac
+  DAC_MOD1:
+    dir: in
+    from: module/dac
+  DAC_MOD2:
+    dir: in
+    from: module/dac
+  DAC_MOD3:
+    dir: in
+    from: module/dac
+  DAC_MOD4:
+    dir: in
+    from: module/dac
+  P12A:
+    dir: in
+    from: module/cv-supply
+  N12A:
+    dir: in
+    from: module/cv-supply
+  GND:
+    dir: ref
+    from: module/rail-entry
 components:
+  C-DEC-QB-N:
+    of: C-DEC-100N
+    value: 100nF
+    pins:
+    - 1
+    - 2
+    note: U-QB pin 11 to GND
+  C-DEC-QB-P:
+    of: C-DEC-100N
+    value: 100nF
+    pins:
+    - 1
+    - 2
+    note: U-QB pin 4 to GND
+  C-FB-MOD1:
+    of: C-FB-MOD
+    value: 680pF
+    pins:
+    - 1
+    - 2
+    note: across R-FB-MOD1. C0G
+  C-FB-MOD2:
+    of: C-FB-MOD
+    value: 680pF
+    pins:
+    - 1
+    - 2
+    note: across R-FB-MOD2. C0G
+  C-FB-MOD3:
+    of: C-FB-MOD
+    value: 680pF
+    pins:
+    - 1
+    - 2
+    note: across R-FB-MOD3. C0G
+  C-FB-MOD4:
+    of: C-FB-MOD
+    value: 680pF
+    pins:
+    - 1
+    - 2
+    note: across R-FB-MOD4. C0G
+  C-JACK-MOD1:
+    of: C-JACK-CV
+    value: 1nF
+    pins:
+    - 1
+    - 2
+    note: tip to sleeve at the jack. C0G
+  C-JACK-MOD2:
+    of: C-JACK-CV
+    value: 1nF
+    pins:
+    - 1
+    - 2
+    note: tip to sleeve at the jack. C0G
+  C-JACK-MOD3:
+    of: C-JACK-CV
+    value: 1nF
+    pins:
+    - 1
+    - 2
+    note: tip to sleeve at the jack. C0G
+  C-JACK-MOD4:
+    of: C-JACK-CV
+    value: 1nF
+    pins:
+    - 1
+    - 2
+    note: tip to sleeve at the jack. C0G
+  C-TAP:
+    of: C-FB-MOD
+    value: 680pF
+    pins:
+    - 1
+    - 2
+    note: 'tap to GND, at U-QB. C0G, the same value as C-FB-MOD on purpose: it makes the tap as slow as the channels'
+  D-ESD-MOD1:
+    of: D-ESD-CV
+    value: PESD15VL1BA
+    pins:
+    - 1
+    - 2
+    note: tip to sleeve at the jack, bidirectional
+  D-ESD-MOD2:
+    of: D-ESD-CV
+    value: PESD15VL1BA
+    pins:
+    - 1
+    - 2
+    note: tip to sleeve at the jack, bidirectional
+  D-ESD-MOD3:
+    of: D-ESD-CV
+    value: PESD15VL1BA
+    pins:
+    - 1
+    - 2
+    note: tip to sleeve at the jack, bidirectional
+  D-ESD-MOD4:
+    of: D-ESD-CV
+    value: PESD15VL1BA
+    pins:
+    - 1
+    - 2
+    note: tip to sleeve at the jack, bidirectional
+  J-MOD1:
+    of: J-CV
+    value: PJ398SM
+    pins:
+    - TIP
+    - TN
+    - SLEEVE
+    note: TN, the tip-normal switch contact, is left open
+  J-MOD2:
+    of: J-CV
+    value: PJ398SM
+    pins:
+    - TIP
+    - TN
+    - SLEEVE
+    note: TN, the tip-normal switch contact, is left open
+  J-MOD3:
+    of: J-CV
+    value: PJ398SM
+    pins:
+    - TIP
+    - TN
+    - SLEEVE
+    note: TN, the tip-normal switch contact, is left open
+  J-MOD4:
+    of: J-CV
+    value: PJ398SM
+    pins:
+    - TIP
+    - TN
+    - SLEEVE
+    note: TN, the tip-normal switch contact, is left open
+  R-FB-MOD1:
+    of: R-MOD-120K
+    value: 120k 0.1%
+    pins:
+    - 1
+    - 2
+  R-FB-MOD2:
+    of: R-MOD-120K
+    value: 120k 0.1%
+    pins:
+    - 1
+    - 2
+  R-FB-MOD3:
+    of: R-MOD-120K
+    value: 120k 0.1%
+    pins:
+    - 1
+    - 2
+  R-FB-MOD4:
+    of: R-MOD-120K
+    value: 120k 0.1%
+    pins:
+    - 1
+    - 2
+  R-IN-MOD1:
+    of: R-MOD-30K
+    value: 30k 0.1%
+    pins:
+    - 1
+    - 2
+  R-IN-MOD2:
+    of: R-MOD-30K
+    value: 30k 0.1%
+    pins:
+    - 1
+    - 2
+  R-IN-MOD3:
+    of: R-MOD-30K
+    value: 30k 0.1%
+    pins:
+    - 1
+    - 2
+  R-IN-MOD4:
+    of: R-MOD-30K
+    value: 30k 0.1%
+    pins:
+    - 1
+    - 2
+  R-OUT-MOD1:
+    of: R-OUT-CV
+    value: 1k 1%
+    pins:
+    - 1
+    - 2
+    note: amplifier output to the jack tip, outside the loop
+  R-OUT-MOD2:
+    of: R-OUT-CV
+    value: 1k 1%
+    pins:
+    - 1
+    - 2
+    note: amplifier output to the jack tip, outside the loop
+  R-OUT-MOD3:
+    of: R-OUT-CV
+    value: 1k 1%
+    pins:
+    - 1
+    - 2
+    note: amplifier output to the jack tip, outside the loop
+  R-OUT-MOD4:
+    of: R-OUT-CV
+    value: 1k 1%
+    pins:
+    - 1
+    - 2
+    note: amplifier output to the jack tip, outside the loop
+  R-TAP-BOT:
+    of: R-MOD-120K
+    value: 120k 0.1%
+    pins:
+    - 1
+    - 2
+    note: tap to GND
+  R-TAP-TOP:
+    of: R-MOD-30K
+    value: 30k 0.1%
+    pins:
+    - 1
+    - 2
+    note: DAC OUT6 to the tap
   U-QB:
     value: OPA4197IDR
-    pins: [OUTA, INA-, INA+, V+, INB+, INB-, OUTB, OUTC, INC-, INC+, V-, IND+, IND-, OUTD]
-    note: "SOIC-14 pins 1-14 in that order [ds OPA2197.pdf p.4]. Section A is MOD 1, B MOD 2, C MOD 3, D MOD 4"
-  C-DEC-QB-P: {of: C-DEC-100N, value: 100nF, pins: [1, 2], note: "U-QB pin 4 to GND"}
-  C-DEC-QB-N: {of: C-DEC-100N, value: 100nF, pins: [1, 2], note: "U-QB pin 11 to GND"}
-  R-TAP-TOP: {of: R-MOD-30K, value: 30k 0.1%, pins: [1, 2], note: "DAC OUT6 to the tap"}
-  R-TAP-BOT: {of: R-MOD-120K, value: 120k 0.1%, pins: [1, 2], note: "tap to GND"}
-  C-TAP: {of: C-FB-MOD, value: 680pF, pins: [1, 2], note: "tap to GND, at U-QB. C0G, the same value as C-FB-MOD on purpose: it makes the tap as slow as the channels"}
-  R-IN-MOD1: {of: R-MOD-30K, value: 30k 0.1%, pins: [1, 2]}
-  R-FB-MOD1: {of: R-MOD-120K, value: 120k 0.1%, pins: [1, 2]}
-  C-FB-MOD1: {of: C-FB-MOD, value: 680pF, pins: [1, 2], note: "across R-FB-MOD1. C0G"}
-  R-OUT-MOD1: {of: R-OUT-CV, value: 1k 1%, pins: [1, 2], note: "amplifier output to the jack tip, outside the loop"}
-  C-JACK-MOD1: {of: C-JACK-CV, value: 1nF, pins: [1, 2], note: "tip to sleeve at the jack. C0G"}
-  D-ESD-MOD1: {of: D-ESD-CV, value: PESD15VL1BA, pins: [1, 2], note: "tip to sleeve at the jack, bidirectional"}
-  J-MOD1: {of: J-CV, value: PJ398SM, pins: [TIP, TN, SLEEVE], note: "TN, the tip-normal switch contact, is left open"}
-  R-IN-MOD2: {of: R-MOD-30K, value: 30k 0.1%, pins: [1, 2]}
-  R-FB-MOD2: {of: R-MOD-120K, value: 120k 0.1%, pins: [1, 2]}
-  C-FB-MOD2: {of: C-FB-MOD, value: 680pF, pins: [1, 2], note: "across R-FB-MOD2. C0G"}
-  R-OUT-MOD2: {of: R-OUT-CV, value: 1k 1%, pins: [1, 2], note: "amplifier output to the jack tip, outside the loop"}
-  C-JACK-MOD2: {of: C-JACK-CV, value: 1nF, pins: [1, 2], note: "tip to sleeve at the jack. C0G"}
-  D-ESD-MOD2: {of: D-ESD-CV, value: PESD15VL1BA, pins: [1, 2], note: "tip to sleeve at the jack, bidirectional"}
-  J-MOD2: {of: J-CV, value: PJ398SM, pins: [TIP, TN, SLEEVE], note: "TN, the tip-normal switch contact, is left open"}
-  R-IN-MOD3: {of: R-MOD-30K, value: 30k 0.1%, pins: [1, 2]}
-  R-FB-MOD3: {of: R-MOD-120K, value: 120k 0.1%, pins: [1, 2]}
-  C-FB-MOD3: {of: C-FB-MOD, value: 680pF, pins: [1, 2], note: "across R-FB-MOD3. C0G"}
-  R-OUT-MOD3: {of: R-OUT-CV, value: 1k 1%, pins: [1, 2], note: "amplifier output to the jack tip, outside the loop"}
-  C-JACK-MOD3: {of: C-JACK-CV, value: 1nF, pins: [1, 2], note: "tip to sleeve at the jack. C0G"}
-  D-ESD-MOD3: {of: D-ESD-CV, value: PESD15VL1BA, pins: [1, 2], note: "tip to sleeve at the jack, bidirectional"}
-  J-MOD3: {of: J-CV, value: PJ398SM, pins: [TIP, TN, SLEEVE], note: "TN, the tip-normal switch contact, is left open"}
-  R-IN-MOD4: {of: R-MOD-30K, value: 30k 0.1%, pins: [1, 2]}
-  R-FB-MOD4: {of: R-MOD-120K, value: 120k 0.1%, pins: [1, 2]}
-  C-FB-MOD4: {of: C-FB-MOD, value: 680pF, pins: [1, 2], note: "across R-FB-MOD4. C0G"}
-  R-OUT-MOD4: {of: R-OUT-CV, value: 1k 1%, pins: [1, 2], note: "amplifier output to the jack tip, outside the loop"}
-  C-JACK-MOD4: {of: C-JACK-CV, value: 1nF, pins: [1, 2], note: "tip to sleeve at the jack. C0G"}
-  D-ESD-MOD4: {of: D-ESD-CV, value: PESD15VL1BA, pins: [1, 2], note: "tip to sleeve at the jack, bidirectional"}
-  J-MOD4: {of: J-CV, value: PJ398SM, pins: [TIP, TN, SLEEVE], note: "TN, the tip-normal switch contact, is left open"}
+    pins:
+    - OUTA
+    - INA-
+    - INA+
+    - V+
+    - INB+
+    - INB-
+    - OUTB
+    - OUTC
+    - INC-
+    - INC+
+    - V-
+    - IND+
+    - IND-
+    - OUTD
+    note: SOIC-14 pins 1-14 in that order [ds OPA2197.pdf p.4]. Section A is MOD 1, B MOD 2, C MOD 3, D MOD 4
 nets:
-  DAC_MOD1: [{port: DAC_MOD1}, R-IN-MOD1.1]
-  DAC_MOD2: [{port: DAC_MOD2}, R-IN-MOD2.1]
-  DAC_MOD3: [{port: DAC_MOD3}, R-IN-MOD3.1]
-  DAC_MOD4: [{port: DAC_MOD4}, R-IN-MOD4.1]
-  DAC_MODREF: [{port: DAC_MODREF}, R-TAP-TOP.1]
-  MOD_TAP: [R-TAP-TOP.2, R-TAP-BOT.1, C-TAP.1, U-QB.INA+, U-QB.INB+, U-QB.INC+, U-QB.IND+]
-  MOD1_M: [R-IN-MOD1.2, R-FB-MOD1.1, C-FB-MOD1.1, U-QB.INA-]
-  MOD1_AMP: [U-QB.OUTA, R-FB-MOD1.2, C-FB-MOD1.2, R-OUT-MOD1.1]
-  MOD1_OUT: [R-OUT-MOD1.2, C-JACK-MOD1.1, D-ESD-MOD1.1, J-MOD1.TIP]
-  MOD1_TN: [J-MOD1.TN]
-  MOD2_M: [R-IN-MOD2.2, R-FB-MOD2.1, C-FB-MOD2.1, U-QB.INB-]
-  MOD2_AMP: [U-QB.OUTB, R-FB-MOD2.2, C-FB-MOD2.2, R-OUT-MOD2.1]
-  MOD2_OUT: [R-OUT-MOD2.2, C-JACK-MOD2.1, D-ESD-MOD2.1, J-MOD2.TIP]
-  MOD2_TN: [J-MOD2.TN]
-  MOD3_M: [R-IN-MOD3.2, R-FB-MOD3.1, C-FB-MOD3.1, U-QB.INC-]
-  MOD3_AMP: [U-QB.OUTC, R-FB-MOD3.2, C-FB-MOD3.2, R-OUT-MOD3.1]
-  MOD3_OUT: [R-OUT-MOD3.2, C-JACK-MOD3.1, D-ESD-MOD3.1, J-MOD3.TIP]
-  MOD3_TN: [J-MOD3.TN]
-  MOD4_M: [R-IN-MOD4.2, R-FB-MOD4.1, C-FB-MOD4.1, U-QB.IND-]
-  MOD4_AMP: [U-QB.OUTD, R-FB-MOD4.2, C-FB-MOD4.2, R-OUT-MOD4.1]
-  MOD4_OUT: [R-OUT-MOD4.2, C-JACK-MOD4.1, D-ESD-MOD4.1, J-MOD4.TIP]
-  MOD4_TN: [J-MOD4.TN]
-  P12A: [{port: P12A}, U-QB.V+, C-DEC-QB-P.1]
-  N12A: [{port: N12A}, U-QB.V-, C-DEC-QB-N.1]
+  DAC_MOD1:
+  - port: DAC_MOD1
+  - R-IN-MOD1.1
+  DAC_MOD2:
+  - port: DAC_MOD2
+  - R-IN-MOD2.1
+  DAC_MOD3:
+  - port: DAC_MOD3
+  - R-IN-MOD3.1
+  DAC_MOD4:
+  - port: DAC_MOD4
+  - R-IN-MOD4.1
+  DAC_MODREF:
+  - port: DAC_MODREF
+  - R-TAP-TOP.1
+  MOD1_AMP:
+  - C-FB-MOD1.2
+  - R-FB-MOD1.2
+  - R-OUT-MOD1.1
+  - U-QB.OUTA
+  MOD1_M:
+  - C-FB-MOD1.1
+  - R-FB-MOD1.1
+  - R-IN-MOD1.2
+  - U-QB.INA-
+  MOD1_OUT:
+  - C-JACK-MOD1.1
+  - D-ESD-MOD1.1
+  - J-MOD1.TIP
+  - R-OUT-MOD1.2
+  MOD1_TN:
+  - J-MOD1.TN
+  MOD2_AMP:
+  - C-FB-MOD2.2
+  - R-FB-MOD2.2
+  - R-OUT-MOD2.1
+  - U-QB.OUTB
+  MOD2_M:
+  - C-FB-MOD2.1
+  - R-FB-MOD2.1
+  - R-IN-MOD2.2
+  - U-QB.INB-
+  MOD2_OUT:
+  - C-JACK-MOD2.1
+  - D-ESD-MOD2.1
+  - J-MOD2.TIP
+  - R-OUT-MOD2.2
+  MOD2_TN:
+  - J-MOD2.TN
+  MOD3_AMP:
+  - C-FB-MOD3.2
+  - R-FB-MOD3.2
+  - R-OUT-MOD3.1
+  - U-QB.OUTC
+  MOD3_M:
+  - C-FB-MOD3.1
+  - R-FB-MOD3.1
+  - R-IN-MOD3.2
+  - U-QB.INC-
+  MOD3_OUT:
+  - C-JACK-MOD3.1
+  - D-ESD-MOD3.1
+  - J-MOD3.TIP
+  - R-OUT-MOD3.2
+  MOD3_TN:
+  - J-MOD3.TN
+  MOD4_AMP:
+  - C-FB-MOD4.2
+  - R-FB-MOD4.2
+  - R-OUT-MOD4.1
+  - U-QB.OUTD
+  MOD4_M:
+  - C-FB-MOD4.1
+  - R-FB-MOD4.1
+  - R-IN-MOD4.2
+  - U-QB.IND-
+  MOD4_OUT:
+  - C-JACK-MOD4.1
+  - D-ESD-MOD4.1
+  - J-MOD4.TIP
+  - R-OUT-MOD4.2
+  MOD4_TN:
+  - J-MOD4.TN
+  MOD_TAP:
+  - C-TAP.1
+  - R-TAP-BOT.1
+  - R-TAP-TOP.2
+  - U-QB.INC+
+  - U-QB.IND+
+  - U-QB.INA+
+  - U-QB.INB+
   GND:
-    - {port: GND}
-    - C-DEC-QB-P.2
-    - C-DEC-QB-N.2
-    - R-TAP-BOT.2
-    - C-TAP.2
-    - C-JACK-MOD1.2
-    - D-ESD-MOD1.2
-    - J-MOD1.SLEEVE
-    - C-JACK-MOD2.2
-    - D-ESD-MOD2.2
-    - J-MOD2.SLEEVE
-    - C-JACK-MOD3.2
-    - D-ESD-MOD3.2
-    - J-MOD3.SLEEVE
-    - C-JACK-MOD4.2
-    - D-ESD-MOD4.2
-    - J-MOD4.SLEEVE
+  - port: GND
+  - C-DEC-QB-N.2
+  - C-DEC-QB-P.2
+  - C-JACK-MOD1.2
+  - C-JACK-MOD2.2
+  - C-JACK-MOD3.2
+  - C-JACK-MOD4.2
+  - C-TAP.2
+  - D-ESD-MOD1.2
+  - D-ESD-MOD2.2
+  - D-ESD-MOD3.2
+  - D-ESD-MOD4.2
+  - J-MOD1.SLEEVE
+  - J-MOD2.SLEEVE
+  - J-MOD3.SLEEVE
+  - J-MOD4.SLEEVE
+  - R-TAP-BOT.2
+  N12A:
+  - port: N12A
+  - C-DEC-QB-N.1
+  - U-QB.V-
+  P12A:
+  - port: P12A
+  - C-DEC-QB-P.1
+  - U-QB.V+
 external_endpoints:
-  - MOD1_TN
-  - MOD2_TN
-  - MOD3_TN
-  - MOD4_TN
+- MOD1_TN
+- MOD2_TN
+- MOD3_TN
+- MOD4_TN

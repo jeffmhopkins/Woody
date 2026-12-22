@@ -5,7 +5,7 @@
 inputs:
   tools/sim.py: 0312a1077b9afa80
   hardware/module/cv-supply/sim/sims.yaml: 969387e60bb1d58c
-  hardware/module/cv-supply/netlist.yaml: 1dcb074e26a47b84
+  hardware/module/cv-supply/netlist.yaml: 860ba3c185a014a4
   hardware/module/cv-supply/sim/rails.cir: 9222e6bb77466a7a
   hardware/module/cv-supply/sim/avdd.cir: 87388820c342baaa
 ngspice: '42'

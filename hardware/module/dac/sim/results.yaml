@@ -5,9 +5,9 @@
 inputs:
   tools/sim.py: 0312a1077b9afa80
   hardware/module/dac/sim/sims.yaml: b5c542007769332e
-  hardware/module/dac/netlist.yaml: f0b7ede0f7bb6d70
-  hardware/module/pitch-out/netlist.yaml: 4820585bfc689bc9
-  hardware/module/mod-out/netlist.yaml: f5f3a04e6523ece1
+  hardware/module/dac/netlist.yaml: 7063e3026bd508c4
+  hardware/module/pitch-out/netlist.yaml: db084b22510c2e8f
+  hardware/module/mod-out/netlist.yaml: 7f938b9e09b00c41
   hardware/module/dac/sim/dac-power-on.cir: 1e6ac420aab2e639
   hardware/module/pitch-out/sim/pitch-out.lib: d720cf08b3d1840a
   datasheets/analog/OPAx197-ti-pspice-sboma34d.lib: fc5b020e63346e51
