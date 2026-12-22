@@ -307,22 +307,22 @@ power:
     status: nominal
     source: "[adr 0024] how far below the panel's bottom edge the ribbon's envelope is drawn - toward the bus board, which the model does not draw"
 
-# The power board's parts that stand tall, where the placement study put them
-# (docs/log/2026-12-21-module-redesign/handoff-mech.md): envelopes for the
+# The power board's parts that stand tall, where the board's layout puts them
+# (hardware/boards/module-power/module_power_layout.py): envelopes for the
 # depth, height and clash checks. Each: [x, y, shape, a, b, height, refdes,
 # face] - shape "can" (a = diameter, b unused) or "box" (a along x, b along
 # y); face "rear" or "front". The layout places them; move them here when it
 # does.
 tall:
   at:
-    value: [[14.2, 67.4, "can", 6.3, 0, 7.7, "C-ISO-BULK", "rear"],
-            [44.0, 61.8, "can", 6.3, 0, 5.8, "C-BULK-N12", "rear"],
-            [44.0, 69.2, "can", 6.3, 0, 5.8, "C-BULK-P12", "rear"],
-            [6.4, 24.3, "can", 6.3, 0, 5.8, "C-ISO-OUT", "front"],
-            [9.6, 76.0, "box", 9.2, 6.0, 5.3, "L-CM-ISO", "rear"],
-            [19.3, 75.95, "box", 6.0, 6.0, 2.8, "L-ISO-DM", "rear"]]
+    value: [[14.2, 67.8, "can", 6.3, 0, 7.7, "C-ISO-BULK", "rear"],
+            [42.8, 75.8, "can", 6.3, 0, 5.8, "C-BULK-N12", "rear"],
+            [42.8, 68.4, "can", 6.3, 0, 5.8, "C-BULK-P12", "rear"],
+            [6.4, 22.2, "can", 6.3, 0, 5.8, "C-ISO-OUT", "front"],
+            [13.2, 76.0, "box", 9.2, 6.0, 5.3, "L-CM-ISO", "rear"],
+            [4.9, 75.5, "box", 6.0, 6.0, 2.8, "L-ISO-DM", "rear"]]
     status: nominal
-    source: "[repo] the rows' packages and heights, docs/log/2026-12-21-module-redesign/handoff-power.md section 10: SMD cans 6.3 x 7.7 and 6.3 x 5.8, Bourns SRF0905 9.2 x 6.0 x 5.3, Sunlord SWPA6028S 6 x 6 x 2.8 [heights partly from memory there]. Positions: the placement study, handoff-mech.md - the input filter above U-ISO's input row, the rail cans above J-PWR-EURO, C-ISO-OUT on the FRONT face left of the NE8FAV"
+    source: "[repo] the rows' packages and heights, docs/log/2026-12-21-module-redesign/handoff-power.md section 10: SMD cans 6.3 x 7.7 and 6.3 x 5.8, Bourns SRF0905 9.2 x 6.0 x 5.3, Sunlord SWPA6028S 6 x 6 x 2.8 [heights partly from memory there]. Positions: the laid-out board, hardware/boards/module-power/module-power.kicad_pcb - the input filter above U-ISO's input row, the rail cans beside J-LINK, C-ISO-OUT on the FRONT face left of the NE8FAV"
 
 # U-ISO, the instrument's isolated supply: Traco THL 15-2412WI (second source
 # THN 15-2412WI, the same pattern), on the power board's REAR face, its pins'

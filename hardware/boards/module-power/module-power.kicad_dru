@@ -1,0 +1,18 @@
+(version 1)
+
+# THE ISOLATION BARRIER ON THE TWO PLANE LAYERS, as KiCad's own DRC sees it.
+# U-ISO's output side (the instrument's supply and its return) stands off everything
+# on the rack's side by layout.yaml `isolation: gap`. The nets are that block's
+# `output` list.
+#
+# Inner layers only, because KiCad cannot be told about the one place the outer
+# layers must come nearer: the etherCON's contacts carry both sides down one cable
+# at the connector's own pitch (layout.yaml `isolation: windows`). The outer layers
+# are held by tools/pcb_module.py check_isolation, which knows that window and runs
+# from `tools/pcb.py check`; it measures the planes too. Not held here either: C9
+# (C-ISO-Y, which bridges the barrier by design), J1, NT1 (the one tie) and U2.
+# hardware/boards/module-power/README.md; ADR 0030.
+(rule "isolation barrier"
+  (layer inner)
+  (condition "(A.NetName == '/ISO_12V' || A.NetName == '/ISO_RTN' || A.NetName == '/UMBILICAL_POS12' || A.NetName == '/umbilical-switch/DVDT' || A.NetName == '/umbilical-switch/ILIM' || A.NetName == '/umbilical-switch/IMON' || A.NetName == '/umbilical-switch/LED_A' || A.NetName == '/umbilical-switch/MODE' || A.NetName == '/umbilical-switch/UVLO') && B.NetName != '/ISO_12V' && B.NetName != '/ISO_RTN' && B.NetName != '/UMBILICAL_POS12' && B.NetName != '/umbilical-switch/DVDT' && B.NetName != '/umbilical-switch/ILIM' && B.NetName != '/umbilical-switch/IMON' && B.NetName != '/umbilical-switch/LED_A' && B.NetName != '/umbilical-switch/MODE' && B.NetName != '/umbilical-switch/UVLO' && B.NetName != '' && B.NetName != 'unconnected-*' && !A.memberOfFootprint('C9') && !B.memberOfFootprint('C9') && !A.memberOfFootprint('J1') && !B.memberOfFootprint('J1') && !A.memberOfFootprint('NT1') && !B.memberOfFootprint('NT1') && !A.memberOfFootprint('U2') && !B.memberOfFootprint('U2')")
+  (constraint clearance (min 1.5mm)))
