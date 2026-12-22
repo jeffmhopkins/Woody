@@ -122,7 +122,9 @@ def fixed_pads(geo, lay, comps):
         out.append((ref, want, False, name))
     for name, spec in (lay.get("connectors") or {}).items():
         c = geo["connectors"][name]
-        ref = pcb.ref_of(comps, spec.get("row", name))
+        # `ref:` names the part outright where two share a BOM row (the power board's two
+        # W-SW wire pads, TP1 and TP2)
+        ref = spec["ref"] if spec.get("ref") else pcb.ref_of(comps, spec.get("row", name))
         x, y = c[0], c[1]
         if name == "J-LINK":
             # long axis along y, pin 1 at the top left, odd pins the left column
@@ -400,7 +402,12 @@ def check_cad(board, lay, comps):
         for p in fp.Pads():
             if p.GetDrillSize().x and abs(pcbnew.ToMM(p.GetDrillSize().x) - hole) > 0.01:
                 bad.append(f"error: [cad] {ref}'s hole is {pcbnew.ToMM(p.GetDrillSize().x):g} mm; the module CAD's is {hole:g}")
-            if (p.GetNetname().lstrip("/") or None) != net:
+            # a sheet's own mount on no net (the power board's H1, H2) carries KiCad's
+            # name for an unconnected pad
+            got_net = p.GetNetname().lstrip("/") or None
+            if got_net and got_net.startswith("unconnected-"):
+                got_net = None
+            if got_net != net:
                 bad.append(f"error: [cad] {ref}'s pad is on '{p.GetNetname()}', not {net or 'no net'} (power-entry.md Grounding)")
         disc = Point(*to_pcb(x, y)).buffer(head / 2 + float(lay["rules"]["clearance"]) - 0.02)
         for L in range(board.GetCopperLayerCount()):
@@ -425,9 +432,12 @@ def check_isolation(board, lay):
     gap = float(spec["gap"])
     norm = lambda n: n.lstrip("/").split("/")[-1]
     ins, outs = set(spec["input"]), set(spec["output"])
-    skip = unary_union([pcb.shapely_of(f.GetCourtyard(pcbnew.B_CrtYd if f.IsFlipped() else pcbnew.F_CrtYd)).buffer(gap)
-                        for f in board.GetFootprints() if f.GetReference() in (spec.get("bridge") or [])]) \
-        if spec.get("bridge") else None
+    skip = [pcb.shapely_of(f.GetCourtyard(pcbnew.B_CrtYd if f.IsFlipped() else pcbnew.F_CrtYd)).buffer(gap)
+            for f in board.GetFootprints() if f.GetReference() in (spec.get("bridge") or [])]
+    # `windows:` discs [x, y, r] in the panel frame where the two sides meet by design: the
+    # power board's etherCON, whose contacts interleave them and where NT-ISO ties them
+    skip += [Point(*to_pcb(x, y)).buffer(r) for x, y, r in spec.get("windows") or []]
+    skip = unary_union(skip) if skip else None
     bad = []
     for lid in board.GetEnabledLayers().CuStack():
         side = {"in": [], "out": []}
@@ -483,7 +493,10 @@ def check_heights(board, lay, geo):
         if cy.is_empty:
             continue
         room, where = (lay.get("rooms") or {}).get(face, 1e9), f"the {face} face"
+        owners = lay.get("room_owners") or {}      # a room that is one part's own seat (the power board's U-ISO) is held against every other part
         for f, rect, r, nm in rooms:
+            if owners.get(nm) == ref:
+                continue
             if f == face and cy.intersects(rect) and cy.intersection(rect).area > 1e-3 and r < room:
                 room, where = r, nm
         if h > room + 1e-6:

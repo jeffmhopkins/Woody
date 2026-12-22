@@ -119,7 +119,7 @@
         "max_error": 0.005,
         "min_clearance": 0.2,
         "min_connection": 0.0,
-        "min_copper_edge_clearance": 0.3,
+        "min_copper_edge_clearance": 0.5,
         "min_groove_width": 0.0,
         "min_hole_clearance": 0.28,
         "min_hole_to_hole": 0.45,
@@ -131,8 +131,8 @@
         "min_text_thickness": 0.15,
         "min_through_hole_diameter": 0.3,
         "min_track_width": 0.2,
-        "min_via_annular_width": 0.18,
-        "min_via_diameter": 0.66,
+        "min_via_annular_width": 0.15,
+        "min_via_diameter": 0.6,
         "solder_mask_to_copper_clearance": 0.0,
         "use_height_for_length_calcs": true
       },
@@ -248,8 +248,80 @@
         "pcb_color": "rgba(0, 0, 0, 0.000)",
         "priority": 2147483647,
         "schematic_color": "rgba(0, 0, 0, 0.000)",
-        "track_width": 0.6,
-        "via_diameter": 0.8,
+        "track_width": 0.2,
+        "via_diameter": 0.6,
+        "via_drill": 0.3,
+        "wire_width": 6
+      },
+      {
+        "bus_width": 12,
+        "clearance": 0.2,
+        "diff_pair_gap": 0.25,
+        "diff_pair_via_gap": 0.25,
+        "diff_pair_width": 0.2,
+        "line_style": 0,
+        "microvia_diameter": 0.3,
+        "microvia_drill": 0.1,
+        "name": "umbilical",
+        "pcb_color": "rgba(0, 0, 0, 0.000)",
+        "priority": 0,
+        "schematic_color": "rgba(0, 0, 0, 0.000)",
+        "track_width": 1.0,
+        "via_diameter": 0.6,
+        "via_drill": 0.3,
+        "wire_width": 6
+      },
+      {
+        "bus_width": 12,
+        "clearance": 0.2,
+        "diff_pair_gap": 0.25,
+        "diff_pair_via_gap": 0.25,
+        "diff_pair_width": 0.2,
+        "line_style": 0,
+        "microvia_diameter": 0.3,
+        "microvia_drill": 0.1,
+        "name": "converter_in",
+        "pcb_color": "rgba(0, 0, 0, 0.000)",
+        "priority": 1,
+        "schematic_color": "rgba(0, 0, 0, 0.000)",
+        "track_width": 1.0,
+        "via_diameter": 0.6,
+        "via_drill": 0.3,
+        "wire_width": 6
+      },
+      {
+        "bus_width": 12,
+        "clearance": 0.2,
+        "diff_pair_gap": 0.25,
+        "diff_pair_via_gap": 0.25,
+        "diff_pair_width": 0.2,
+        "line_style": 0,
+        "microvia_diameter": 0.3,
+        "microvia_drill": 0.1,
+        "name": "rails",
+        "pcb_color": "rgba(0, 0, 0, 0.000)",
+        "priority": 2,
+        "schematic_color": "rgba(0, 0, 0, 0.000)",
+        "track_width": 0.8,
+        "via_diameter": 0.6,
+        "via_drill": 0.3,
+        "wire_width": 6
+      },
+      {
+        "bus_width": 12,
+        "clearance": 0.2,
+        "diff_pair_gap": 0.25,
+        "diff_pair_via_gap": 0.25,
+        "diff_pair_width": 0.2,
+        "line_style": 0,
+        "microvia_diameter": 0.3,
+        "microvia_drill": 0.1,
+        "name": "ground",
+        "pcb_color": "rgba(0, 0, 0, 0.000)",
+        "priority": 3,
+        "schematic_color": "rgba(0, 0, 0, 0.000)",
+        "track_width": 0.4,
+        "via_diameter": 0.6,
         "via_drill": 0.3,
         "wire_width": 6
       }
@@ -259,7 +331,72 @@
     },
     "net_colors": null,
     "netclass_assignments": null,
-    "netclass_patterns": []
+    "netclass_patterns": [
+      {
+        "netclass": "umbilical",
+        "pattern": "/ISO_12V"
+      },
+      {
+        "netclass": "umbilical",
+        "pattern": "/UMBILICAL_POS12"
+      },
+      {
+        "netclass": "umbilical",
+        "pattern": "/ISO_RTN"
+      },
+      {
+        "netclass": "converter_in",
+        "pattern": "/rail-entry/P12_BUS"
+      },
+      {
+        "netclass": "converter_in",
+        "pattern": "/N12_BUS"
+      },
+      {
+        "netclass": "converter_in",
+        "pattern": "/rail-entry/ISO_F"
+      },
+      {
+        "netclass": "converter_in",
+        "pattern": "/ISO_FEED"
+      },
+      {
+        "netclass": "converter_in",
+        "pattern": "/instrument-supply/ISO_CMP"
+      },
+      {
+        "netclass": "converter_in",
+        "pattern": "/instrument-supply/ISO_INP"
+      },
+      {
+        "netclass": "converter_in",
+        "pattern": "/instrument-supply/ISO_INN"
+      },
+      {
+        "netclass": "rails",
+        "pattern": "/P12"
+      },
+      {
+        "netclass": "rails",
+        "pattern": "/N12"
+      },
+      {
+        "netclass": "rails",
+        "pattern": "/rail-entry/P12_F"
+      },
+      {
+        "netclass": "rails",
+        "pattern": "/rail-entry/N12_F"
+      },
+      {
+        "netclass": "rails",
+        "pattern": "/3V3"
+      },
+      {
+        "netclass": "ground",
+        "pattern": "/GND"
+      }
+    ]
   },
   "pcbnew": {
     "last_paths": {
