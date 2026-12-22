@@ -8,6 +8,11 @@ module's ground against the rack's, and so cannot move pitch (ADR 0027). This
 page owns the converter, the filter in front of it, the panel toggle that
 starts and stops it, and the bleed that lets the toggle reset the fuse.
 
+**The KiCad sheet `instrument-supply.kicad_sch` is the source** (ADR 0019), drawn in
+[`instrument-supply.sch.png`](instrument-supply.sch.png) and placed on the module's power board
+([`../../boards/module-power/README.md`](../../boards/module-power/README.md));
+`netlist.yaml` is exported from it.
+
 Provenance marks: `[ds FILE p.N]` is a datasheet page (banked under `datasheets/`), `[calc]`
 shows its arithmetic, `[sim NAME]` is a simulation in `sim/sims.yaml`.
 

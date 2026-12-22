@@ -5,8 +5,8 @@
 inputs:
   tools/sim.py: 0312a1077b9afa80
   hardware/module/umbilical-switch/sim/sims.yaml: 93f3ac3ef4166383
-  hardware/module/umbilical-switch/netlist.yaml: 284faf168e635adc
-  hardware/module/instrument-supply/netlist.yaml: 97307084d17c27fc
+  hardware/module/umbilical-switch/netlist.yaml: aba5eb373c9a7a8f
+  hardware/module/instrument-supply/netlist.yaml: bee54347f5325900
   hardware/carrier/power-entry-instrument/netlist.yaml: 93894153956d625b
   hardware/module/umbilical-switch/sim/fuse.cir: 53d05ee4bfd34ea1
   hardware/module/umbilical-switch/sim/ripple.cir: 5b19ce17e88a3431

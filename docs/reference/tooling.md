@@ -1433,6 +1433,7 @@ circuit without a `sim/`, the answer was written nowhere.
 | `boards/main-board` | covered | its placed circuits, each by its own row; its root-sheet parts (`FB-CHAIN`, `R-CHAIN-SER`, `R-SER-TERM`, `U-TVS-CHAIN`) are `hardware/interfaces/key-chain-loom/sim/`'s, except `R-SER-TERM`, a static 10 kΩ pull-up on `SER`, which that sim drives instead and nothing simulates |
 
 | `boards/module-cv` | covered | its six placed circuits, each by its own row (`hardware/module/cv-supply/sim/`, `hardware/module/dac/sim/`, `hardware/module/pitch-out/sim/`, `hardware/module/mod-out/sim/`, `hardware/module/breath-receive/sim/`, `hardware/module/breath-shape/sim/`); its one root-sheet part is `J-LINK`, a header |
+| `boards/module-power` | covered | its placed circuits, each by its own row; its root-sheet parts are connectors, two mounting holes and copper: `J-UMBILICAL` and `J-LINK`, each pin on the conductor `tools/kicad.py check` holds it to, the etherCON's conductors part of the lines in `hardware/module/spi-receive/sim/` and of the cable resistance in `hardware/module/umbilical-switch/sim/` |
 | `boards/umb-adapter` | covered | Two connectors and the copper between them: its SPI conductors are part of the lines in `hardware/module/spi-receive/sim/`, its supply conductors of the cable resistance in `hardware/module/umbilical-switch/sim/` |
 
 ---
