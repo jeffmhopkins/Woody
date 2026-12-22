@@ -116,14 +116,18 @@ boards:
     value: 1.0
     status: nominal
     source: "[adr 0024] each board's side edge this far inside the panel's side edge, so a neighbour module's board cannot touch it"
+  rail_clear:
+    value: 0.5
+    status: nominal
+    source: "[calc] the CV board's top edge this far below the top rail band, so the board is not measured against a rail whose band is still tbd: config/clearance.yaml module rail-band asks the same 0.5 (issue #61, the CV board's layout)"
   toggle_clear:
     value: 1.0
     status: nominal
     source: "[adr 0024] the CV board's bottom edge at least this far above SW-POWER's body - the body is deeper than the CV board's depth, so the board must end above it"
   # THE TWO BOARDS (issue #61, the module redesign): the CV board on the jacks'
   # plane and the power board on the NE8FAV's. Each is a plain rectangle the
-  # full width between the side margins. The CV board runs from jack_y0 to the
-  # top rail band; the power board from the bottom rail band to power_y1.
+  # full width between the side margins. The CV board runs from jack_y0 to
+  # rail_clear below the top rail band; the power board from the bottom rail band to power_y1.
   # They overlap from jack_y0 to power_y1, and J-LINK is soldered through both
   # there.
   jack_y0:
@@ -363,19 +367,16 @@ conv:
 sw_bw:
   body:
     value: [12.8, 4.4, 4.7]
-    status: tbd
-    source: "[ds] Shouhan SS-13D07VG4 drawing (lcscmirror_shouhan_SS13D07VG4.pdf, not yet banked): body 12.8 x 4.4, 4.7 above the board"
-    decided_by: "the breath circuit taking the vertical part (handoff-mech.md), and its datasheet banked"
+    status: settled
+    source: "[ds] datasheets/connectors/SHOUHAN-SS-13D07VG4.pdf p.4: body 12.8 x 4.4, 4.7 above the board"
   knob:
     value: [2.0, 2.0, 4.0]
-    status: tbd
-    source: "[ds] as body: the knob 2 x 2, H = 4 above the body, 2.0 travel a step"
-    decided_by: "as body"
+    status: settled
+    source: "[ds] as body: the knob 2 across by the frame's 2.2 slot, H = 4 above the body, 2.0 travel a step"
   lugs:
     value: 12.4
-    status: tbd
-    source: "[ds] as body, PCB layout: the frame's two lugs 12.4 apart, on the pin line"
-    decided_by: "as body"
+    status: settled
+    source: "[ds] as body, PCB LAYOUT: the frame's two lugs 12.4 apart, on the pin line; the lone terminal 2.2 from a lug, the other three 4.0, 6.0 and 8.0 beyond it"
   # centre (x, y) of the pin line, long axis along x
   at:
     value: [41.6, 95.7]

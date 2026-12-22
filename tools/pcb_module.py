@@ -135,9 +135,9 @@ def fixed_pads(geo, lay, comps):
         elif name in ("W-SW-A", "W-SW-B"):
             want = {"1": (x, y)}
         elif name == "SW-BW":
-            # one line of pins along x, by the netlist's pin names: the common, then the first
-            # throw 4 on, the others at 2 (SS-13D07VG4's PCB layout). The frame's lugs follow.
-            want = {"C": (x - 4.0, y), "T1": (x, y), "T2": (x + 2.0, y), "T3": (x + 4.0, y)}
+            # one line of pins along x, by pad number: the lone terminal, then the first throw
+            # 4 on, the others at 2 (SS-13D07VG4's PCB layout). The frame's lugs follow.
+            want = {"1": (x - 4.0, y), "2": (x, y), "3": (x + 2.0, y), "4": (x + 4.0, y)}
         elif name == "J-PWR-EURO":
             # long axis along y, pin 1 at the bottom; layout.yaml says which column is odd
             p, n, s = 2.54, 8, spec["odd_column"]

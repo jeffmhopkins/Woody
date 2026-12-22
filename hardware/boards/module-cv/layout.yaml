@@ -1,0 +1,116 @@
+# THE LIMITS THE MODULE'S CV BOARD IS HELD TO, and what the module CAD fixes on it -
+# tools/pcb.py check, `kind: module` (tools/pcb_module.py).
+#
+# The board is laid out by hand: module_cv_layout.py, beside this file, places every part and
+# writes out every track and via, and says why each is where it is (ADR 0030, ADR 0032
+# point 14, issue #61). No router runs on it, so this file carries no placement and no
+# routing order.
+#
+# FROM THE MODULE CAD, NOT HERE (mechanical/module/export/pcb-geometry.echo, the
+# `module-cv` lines; the outline from mechanical/module/export/cv-board.dxf): the six jacks,
+# the three pots, J-LINK, SW-BW, the jack barrels' keep-outs, the height rooms and the
+# board's thickness. PANEL FRAME throughout: x across the panel from its left edge, y up
+# from its bottom edge, mm, seen from the front. The front face (toward the panel) is F.Cu.
+
+kind: module
+cluster: module-cv
+outline: cv-board.dxf
+layers: 4
+
+# The board house's standard four-layer service, with margin: its published minimums are
+# 0.09 / 0.09 mm track and space, a 0.15 mm via ring, 0.2 mm copper to a routed edge
+# [web https://jlcpcb.com/capabilities/pcb-capabilities, read 2026-12-22; the banked copy is
+# datasheets/fab/JLCPCB-PCB-CAPABILITIES.pdf]. module-cv.kicad_dru holds what KiCad's board
+# setup cannot.
+rules:
+  track: 0.2                # every signal line
+  track_min: 0.2
+  clearance: 0.2
+  via: 0.6                  # a 0.15 ring on the 0.3 drill: the board house's preferred ring for a via
+  via_drill: 0.3
+  via_min: 0.6
+  drill_min: 0.3
+  edge_clearance: 0.5       # config/module.yaml boards.copper_edge
+  power_track: 0.4
+
+fab:
+  house: JLCPCB
+  hole_clearance: 0.28
+  hole_to_hole: 0.45
+  annular_min: 0.15
+  silk_text_min: 1.0
+  silk_line_min: 0.15
+  silk_to_pad: 0.15
+  finish: "HAL lead-free"
+  mask: Green               # the module's boards are behind a panel: the board house's stock colour, and its finest mask dam
+  silk: White
+  copper_oz: 1
+
+# FOUR LAYERS (ADR 0032): the board house's standard 1.6 mm stack JLC04161H-7628
+# [ds datasheets/fab/JLCPCB-IMPEDANCE-STACKUPS.pdf], as the main board's layout.yaml gives it.
+stackup:
+  name: JLC04161H-7628
+  outer_cu: 0.035
+  inner_cu: 0.0152
+  prepreg: {thickness: 0.2104, material: "7628", epsilon_r: 4.4}
+  core: {thickness: 1.065, material: FR4, epsilon_r: 4.6}
+
+# THE PLANES. Layer 2 is GND, one piece, nothing routed on it (ADR 0032 point 3: one
+# ground, partitioned by where parts stand). Layer 3 is P12A, the filtered +12 V every
+# amplifier takes, one piece. N12A is a trunk on the front face (module_cv_layout.py).
+planes:
+  - {layer: In1.Cu, net: GND}
+  - {layer: In2.Cu, net: P12A}
+
+net_classes:
+  supply:
+    nets: [P12A, N12A, AVDD, VIO, /P12, /N12, /3V3, GND]
+    track: 0.4
+
+# Which jack is which: the module CAD's name to the net on its tip.
+jacks:
+  J-CV-PITCH: /pitch-out/PITCH_OUT
+  J-CV-BREATH: /breath-shape/BREATH_OUT
+  J-CV-MOD1: /mod-out/MOD1_OUT
+  J-CV-MOD2: /mod-out/MOD2_OUT
+  J-CV-MOD3: /mod-out/MOD3_OUT
+  J-CV-MOD4: /mod-out/MOD4_OUT
+
+# J-LINK on the FRONT face, unmirrored (its pins are straight through both boards);
+# SW-BW on the rear, its knob away from the panel.
+connectors:
+  J-LINK: {row: J-LINK}
+  SW-BW: {row: SW-BW, side: rear}
+
+# J-LINK pin k here is pin k on the power board (tools/pcb_module.py check_b2b).
+b2b:
+  - {row: J-LINK, other: hardware/boards/module-power}
+
+# How tall each footprint family stands, for the module CAD's height rooms
+# (pcb_module.check_heights). The front face is the jacks' and pots' own.
+heights:
+  PJ398SM: 0.0               # the jacks set the board's plane: their bodies are the room
+  R0904N: 0.0                # as the jacks
+  PinHeader_2x06: 0.0        # no body on this board: the posts only (pcb-geometry.echo J-LINK)
+  SS-13D07VG4: 8.7           # [ds datasheets/connectors/SHOUHAN-SS-13D07VG4.pdf p.4: 4.7 body + 4 knob]
+  SOIC: 1.75                 # [from memory: JEDEC MS-012 max]
+  HVSSOP: 1.1                # [from memory: TI DGN max]
+  WQFN: 0.8                  # [from memory: TI RTE max]
+  SOT-23: 1.45               # [from memory]
+  SOD-323: 1.1               # [from memory]
+  SOD-123: 1.35              # [from memory]
+  C_1206: 1.8                # [from memory: thickest 10 uF 1206]
+  C_0805: 1.45               # [ds datasheets/discrete-and-power/SAMSUNG-CL21A106KAYNNNE-SPECSHEET.pdf]
+  C_0603: 0.9                # [from memory]
+  R_1206: 0.7                # [from memory]
+  R_0805: 0.6                # [from memory]
+  R_0603: 0.55               # [from memory]
+
+silk:
+  title: "WOODY module CV"
+  rev: "A"
+  date: "2026-12-22"
+  names: {J7: "J-LINK"}
+
+# No router: module_cv_layout.py (ADR 0030).
+route: false

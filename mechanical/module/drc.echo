@@ -1,4 +1,4 @@
-ECHO: "DRC", "INFO", "tbd parameters in play", 21, ["panel_washer_t", "rail_band", "rail_depth", "panel_standoff_stock_l", "power_ribbon_t", "sw_bw_body", "sw_bw_knob", "sw_bw_lugs", "jack_nut_d", "jack_nut_h", "jack_plug_d", "knob_gap", "led_nut_d", "led_nut_h", "toggle_nut_d", "toggle_nut_h", "ethercon_umb_od", "ethercon_umb_bend_k", "ethercon_screw_head_d", "ethercon_screw_head_h", "art_resp_marks"]
+ECHO: "DRC", "INFO", "tbd parameters in play", 18, ["panel_washer_t", "rail_band", "rail_depth", "panel_standoff_stock_l", "power_ribbon_t", "jack_nut_d", "jack_nut_h", "jack_plug_d", "knob_gap", "led_nut_d", "led_nut_h", "toggle_nut_d", "toggle_nut_h", "ethercon_umb_od", "ethercon_umb_bend_k", "ethercon_screw_head_d", "ethercon_screw_head_h", "art_resp_marks"]
 ECHO: "DRC", "INFO", "panel", [50.5, 128.5, 2], "mm: width, height, thickness (A-100, 10HP) - panel-width, panel-height-budget"
 ECHO: "DRC", "PASS", "knob to knob at the 14 mm budget", 3, "mm between knob skirts at KNOB-BREATH's maximum diameter (knob POT-GAIN / knob POT-OFFSET); ADR 0004 wants 3"
 ECHO: "DRC", "PASS", "knob to knob, the chosen knob", 5, "mm between the Thonk 1900h's 12 mm skirts (KNOB-BREATH, proposed)"
@@ -33,9 +33,9 @@ ECHO: "DRC", "PASS", "gap between the boards (derived)", [7.7, 5.16], "mm: the C
 ECHO: "DRC", "PASS", "panel standoff length (derived), faced from stock", [18.3, 20, 1.7], "mm: the panel's rear face to the power board's front face = the NE8FAV's setback (MECH-PANEL-STANDOFF-MOD); the stock length (tbd); what comes off it. The NE8FAV fixes that gap, so the spacer must match it, not set it"
 ECHO: "DRC", "INFO", "panel stud in its spacer", [6, 12.3], "mm: the stud's shank behind the panel's rear face (its length code taken from the flush head, PEM FH), and what is left of the spacer's length for the power board's screw"
 ECHO: "DRC", "NOTE", "J-LINK pin length (derived)", 13.9, "mm = 1.5 proud of the CV board + 1.6 + the gap + 1.6 + 1.5 out of the power board; a stock header's pin is cut to it or bought to it"
-ECHO: "DRC", "PASS", "boards inside the rail band", [10, 118.5], "mm, the power board's bottom edge and the CV board's top (rail.band is tbd)"
+ECHO: "DRC", "PASS", "boards inside the rail band", [10, 118], "mm, the power board's bottom edge and the CV board's top (rail.band is tbd)"
 ECHO: "DRC", "PASS", "boards inside the panel's width", [1, 1], "mm inside each side edge"
-ECHO: "DRC", "INFO", "board outlines", [[1, 57.5, 49.5, 118.5], [1, 10, 49.5, 80]], "mm: [x0, y0, x1, y1] of the CV board and of the power board, both plain rectangles"
+ECHO: "DRC", "INFO", "board outlines", [[1, 57.5, 49.5, 118], [1, 10, 49.5, 80]], "mm: [x0, y0, x1, y1] of the CV board and of the power board, both plain rectangles"
 ECHO: "DRC", "PASS", "CV board bottom edge", [57.5, 0.5, 4.05, 20], "mm: the edge (boards.jack_y0); the bottom jack row's footprints above it (boards.copper_edge 0.5); it above SW-POWER's body (boards.toggle_clear 1) and above the NE8FAV's body - nothing passes through the board"
 ECHO: "DRC", "PASS", "power board top edge", [80, 0.88, 6.8, 22.5], "mm: the edge (boards.power_y1); J-LINK's insulator below it; J-LINK's bottom pads above the CV board's bottom edge; and the two boards' overlap"
 ECHO: "DRC", "PASS", "SW-POWER's body above the NE8FAV's", 8.05, "mm between the two bodies, behind the panel"
