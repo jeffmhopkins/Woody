@@ -718,26 +718,25 @@ crossing of its moat are exempt.
 
 ### The module's boards — `kind: module` (`tools/pcb_module.py`)
 
-**The module's boards are being laid out again (ADR 0032, #61):**
-`hardware/boards/module-cv` and `hardware/boards/module-power`, four layers
-each, joined by `J-LINK`. Neither exists yet. What follows describes
-`tools/pcb_module.py` as it was written for the three boards ADR 0032
-deleted — their part names (`J-B2B-MOD`, `J-B2B-ISO`, `J-LED-PANEL`) and CAD
-exports are that design's — and is rewritten with the new layout. The
-mechanisms (placement by pads from the CAD's exports, `check_cad`, the
-mating check of a header soldered through two boards, the isolation gap)
-carry over; the names do not. Boards of this kind are checked by the same `pcb.py
-check`. Coordinates are the module CAD's panel frame (`config/module.yaml`),
-which the controller's `to_pcb` serves unchanged: a board's KiCad top view is
-the panel view, its front face (toward the panel) is F.Cu.
+**The module has two boards (ADR 0032, #61):** `hardware/boards/module-cv`
+and `hardware/boards/module-power`, four layers each, joined by `J-LINK`, a
+header soldered through both. `module-cv` is laid out **by hand**
+(`route: false`): `module_cv_layout.py`, beside its `layout.yaml`, seats every
+part and writes out every track and via, and `layout.yaml` carries only the
+limits and what the module CAD fixes (the board's README). `module-power`'s
+README says where its layout stands. Boards of this kind are checked by the
+same `pcb.py check`. Coordinates are the module CAD's panel frame
+(`config/module.yaml`), which the controller's `to_pcb` serves unchanged: a
+board's KiCad top view is the panel view, its front face (toward the panel)
+is F.Cu.
 
 | What | From |
 |---|---|
-| Outline | `mechanical/module/export/<main|jack|iso>-board.dxf`, less each standoff's hole |
-| Jacks, pots, `J-B2B-MOD`, `J-UMBILICAL`, `J-LED-PANEL`, `J-PWR-EURO`, `U-ISO`, standoffs, keep-outs, thickness | `mechanical/module/export/pcb-geometry.echo`, the board's own lines. Each part is placed **by its pads** (`place_by_pads`): the turn and face that put the named pads on the CAD's places is found, not assumed. `layout.yaml` `jacks:` says which jack is which by the net on its tip; `connectors:` which connectors the CAD places (`J-PWR-EURO`'s `odd_column` is the one its footprint's chirality allows with pin 1 at the bottom); `cad_tall:` `U-ISO`'s pins from `config/module.yaml` `iso.pins` |
-| A part whose body is on the other face from its pin map | `connectors:` `body: rear` — the jack board's `J-B2B-MOD`, placed on top for its unmirrored pin map, its courtyard, fab and silk drawn on the rear, where its insulator is |
-| Standoff pads | `mounts:` — board-only and on no net (the main board), or the sheet's own (`on_sheet:`, the jack board's `AGND_MOD` pair). The head's keep-out is a rule area on no net; on a net, the courtyard keeps parts off and `check_cad` keeps every other net's copper off |
-| Everything else | `parts:` `[x, y, rot]` or `[x, y, rot, rear]` |
+| Outline | `mechanical/module/export/<cv|power>-board.dxf`, less each standoff's hole where the CAD gives a board any |
+| Jacks, pots, `J-LINK`, `SW-BW`, `J-UMBILICAL`, `J-PWR-EURO`, `U-ISO`, keep-outs, thickness | `mechanical/module/export/pcb-geometry.echo`, the board's own lines. Each part is placed **by its pads** (`place_by_pads`): the turn and face that put the named pads on the CAD's places is found, not assumed. `layout.yaml` `jacks:` says which jack is which by the net on its tip; `connectors:` which connectors the CAD places and on which face (`side: rear`; `J-PWR-EURO`'s `odd_column` is the one its footprint's chirality allows with pin 1 at the bottom); `cad_tall:` `U-ISO`'s pins from `config/module.yaml` `iso.pins` |
+| A part whose body is on the other face from its pin map | `connectors:` `body: rear` — placed on top for its unmirrored pin map, its courtyard, fab and silk drawn on the rear, where its insulator is |
+| Standoff pads | `mounts:`, for a board the CAD gives standoffs — board-only and on no net, or the sheet's own (`on_sheet:`). Neither board has any now: the jacks, the pots and `J-LINK` carry them, and a board with no `mounts:` key must have none in the CAD's export |
+| Everything else | `parts:` `[x, y, rot]` or `[x, y, rot, rear]`, or — on a hand-laid board — the layout script |
 | Planes, islands, pours | as `kind: main`, plus `pours:` (an outer-layer zone over a polygon, or `outline: board`) and an island's `ties:` list and `foreign_ok:` pads |
 
 **`check` adds** for a module board (`pcb_module.check_cad`): the thickness
@@ -745,10 +744,11 @@ and outline against the CAD; every CAD-placed part's pads where the CAD puts
 them, on its face; each standoff pad's place, hole and net, and no other
 copper under its head; `rules.edge_clearance` not under
 `boards.copper_edge`; every part inside its height room on its face
-(`heights:`, `rooms:`, the CAD's height keep-outs); **`J-B2B-MOD` and
-`J-B2B-ISO` mating** (`check_b2b`, `b2b:` a list of `{row, other}`): on the top
+(`heights:`, `rooms:`, the CAD's height keep-outs); **`J-LINK`'s
+mating** (`check_b2b`, `b2b:` a list of `{row, other}`): on the top
 face, and pin k at the same panel-frame place and on the same net on both
-boards (against the other board's `.kicad_pcb`); and
+boards (against the other board's `.kicad_pcb`, once it exists - until then a
+note says it was checked against the CAD only); and
 **`U-ISO`'s isolation gap** (`check_isolation`): on every copper layer the
 nets `isolation: input` and `output` name keep `gap` apart, pads, tracks,
 vias and pours alike, the bridging part (`C-ISO-Y`) left out.

@@ -56,8 +56,10 @@ stackup:
   core: {thickness: 1.065, material: FR4, epsilon_r: 4.6}
 
 # THE PLANES. Layer 2 is GND, one piece, nothing routed on it (ADR 0032 point 3: one
-# ground, partitioned by where parts stand). Layer 3 is P12A, the filtered +12 V every
-# amplifier takes, one piece. N12A is a trunk on the front face (module_cv_layout.py).
+# ground, partitioned by where parts stand; module-cv.kicad_dru refuses a track there).
+# Layer 3 is P12A, the filtered +12 V every amplifier takes, one piece, with a few slow
+# lines cut in it (module_cv_layout.py's header names them). N12A has no plane: it is a
+# 0.4 mm line. The rear face has no pour: every GND and P12A pad has its own via.
 planes:
   - {layer: In1.Cu, net: GND}
   - {layer: In2.Cu, net: P12A}

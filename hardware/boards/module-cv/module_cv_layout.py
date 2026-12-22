@@ -1,5 +1,65 @@
 #!/usr/bin/env python3
-"""DOCSTRING"""
+"""THE MODULE'S CV BOARD, LAID OUT BY HAND (ADR 0030, ADR 0032 point 14, issue #61).
+
+    python3 hardware/boards/module-cv/module_cv_layout.py           # writes module-cv.kicad_pcb
+    python3 hardware/boards/module-cv/module_cv_layout.py --partial # a trial: parts not yet placed are left off
+    python3 hardware/boards/module-cv/module_cv_layout.py --no-silk # a trial without the silkscreen step
+
+This is the one script that makes the board. No router and no placer runs: every part's
+place is a P(...) line and every track a T(...) line below, each group under a comment
+that says why it is there. Two runs give the same parts, tracks, vias, fills and legends
+(the file's text differs: KiCad writes fresh UUIDs). `python3 tools/pcb.py check
+hardware/boards/module-cv` judges the result; `render` draws it and writes fab/.
+
+WHAT IS NOT DECIDED HERE. The six jacks, the three pots, J-LINK, SW-BW, the outline, the
+jack barrels' keep-outs and the thickness are the module CAD's
+(mechanical/module/export/pcb-geometry.echo and cv-board.dxf, through tools/pcb_module.py);
+the limits are layout.yaml's.
+
+FRAME. The module's PANEL FRAME: x across the panel from its left edge, y up from its
+bottom edge, mm, seen from the front. The panel side of the board is F.Cu. Every
+surface-mount part is on the REAR face, B.Cu, so a part drawn here "toward E" lies toward
+the right as seen from the panel, and toward the left as a builder sees the rear.
+
+THE FOUR LAYERS.
+  1  F.Cu    the through-hole parts' pads and the long lines: nothing else is on this face,
+             so a line here runs straight over the parts on the rear
+  2  In1.Cu  GND, one piece, no track (module-cv.kicad_dru refuses one)
+  3  In2.Cu  P12A, one piece, with the lines of four nets cut in it that have no way on the outer
+             faces: N12A's branches to U-QB, the AD8226 and U-BR-OUT, DAC_MOD4, DAC_ZERO
+             and REF5's drop to OFFSET. All are DC or slower than audio.
+  4  B.Cu    every surface-mount part and its short lines. NO POUR: every GND pad has its
+             own via to layer 2 and every P12A pad its own to layer 3, so nothing on this
+             face is left to stitch (ADR 0030: a hand-laid board draws its returns)
+-12 V has no plane: N12A is a 0.4 mm line from R-N12's pad, on the rear to the bulk
+capacitors, on the front to U-PITCH and U-QC, in layer 3 to the rest.
+
+WHERE THINGS STAND, AND WHY (the comments below say it group by group).
+  bottom left     U-QB and the four mod stages between the MOD2 and MOD1 jack rows; each
+                  output's 1206 resistor, capacitor and clamp at its own jack's tip
+  bottom centre   J-LINK; the rails' filter resistors at its pins 6 and 8; SPI (pins 9, 11,
+                  12) straight east to the DAC on the rear, ground under it
+  bottom right    the DAC with its two AVDD capacitors and the reference's capacitor at its
+                  pins, the AVDD regulator beyond it at the edge
+  middle right    the pitch stage: U-PITCH east of the PITCH jack, RN-PITCH and R-ISO-PITCH
+                  beyond; force and sense are two lines that meet only at the jack's tip
+  middle          the breath pair from J-LINK pins 1 and 2 north to the AD8226, the two
+                  lines 1.55 mm apart with the input network on them; SW-BW's network
+                  under the switch
+  top             the breath shaper round the three pots: U-QC between OFFSET's lugs, the
+                  squarer's break cells west of it, U-BR-OUT over CURVE
+
+THE WORDS USED BELOW.
+  P(ref, pad, x, y, toward)   the part on the rear with that pad's centre at (x, y) and its
+                              body running from it toward N, S, E or W; for an IC, (x, y) is
+                              its centre and `toward` the corner pad 1 stands in
+  T(net, [points], width, face)  one line: pads ("R6.2"), places, steps ("N0.6"), runs to
+                              a level ("E:x=30.2"), a change of face ("F", "B", "2" for
+                              layer 3: a via where the line stands), "via" (a via, same face)
+  via / stub / G              a via alone; a pad's own via a step away; the same on GND
+A line that does not arrive at 0, 45 or 90 degrees stops the script: nothing here finds a
+way through, and nothing is nudged to fit.
+"""
 import json
 import math
 import os
@@ -584,8 +644,9 @@ def planes(board, lay, outline):
             z.SetPadConnection(pcbnew.ZONE_CONNECTION_THERMAL)
             z.SetThermalReliefGap(pcb.MM(0.25))
             z.SetThermalReliefSpokeWidth(pcb.MM(0.4))
-    # SW-BW's two lugs stand between the switch's own pins: their spokes go on the diagonals,
-    # where all four reach the plane (as the main board's supply return does)
+    # SW-BW's two lugs: the east one (toward the board's edge) has the edge on one side and
+    # the switch's last terminal on the other, so its spokes go on the diagonals, where two
+    # or more reach the plane; the west one keeps the square four
     for fp in board.GetFootprints():
         if fp.GetReference() in SPOKES_45:
             for pad in fp.Pads():
@@ -617,14 +678,15 @@ def finish(board, lay, comps, geo):
 # behind once it is on its panel, where the panel's own legends cannot be seen.
 LEGEND = {"J8": "PITCH", "J13": "BREATH", "J9": "MOD1", "J10": "MOD2", "J11": "MOD3", "J12": "MOD4",
           "RV1": "GAIN", "RV3": "OFFSET", "RV2": "CURVE", "SW1": "BW"}
-# SW-BW's three throws, each beside the terminal it closes to the common (README, open items: which
-# way the knob stands for each is the switch's own drawing's to settle)
-THROWS = {"SW1": {"2": "500", "3": "1k5", "4": "WIDE"}}
+# SW-BW's three throws. Its terminals are under its own body on this face and there is no
+# clear 9 mm beside it, so the three are named in a block of their own at the nearest clear place, in terminal
+# order 2, 3, 4 (README, open items: which way the knob stands for each).
+THROWS = ["SW1 BW", "500/1k5/WIDE"]
 
 
 def silkscreen(board, lay, comps):
     """The rear face's legends, the ones a builder needs first: what each jack, pot and the
-    switch is, then the board's name, revision and date; then every reference, each at the
+    switch is, then the board's name, revision and date and the switch's throws; then every reference, each at the
     nearest clear place to its part (pcb_silk.complete, which also names J-LINK and marks its
     pin 1). A footprint's own strokes that would print on a neighbour's pad or on a via are
     taken off first."""
@@ -634,39 +696,42 @@ def silkscreen(board, lay, comps):
     fps = {fp.GetReference(): fp for fp in board.GetFootprints()}
     f = pcb_silk.Face(board, lay, False)
     for ref, text in LEGEND.items():
-        at = f.place(text, fps[ref], reach=4.0, own=None) or f.place(text, fps[ref], reach=10.0, own=None)
+        # a pot's name by its three pins, not by the lugs 7 mm from them: two pots' names beside one lug read as either's
+        pins = [q.GetBoundingBox() for q in fps[ref].Pads() if ref.startswith("RV") and q.GetNumber()]
+        row = box(min(pcbnew.ToMM(q.GetLeft()) for q in pins), min(pcbnew.ToMM(q.GetTop()) for q in pins),
+                  max(pcbnew.ToMM(q.GetRight()) for q in pins), max(pcbnew.ToMM(q.GetBottom()) for q in pins)) if pins else None
+        at = f.place(text, fps[ref], reach=4.0, own=None, target=row) or f.place(text, fps[ref], reach=10.0, own=None, target=row)
         if at is None:
             raise SystemExit(f"module_cv_layout: no clear place on the rear for {ref}'s legend {text!r}")
         f.text(text, *at)
-    for ref, pins in THROWS.items():
-        for num, text in pins.items():
-            b = fps[ref].FindPadByNumber(num).GetBoundingBox()
-            pad = box(pcbnew.ToMM(b.GetLeft()), pcbnew.ToMM(b.GetTop()), pcbnew.ToMM(b.GetRight()), pcbnew.ToMM(b.GetBottom()))
-            at = f.place(text, fps[ref], reach=6.0, own=None, target=pad)
-            if at is None:
-                raise SystemExit(f"module_cv_layout: no clear place on the rear for {ref} pin {num}'s legend {text!r}")
-            f.text(text, *at)
     silk = lay["silk"]
-    lines = [silk["title"], f"rev {silk['rev']}  {silk['date']}"]
-    hw = max(pcb_silk.ink_w(board, t) for t in lines) / 2 + 0.05
-    hh, pitch = pcb.SILK_H / 2 + 0.16, pcb.SILK_H * 1.8
+    hh, pitch = pcb.SILK_H / 2 + 0.3, pcb.SILK_H * 1.8        # a slash stands above and below the letters
     bb = board.GetBoardEdgesBoundingBox()
     x0, x1, y0, y1 = (pcbnew.ToMM(v) for v in (bb.GetLeft(), bb.GetRight(), bb.GetTop(), bb.GetBottom()))
-    found = None
-    y = y1 - 1.0 - pitch
-    while found is None and y > y0 + 1.0:           # from the board's bottom edge up
-        x = x0 + 1.0 + hw
-        while x < x1 - 1.0 - hw:
-            gs = [box(x - hw, y + i * pitch - hh, x + hw, y + i * pitch + hh) for i in range(len(lines))]
-            if all(f.free(g) for g in gs):
-                found = (x, y, gs)
-                break
-            x += 0.25
-        y -= 0.25
-    if found is None:
-        raise SystemExit("module_cv_layout: no clear place on the rear for the board's name")
-    for i, (t, g) in enumerate(zip(lines, found[2])):
-        f.text(t, found[0], found[1] + i * pitch, 0, g)
+
+    def block(lines, near):
+        """The lines one under another at the clear place nearest `near` (PCB mm)."""
+        hw = max(pcb_silk.ink_w(board, t) for t in lines) / 2 + 0.25     # a slash and a 1 stand past the measured ink
+        best = None
+        y = y0 + 1.0
+        while y < y1 - 1.0 - pitch * (len(lines) - 1):
+            x = x0 + 1.0 + hw
+            while x < x1 - 1.0 - hw:
+                d = math.hypot(x - near[0], y + pitch * (len(lines) - 1) / 2 - near[1])
+                if best is None or d < best[0]:
+                    gs = [box(x - hw, y + i * pitch - hh, x + hw, y + i * pitch + hh) for i in range(len(lines))]
+                    if all(f.free(g) for g in gs):
+                        best = (d, x, y, gs)
+                x += 0.25
+            y += 0.25
+        if best is None:
+            raise SystemExit(f"module_cv_layout: no clear place on the rear for {lines[0]!r}")
+        for i, (t, g) in enumerate(zip(lines, best[3])):
+            f.text(t, best[1], best[2] + i * pitch, 0, g)
+
+    block([silk["title"], f"rev {silk['rev']}  {silk['date']}"], pcb.to_pcb(9.0, 82.0))
+    sw = fps["SW1"].GetPosition()
+    block(THROWS, (pcbnew.ToMM(sw.x), pcbnew.ToMM(sw.y)))
     left = pcb_silk.complete(board, lay, comps)
     if left:
         print(f"module_cv_layout: {len(left)} legend(s) found no place: {', '.join(left)}")

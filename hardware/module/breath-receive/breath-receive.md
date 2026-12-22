@@ -301,7 +301,8 @@ which is the instrument's figure and is not simulated here.
   sheet takes the lone terminal (pin 1) as the common and the three at 2 mm
   pitch as the throws, NARROW nearest the common; which knob position closes
   which throw is equally unverified. *Decided by:* a meter on the bought part
-  before the CV board is laid out. A wrong guess moves which position is
+  before the CV board is ordered: the board is laid out to this assumed order
+  (`hardware/boards/module-cv/README.md`, *Open*). A wrong guess moves which position is
   which and, if the common is not the lone terminal, needs the sheet's pin
   map changed.
 - **Whether SW-BW shorts between positions** is not on its sheet either.

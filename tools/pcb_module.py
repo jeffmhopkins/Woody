@@ -11,13 +11,16 @@ its fixed parts come from, and the checks that hold them there.
 WHERE THINGS COME FROM (nothing is typed in twice):
 
   the netlist, footprints, references   the board's KiCad sheets (ADR 0019)
-  the outline                           mechanical/module/export/<main|jack>-board.dxf, less
-                                        each standoff's hole (its footprint drills it)
+  the outline                           mechanical/module/export/<power|cv>-board.dxf, less
+                                        each standoff's hole, where the CAD gives a board any
+                                        (neither has one now: the jacks, the pots and J-LINK
+                                        carry both boards)
   the panel-mounted parts - jacks,      mechanical/module/export/pcb-geometry.echo, the
   pots, J-LINK, J-UMBILICAL,         board's own lines (the module CAD, config/module.yaml);
   J-LED-PANEL, J-PWR-EURO, the          FIXED: `check` fails any that moves
   standoffs, U-ISO, keep-outs, thickness
-  everything else's place               layout.yaml parts:
+  everything else's place               layout.yaml parts:, or the board's own layout script
+                                        beside it when it is laid out by hand (route: false)
 
 COORDINATES. The module CAD's PANEL FRAME (config/module.yaml): x across the panel from
 its left edge, y up from its bottom edge, seen from the front. A board's KiCad top view
@@ -196,8 +199,8 @@ def silk_off_others(board, gap):
 
 
 def body_to_rear(fp):
-    """A part placed on the front face for its PIN MAP whose BODY is on the rear (the
-    jack board's J-B2B-MOD: its insulator is on the main board's side): its courtyard,
+    """A part placed on the front face for its PIN MAP whose BODY is on the rear (a
+    board-to-board header whose insulator is on the other board's side): its courtyard,
     fab and silk drawn on the rear layers, unmirrored, so the courtyard tests see the
     body where it is - not on the front among the jacks, where only its pins are."""
     swap = {pcbnew.F_CrtYd: pcbnew.B_CrtYd, pcbnew.F_Fab: pcbnew.B_Fab, pcbnew.F_SilkS: pcbnew.B_SilkS}
@@ -210,10 +213,13 @@ def body_to_rear(fp):
 
 
 def mount_holes(board, lay, geo):
-    """The standoffs' pads: on the main board board-only footprints on NO net (metal
-    standoffs, power-entry.md Grounding), on the jack board the sheet's own H1/H2 (on
-    AGND_MOD), placed. Each with its head's keep-out: no other copper and no part."""
-    m = lay["mounts"]
+    """The standoffs' pads, for a board the module CAD gives standoffs (layout.yaml mounts:):
+    board-only footprints on no net, or the sheet's own (mounts: on_sheet), placed. Each
+    with its head's keep-out: no other copper and no part. A board with no mounts: key has
+    none, and the CAD must give it none."""
+    m = lay.get("mounts") or {}
+    if geo["standoffs"] and not m:
+        sys.exit("pcb: the module CAD gives this board standoffs and layout.yaml has no mounts:")
     placed = []
     for i, (name, x, y, hole, head) in enumerate(geo["standoffs"], 1):
         if m.get("on_sheet"):
@@ -266,7 +272,7 @@ def build(bdir, lay):
                 m = ms[i]
                 m.m_Offset = pcbnew.VECTOR3D(*[float(v) for v in spec.get("offset", [0, 0, 0])])
                 m.m_Rotation = pcbnew.VECTOR3D(*[float(v) for v in spec.get("rotate", [0, 0, 0])])
-    if lay["mounts"].get("on_sheet"):
+    if (lay.get("mounts") or {}).get("on_sheet"):
         for i, (nm, x, y, hole, head) in enumerate(geo["standoffs"]):
             ref = lay["mounts"]["on_sheet"][i]
             pcb.place(board, fps[ref], *to_pcb(x, y), 0, False)
@@ -335,12 +341,12 @@ def keepouts(board, lay, geo):
         if name.startswith("barrel"):
             pcb_main.rule_area(board, Point(rest[0], rest[1]).buffer(rest[2] / 2, 32), name, LAY)
         elif name == "standoff head":
-            # the mount's own pad stands in it. On no net (the main board) a rule area keeps
-            # every track, via and pour off. On a net (the jack board's AGND_MOD) its own
+            # the mount's own pad stands in it. On no net a rule area keeps
+            # every track, via and pour off. On a net (layout.yaml mounts: net) its own
             # net's pour must meet it, and a rule area cannot tell nets apart (nor exempt the
             # mount's own footprint): its courtyard keeps parts off, and check_cad holds
             # every other net's copper off the head
-            if not lay["mounts"].get("net"):
+            if not (lay.get("mounts") or {}).get("net"):
                 pcb_main.rule_area(board, Point(rest[0], rest[1]).buffer(rest[2] / 2, 32), name, LAY)
     for k in lay.get("keepouts") or []:
         pcb_main.rule_area(board, Polygon(k["outline"]), k["name"], k.get("layers", LAY),
@@ -390,13 +396,14 @@ def check_cad(board, lay, comps):
                        f"{'' if fp.IsFlipped() == rear else ', on the wrong face'} ({'rear' if rear else 'front'}, "
                        f"pad {next(iter(want))} at {tuple(round(v, 2) for v in next(iter(want.values())))})")
     for i, (name, x, y, hole, head) in enumerate(geo["standoffs"], 1):
-        ref = lay["mounts"]["on_sheet"][i - 1] if lay["mounts"].get("on_sheet") else f"H{i}"
+        mounts = lay.get("mounts") or {}
+        ref = mounts["on_sheet"][i - 1] if mounts.get("on_sheet") else f"H{i}"
         fp = fp_of.get(ref)
         got = None if fp is None else to_body(*xy_mm(fp.GetPosition()))
         if got is None or math.hypot(got[0] - x, got[1] - y) > 0.05:
             bad.append(f"error: [cad] {name}'s pad {ref} is at {got}; the module CAD puts it at ({x}, {y})")
             continue
-        net = lay["mounts"].get("net")
+        net = mounts.get("net")
         for p in fp.Pads():
             if p.GetDrillSize().x and abs(pcbnew.ToMM(p.GetDrillSize().x) - hole) > 0.01:
                 bad.append(f"error: [cad] {ref}'s hole is {pcbnew.ToMM(p.GetDrillSize().x):g} mm; the module CAD's is {hole:g}")
@@ -492,13 +499,13 @@ def check_heights(board, lay, geo):
 
 
 def check_b2b(board, bdir, lay):
-    """A header soldered through two boards - J-B2B-MOD (main and jack, A7-3), J-B2B-ISO
-    (main and iso) - is one straight conductor per pin, so on this board and on the other
+    """A header soldered through two boards - J-LINK, through the CV board and the power
+    board - is one straight conductor per pin, so on this board and on the other
     each pad k must stand at the same panel-frame place, and carry the same net. Both
     boards place it on their TOP face, unmirrored; one placed on the rear lands every net
     one column over. Checked against the module CAD (fixed_pads, in check_cad) and here
     against the other board's .kicad_pcb, where it exists. layout.yaml b2b: {other: ...}
-    (J-B2B-MOD), or a list of {row, other}."""
+    (J-LINK), or a list of {row, other}."""
     spec = lay.get("b2b") or []
     if isinstance(spec, dict):
         spec = [dict(spec, row=spec.get("row", "J-LINK"))]
