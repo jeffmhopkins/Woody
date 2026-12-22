@@ -5,8 +5,8 @@
 inputs:
   tools/sim.py: 0312a1077b9afa80
   hardware/module/instrument-supply/sim/sims.yaml: 800bbd44e7a801ad
-  hardware/module/instrument-supply/netlist.yaml: 97307084d17c27fc
-  hardware/module/rail-entry/netlist.yaml: b10bd9ffc0a5867d
+  hardware/module/instrument-supply/netlist.yaml: bee54347f5325900
+  hardware/module/rail-entry/netlist.yaml: f7b203f99debd338
   hardware/carrier/power-entry-instrument/netlist.yaml: 93894153956d625b
   hardware/module/instrument-supply/sim/isz.cir: abe0d1823aa8f6c3
   hardware/module/instrument-supply/sim/ledpwm.cir: 8a64253997cf99ad

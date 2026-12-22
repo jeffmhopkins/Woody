@@ -1,92 +1,219 @@
-# Hand-written first netlist (tooling.md, "a new circuit starts as a hand-written
-# netlist.yaml"); becomes the export of spi-receive.kicad_sch once tools/sch.py build
-# has made the sheet.
+# GENERATED from hardware/module/spi-receive/spi-receive.kicad_sch by tools/kicad.py - DO NOT EDIT.
+# The KiCad sheet is authoritative for this circuit: edit it in KiCad 9, then run
+#   python3 tools/kicad.py export hardware/module/spi-receive
+# Every note and argument that used to live in this file is on the sheet
+# (part fields, sheet text) or on spi-receive.md.
 
 circuit: module/spi-receive
 title: SPI receiver - SCLK, MOSI and CS_MOD from the umbilical to the DAC
 page: spi-receive.md
 ports:
-  SCLK: {dir: in, from: interfaces/spi-link, figure: spi-series-r}
-  MOSI: {dir: in, from: interfaces/spi-link, figure: spi-series-r}
-  CS_MOD: {dir: in, from: interfaces/spi-link, figure: spi-series-r}
-  3V3: {dir: in, from: module/rail-entry}
-  GND: {dir: ref, from: module/rail-entry}
-  SCLK_B: {dir: out, to: module/dac}
-  MOSI_B: {dir: out, to: module/dac}
-  CS_B: {dir: out, to: module/dac}
+  SCLK:
+    dir: in
+    from: interfaces/spi-link
+    figure: spi-series-r
+  SCLK_B:
+    dir: out
+    to: module/dac
+  MOSI:
+    dir: in
+    from: interfaces/spi-link
+    figure: spi-series-r
+  MOSI_B:
+    dir: out
+    to: module/dac
+  CS_MOD:
+    dir: in
+    from: interfaces/spi-link
+    figure: spi-series-r
+  CS_B:
+    dir: out
+    to: module/dac
+  3V3:
+    dir: in
+    from: module/rail-entry
+  GND:
+    dir: ref
+    from: module/rail-entry
 components:
-  U-ESD-SPI:
-    value: TPD4E1U06DBVR
-    pins: [D1P, GND, D2P, D2N, NC, D1N]
-    note: "SOT-23-6: 1 D1+, 2 GND, 3 D2+, 4 D2-, 5 NC, 6 D1- [ds TI-TPD4E1U06.pdf p.3]. Four identical clamps to GND; the fourth (pin 6) is tied to GND. No VCC pin, so a driven cable cannot feed 3V3"
-  R-PD-SCLK:
-    of: R-SPI-PD
-    value: 10k 1%
-    pins: [1, 2]
-  R-PD-MOSI:
-    of: R-SPI-PD
-    value: 10k 1%
-    pins: [1, 2]
-  R-PU-CS:
-    value: 100k 1%
-    pins: [1, 2]
-  R-RX-SCLK:
-    of: R-RX
-    value: 1k 1%
-    pins: [1, 2]
-  R-RX-MOSI:
-    of: R-RX
-    value: 1k 1%
-    pins: [1, 2]
-  R-RX-CS:
-    of: R-RX
-    value: 1k 1%
-    pins: [1, 2]
-  C-RX-SCLK:
-    of: C-RX
-    value: 68pF
-    pins: [1, 2]
-  C-RX-MOSI:
-    of: C-RX
-    value: 68pF
-    pins: [1, 2]
+  C-DEC-RX:
+    value: 100nF
+    pins:
+    - 1
+    - 2
+    note: At U-RX pins 8 and 4
   C-RX-CS:
     of: C-RX
     value: 68pF
-    pins: [1, 2]
-  U-RX:
-    value: SN74LVC3G17DCUR
-    pins: [1A, 3Y, 2A, GND, 2Y, 3A, 1Y, VCC]
-    note: "VSSOP-8 (DCU): 1 1A, 2 3Y, 3 2A, 4 GND, 5 2Y, 6 3A, 7 1Y, 8 VCC [ds TI-SN74LVC3G17.pdf p.3]. Gate 1 SCLK, gate 2 MOSI, gate 3 CS"
-  C-DEC-RX:
-    value: 100nF
-    pins: [1, 2]
-  R-OUT-SCLK:
-    of: R-OUT
-    value: 220R 1%
-    pins: [1, 2]
-  R-OUT-MOSI:
-    of: R-OUT
-    value: 220R 1%
-    pins: [1, 2]
+    pins:
+    - 1
+    - 2
+    note: U-RX's input to GND, at the pin. C0G, 5 %
+  C-RX-MOSI:
+    of: C-RX
+    value: 68pF
+    pins:
+    - 1
+    - 2
+    note: U-RX's input to GND, at the pin. C0G, 5 %
+  C-RX-SCLK:
+    of: C-RX
+    value: 68pF
+    pins:
+    - 1
+    - 2
+    note: U-RX's input to GND, at the pin. C0G, 5 %
   R-OUT-CS:
     of: R-OUT
     value: 220R 1%
-    pins: [1, 2]
+    pins:
+    - 1
+    - 2
+    note: 'At U-RX''s output, ahead of J-LINK: slows the edge that crosses onto the CV board'
+  R-OUT-MOSI:
+    of: R-OUT
+    value: 220R 1%
+    pins:
+    - 1
+    - 2
+    note: 'At U-RX''s output, ahead of J-LINK: slows the edge that crosses onto the CV board'
+  R-OUT-SCLK:
+    of: R-OUT
+    value: 220R 1%
+    pins:
+    - 1
+    - 2
+    note: 'At U-RX''s output, ahead of J-LINK: slows the edge that crosses onto the CV board'
+  R-PD-MOSI:
+    of: R-SPI-PD
+    value: 10k 1%
+    pins:
+    - 1
+    - 2
+    note: MOSI to GND at the cable node
+  R-PD-SCLK:
+    of: R-SPI-PD
+    value: 10k 1%
+    pins:
+    - 1
+    - 2
+    note: 'SCLK to GND at the cable node: with no cable the DAC sees no clock'
+  R-PU-CS:
+    value: 100k 1%
+    pins:
+    - 1
+    - 2
+    note: 'CS_MOD to 3V3 at the cable node. 100k, NOT LESS: it feeds an unpowered instrument''s 3V3 through that
+      end''s pull-up'
+  R-RX-CS:
+    of: R-RX
+    value: 1k 1%
+    pins:
+    - 1
+    - 2
+    note: Cable node to U-RX's input. With C-RX it removes the crosstalk step and limits the current of an ESD strike
+  R-RX-MOSI:
+    of: R-RX
+    value: 1k 1%
+    pins:
+    - 1
+    - 2
+    note: Cable node to U-RX's input. With C-RX it removes the crosstalk step and limits the current of an ESD strike
+  R-RX-SCLK:
+    of: R-RX
+    value: 1k 1%
+    pins:
+    - 1
+    - 2
+    note: Cable node to U-RX's input. With C-RX it removes the crosstalk step and limits the current of an ESD strike
+  U-ESD-SPI:
+    value: TPD4E1U06DBVR
+    pins:
+    - D1P
+    - GND
+    - D2P
+    - D2N
+    - NC
+    - D1N
+    note: 'WITHIN 5 mm OF J-UMBILICAL''s CONTACTS, BEFORE THE SERIES RESISTORS (and before the pulls), its pin 2
+      on a via straight into GND. SOT-23-6: 1 D1+ SCLK, 3 D2+ MOSI, 4 D2- CS_MOD, 6 D1- (the spare channel) to GND,
+      5 no connection. No supply pin, so a driven cable cannot feed 3V3'
+  U-RX:
+    value: SN74LVC3G17DCUR
+    pins:
+    - 1A
+    - 3Y
+    - 2A
+    - GND
+    - 2Y
+    - 3A
+    - 1Y
+    - VCC
+    note: 'VSSOP-8 (DCU): 1 1A, 2 3Y, 3 2A, 4 GND, 5 2Y, 6 3A, 7 1Y, 8 VCC [ds TI-SN74LVC3G17.pdf p.3]. Gate 1 SCLK,
+      gate 2 MOSI, gate 3 CS'
 nets:
-  SCLK: [{port: SCLK}, U-ESD-SPI.D1P, R-PD-SCLK.1, R-RX-SCLK.1]
-  MOSI: [{port: MOSI}, U-ESD-SPI.D2P, R-PD-MOSI.1, R-RX-MOSI.1]
-  CS_MOD: [{port: CS_MOD}, U-ESD-SPI.D2N, R-PU-CS.1, R-RX-CS.1]
-  SCLK_F: [R-RX-SCLK.2, C-RX-SCLK.1, U-RX.1A]
-  MOSI_F: [R-RX-MOSI.2, C-RX-MOSI.1, U-RX.2A]
-  CS_F: [R-RX-CS.2, C-RX-CS.1, U-RX.3A]
-  SCLK_Y: [U-RX.1Y, R-OUT-SCLK.1]
-  MOSI_Y: [U-RX.2Y, R-OUT-MOSI.1]
-  CS_Y: [U-RX.3Y, R-OUT-CS.1]
-  SCLK_B: [{port: SCLK_B}, R-OUT-SCLK.2]
-  MOSI_B: [{port: MOSI_B}, R-OUT-MOSI.2]
-  CS_B: [{port: CS_B}, R-OUT-CS.2]
-  3V3: [{port: 3V3}, U-RX.VCC, C-DEC-RX.1, R-PU-CS.2]
-  GND: [{port: GND}, U-ESD-SPI.GND, U-ESD-SPI.D1N, R-PD-SCLK.2, R-PD-MOSI.2, C-RX-SCLK.2, C-RX-MOSI.2, C-RX-CS.2, U-RX.GND, C-DEC-RX.2]
-  ESD_NC: [U-ESD-SPI.NC]
-external_endpoints: [ESD_NC]
+  3V3:
+  - port: 3V3
+  - C-DEC-RX.1
+  - R-PU-CS.2
+  - U-RX.VCC
+  CS_B:
+  - port: CS_B
+  - R-OUT-CS.2
+  CS_F:
+  - C-RX-CS.1
+  - R-RX-CS.2
+  - U-RX.3A
+  CS_MOD:
+  - port: CS_MOD
+  - R-PU-CS.1
+  - R-RX-CS.1
+  - U-ESD-SPI.D2N
+  CS_Y:
+  - R-OUT-CS.1
+  - U-RX.3Y
+  GND:
+  - port: GND
+  - C-DEC-RX.2
+  - C-RX-CS.2
+  - C-RX-MOSI.2
+  - C-RX-SCLK.2
+  - R-PD-MOSI.2
+  - R-PD-SCLK.2
+  - U-ESD-SPI.GND
+  - U-ESD-SPI.D1N
+  - U-RX.GND
+  MOSI:
+  - port: MOSI
+  - R-PD-MOSI.1
+  - R-RX-MOSI.1
+  - U-ESD-SPI.D2P
+  MOSI_B:
+  - port: MOSI_B
+  - R-OUT-MOSI.2
+  MOSI_F:
+  - C-RX-MOSI.1
+  - R-RX-MOSI.2
+  - U-RX.2A
+  MOSI_Y:
+  - R-OUT-MOSI.1
+  - U-RX.2Y
+  SCLK:
+  - port: SCLK
+  - R-PD-SCLK.1
+  - R-RX-SCLK.1
+  - U-ESD-SPI.D1P
+  SCLK_B:
+  - port: SCLK_B
+  - R-OUT-SCLK.2
+  SCLK_F:
+  - C-RX-SCLK.1
+  - R-RX-SCLK.2
+  - U-RX.1A
+  SCLK_Y:
+  - R-OUT-SCLK.1
+  - U-RX.1Y
+  NC:
+  - U-ESD-SPI.NC
+external_endpoints:
+- NC

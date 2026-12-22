@@ -6,7 +6,7 @@ inputs:
   tools/sim.py: 0312a1077b9afa80
   hardware/carrier/power-entry-instrument/sim/sims.yaml: 09db34d36315ad01
   hardware/carrier/power-entry-instrument/netlist.yaml: 93894153956d625b
-  hardware/module/instrument-supply/netlist.yaml: 97307084d17c27fc
+  hardware/module/instrument-supply/netlist.yaml: bee54347f5325900
   hardware/carrier/led-strip-drive/netlist.yaml: 150945e9c05d90d3
   hardware/carrier/power-entry-instrument/sim/pei-z.cir: c7d41e6b70f2ae46
   hardware/carrier/power-entry-instrument/sim/pei-pwm.cir: c1755d5e9ab64f3b

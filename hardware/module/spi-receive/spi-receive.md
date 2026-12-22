@@ -6,6 +6,11 @@ discharge, filters what the cable adds, and squares the result in one Schmitt
 buffer before it crosses to the DAC on the CV board. There is no line back:
 the link is write-only (`interfaces/spi-link`).
 
+**The KiCad sheet `spi-receive.kicad_sch` is the source** (ADR 0019), drawn in
+[`spi-receive.sch.png`](spi-receive.sch.png) and placed on the module's power board
+([`../../boards/module-power/README.md`](../../boards/module-power/README.md));
+`netlist.yaml` is exported from it.
+
 Provenance marks: `[ds FILE p.N]` is a datasheet page (banked under `datasheets/`), `[calc]`
 shows its arithmetic, `[sim NAME]` is a simulation in `sim/sims.yaml`.
 

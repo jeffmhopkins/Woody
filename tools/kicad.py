@@ -767,6 +767,11 @@ UMBILICAL_ENDS = [
     ("umb-adapter", "J-UMBILICAL-INST", "J-UMB-INST"),
     ("module-power", "J-UMBILICAL", "J-UMB-MOD"),
 ]
+# The umbilical's names for two conductors are not the names of the nets they land on at the
+# module: conductor 8 (DIG_GND) is the module's one ground, GND, and conductor 6 (PWR_GND) is
+# the isolated return, ISO_RTN, which module/umbilical-switch's sheet joins under both names
+# (its ports). A KiCad net has one name, and J-LINK needs GND to be GND (check_through).
+UMBILICAL_ALIAS = {"module-power": {"DIG_GND": "GND", "PWR_GND": "ISO_RTN"}}
 
 
 def check_umbilical(board_docs):
@@ -785,7 +790,7 @@ def check_umbilical(board_docs):
         for net, members in link["nets"].items():
             for p in members:
                 if isinstance(p, str) and p.startswith(part + "."):
-                    want[p.split(".", 1)[1]] = net
+                    want[p.split(".", 1)[1]] = UMBILICAL_ALIAS.get(bname, {}).get(net, net)
         js = [r for r, c in doc["components"].items() if c.get("of") == row]
         if len(js) != 1:
             problems.append(f"umbilical: {bname} has {len(js)} {row} parts, not one")

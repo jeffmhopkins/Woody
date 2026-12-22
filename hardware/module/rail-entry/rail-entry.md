@@ -7,6 +7,11 @@ its own resettable fuse and its own series diode, so a fault in one cannot take
 the others down, and nothing the instrument draws passes through the parts that
 feed the analog rails.
 
+**The KiCad sheet `rail-entry.kicad_sch` is the source** (ADR 0019), drawn in
+[`rail-entry.sch.png`](rail-entry.sch.png) and placed on the module's power board
+([`../../boards/module-power/README.md`](../../boards/module-power/README.md));
+`netlist.yaml` is exported from it.
+
 Provenance marks: `[ds FILE p.N]` is a datasheet page (banked under `datasheets/`), `[calc]`
 shows its arithmetic, `[sim NAME]` is a simulation in `sim/sims.yaml`.
 

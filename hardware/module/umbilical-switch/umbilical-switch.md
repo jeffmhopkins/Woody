@@ -7,6 +7,11 @@ if the fault stays. The panel LED hangs on its fault flag, so the LED is lit
 exactly when the fuse is delivering. This page also owns the one point where
 the isolated return meets the module's ground.
 
+**The KiCad sheet `umbilical-switch.kicad_sch` is the source** (ADR 0019), drawn in
+[`umbilical-switch.sch.png`](umbilical-switch.sch.png) and placed on the module's power board
+([`../../boards/module-power/README.md`](../../boards/module-power/README.md));
+`netlist.yaml` is exported from it.
+
 Provenance marks: `[ds FILE p.N]` is a datasheet page (banked under `datasheets/`), `[calc]`
 shows its arithmetic, `[sim NAME]` is a simulation in `sim/sims.yaml`.
 

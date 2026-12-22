@@ -5,8 +5,8 @@
 inputs:
   tools/sim.py: 0312a1077b9afa80
   hardware/module/spi-receive/sim/sims.yaml: ba9f1a940354ec15
-  hardware/module/spi-receive/netlist.yaml: 8555e84e3ff6b46d
-  hardware/module/rail-entry/netlist.yaml: b10bd9ffc0a5867d
+  hardware/module/spi-receive/netlist.yaml: 1bc8849c5f686926
+  hardware/module/rail-entry/netlist.yaml: f7b203f99debd338
   hardware/carrier/netlist.yaml: 060c8ea2a84bb367
   hardware/module/spi-receive/sim/cs.cir: 8fd4bd8f372a2b53
   hardware/module/spi-receive/sim/pair.cir: 1a60cb3a29c15006
