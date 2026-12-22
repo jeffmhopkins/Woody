@@ -1,0 +1,18 @@
+(version 1)
+
+# What KiCad's board setup cannot hold for this board. The fab's limits themselves are in
+# layout.yaml (rules:, fab:) and reach the board setup through tools/pcb.py.
+
+# Layer 2 is the ground plane and nothing else (layout.yaml planes:; ADR 0032 point 3): a
+# track drawn there would cut the return path under every line on the front face.
+(rule "layer 2 is ground, whole: no track"
+  (layer "In1.Cu")
+  (condition "A.Type == 'Track'")
+  (constraint disallow track))
+
+# A via's hole stands a mask dam clear of every surface-mount pad, so solder cannot run
+# down it (ADR 0030; tools/pcb.py check_joints holds the same figure, VIA_DAM, against a
+# pad's box - this holds it in KiCad's own DRC, against the pad's true shape).
+(rule "a via's hole a mask dam off a surface-mount pad"
+  (condition "A.Type == 'Via' && B.Type == 'Pad' && B.Pad_Type == 'SMD'")
+  (constraint hole_clearance (min 0.25mm)))

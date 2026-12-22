@@ -141,9 +141,9 @@ depth_max_rear = -rib_back - T;            // the deepest thing, behind the rear
 b_x0 = boards_side_margin;
 b_x1 = W - boards_side_margin;
 b_y0 = rail_band;
-b_y1 = H - rail_band;
+b_y1 = H - rail_band - boards_rail_clear;   // the CV board's top edge (the power board's top is pb_y1)
 // THE CV BOARD IS A PLAIN RECTANGLE: full width, from just below the bottom
-// jack row's footprints to the top rail band. SW-POWER's body and the NE8FAV
+// jack row's footprints to boards.rail_clear below the top rail band. SW-POWER's body and the NE8FAV
 // are below it; nothing passes through it. THE POWER BOARD is one too: from
 // the bottom rail band up to boards.power_y1, just past J-LINK.
 jb_y0 = boards_jack_y0;

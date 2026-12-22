@@ -1,4 +1,4 @@
-ECHO: "PCB", "module-cv", "board", "outline", 1, 57.5, 49.5, 118.5
+ECHO: "PCB", "module-cv", "board", "outline", 1, 57.5, 49.5, 118
 ECHO: "PCB", "module-power", "board", "outline", 1, 10, 49.5, 80
 ECHO: "PCB", "module-cv", "board", "thickness", 1.6, "depth", 9, "side", "jacks and pots on the front (toward the panel); SW-BW and every SMD part on the rear; a plain rectangle, no hole"
 ECHO: "PCB", "module-power", "board", "thickness", 1.6, "depth", 18.3, "side", "NE8FAV, J-LED-PANEL and J-LINK's insulator on the front; power header, U-ISO, the input filter and the bulk caps on the rear"
@@ -43,7 +43,7 @@ ECHO: "PCB", "module-cv", "keepout", "rear: over the power board", 1, 57.5, 49.5
 ECHO: "PCB", "module-cv", "keepout", "rear: over U-ISO tail 1", 16.74, 60.86, 3, "d, max part height", 2.8
 ECHO: "PCB", "module-cv", "keepout", "rear: over U-ISO tail 2", 11.66, 60.86, 3, "d, max part height", 2.8
 ECHO: "PCB", "module-cv", "keepout", "rear: over U-ISO tail 6", 4.04, 60.86, 3, "d, max part height", 2.8
-ECHO: "PCB", "module-cv", "keepout", "front: behind the panel", 1, 57.5, 49.5, 118.5, 8.5, "max part height on the front face, between the jacks' and pots' bodies"
+ECHO: "PCB", "module-cv", "keepout", "front: behind the panel", 1, 57.5, 49.5, 118, 8.5, "max part height on the front face, between the jacks' and pots' bodies"
 ECHO: "PCB", "module-power", "keepout", "front: SW-POWER wiring", 18.75, 45.55, 31.75, 53.45, 4.4, "the lugs' ends above the front face"
 ECHO: "PCB", "module-power", "keepout", "front: under LED-PANEL", 1.775, 44.9, 10.975, 54.1, 4.8, "max part height on the front face under the LED's housing and its sleeved joints"
 ECHO: "PCB", "module-power", "keepout", "rear: ribbon fold", 25.23, 10, 45.55, 47.41, 16.9, "max part height on the rear face under the ribbon (the socket's back)"

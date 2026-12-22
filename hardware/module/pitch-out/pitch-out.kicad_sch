@@ -1618,7 +1618,7 @@
     (property "Manufacturer" "Texas Instruments" (at 106.68 96.52 0) (effects (font (size 1.27 1.27)) hide))
     (property "MPN" "RES21A10DDFR" (at 106.68 96.52 0) (effects (font (size 1.27 1.27)) hide))
     (property "LCSC" "C52995515" (at 106.68 96.52 0) (effects (font (size 1.27 1.27)) hide))
-    (property "Assembly" "machine" (at 106.68 96.52 0) (effects (font (size 1.27 1.27)) hide))
+    (property "Assembly" "hand" (at 106.68 96.52 0) (effects (font (size 1.27 1.27)) hide))
     (pin "1" (uuid e8f50ef6-d7d9-5f6c-87af-1562ecb193ca))
     (pin "2" (uuid 7731e5b8-3be4-53cd-b187-2e19de0f3462))
     (pin "3" (uuid 5db23467-80bf-5476-bc4a-c262dc3a2730))

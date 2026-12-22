@@ -2641,9 +2641,13 @@ def cmd_render(bdir, preview=None):
     t = tempfile.mkdtemp(prefix=".render-", dir=bdir)
     try:
         outs = []
+        # (a board taller than it is wide takes an upright frame: the wide one cut the module's
+        # boards off at top and bottom)
+        bb = pcbnew.LoadBoard(pcb).GetBoardEdgesBoundingBox()
+        frame = ("1400", "1800") if bb.GetHeight() > bb.GetWidth() else ("1800", "1000")
         for side, rot in (("top", "-35,0,20"), ("bottom", "35,0,-20")):
             o = os.path.join(t, f"{name}.pcb-3d-{side}.png")
-            subprocess.run(["kicad-cli", "pcb", "render", "--side", side, "--width", "1800", "--height", "1000",
+            subprocess.run(["kicad-cli", "pcb", "render", "--side", side, "--width", frame[0], "--height", frame[1],
                             "--quality", "high", "--perspective", "--rotate", rot, "-o", o, pcb],
                            capture_output=True, text=True, env=env, check=True)
             outs.append(o)
@@ -2652,8 +2656,8 @@ def cmd_render(bdir, preview=None):
         # behind a tall switch)
         for side in ("top", "bottom"):
             o = os.path.join(t, f"{name}.pcb-plan-{side}.png")
-            subprocess.run(["kicad-cli", "pcb", "render", "--side", side, "--width", "1800", "--height", "1000",
-                            "--quality", "high", "--zoom", "1.6", "-o", o, pcb],
+            subprocess.run(["kicad-cli", "pcb", "render", "--side", side, "--width", frame[0], "--height", frame[1],
+                            "--quality", "high", "--zoom", "1.6" if frame[0] == "1800" else "0.9", "-o", o, pcb],
                            capture_output=True, text=True, env=env, check=True)
             outs.append(o)
         # every copper layer: a key board's two, a four-layer board's inner planes between
